@@ -28,17 +28,17 @@ open SL
 
 opaque
   ++-α : (xs ys zs : SList A) → (xs ++ ys) ++ zs ≡ xs ++ (ys ++ zs)
-  ++-α = ⊳-++
+  ++-α = ▸*-++
 
 ++-:: : (x : A) (xs ys : SList A) → (x :: xs) ++ ys ≡ xs ++ (x :: ys)
-++-:: = σ⊳
+++-:: = σ▸*
 
 ++-::-nil : (x : A) (ys : SList A) → ++-:: x nil ys ≡ refl
-++-::-nil = σ⊳-nil
+++-::-nil = σ▸*-nil
 
 ++-::-cons : (x z : A) (zs ys : SList A)
-  → ++-:: x (z :: zs) ys ≡ σ⊳∷ x z (++-:: x zs ys)
-++-::-cons = σ⊳-cons
+  → ++-:: x (z :: zs) ys ≡ σ▸*∷ x z (++-:: x zs ys)
+++-::-cons = σ▸*-cons
 
 swap²-++-:: : (x y : A) (xs ys : SList A) → swap x y (xs ++ ys) ∙ swap y x (xs ++ ys) ≡ refl
 swap²-++-:: x y xs ys = σσ x y (xs ++ ys)
@@ -47,7 +47,7 @@ swap²-++-:: x y xs ys = σσ x y (xs ++ ys)
 ++-β xs ys =
   SListRecPaths.rec (_++ ys) (ys ++_)
     (sym (++-ρ ys))
-    (λ x {xs} → β⊳∷ x ys)
-    (λ x y {xs} → β⊳-swap x y ys)
+    (λ x {xs} → β▸*∷ x ys)
+    (λ x y {xs} → β▸*-swap x y ys)
     is-groupoid
     xs

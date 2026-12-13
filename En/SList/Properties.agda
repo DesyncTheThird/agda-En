@@ -9,9 +9,9 @@ import En.SMG as S hiding (SMG* ; SMG*Fun)
 import En.MG as M
 open import En.SMG.Free
 open import En.YB.SMG
-open import En.YB.Base using ( module YBAct⊳ )
+open import En.YB.Base using ( module YBAct▸* )
 open import En.YB.Braid using ( module Braid )
-open import En.YB.Free using ( -⊳ )
+open import En.YB.Free using ( -▸* )
 
 private
   variable
@@ -62,16 +62,16 @@ module Univ {ℓ₁ ℓ₂} (A : Type ℓ₁) (B : Type ℓ₂) (B* : S.SMG*Sq B
     private
       Act = SMGYBAct B* f
       module Act where
-        open YBAct⊳ Act public
+        open YBAct▸* Act public
         open Braid Act public
 
     _♯ : SList A → B
-    xs ♯ = xs Act.⊳ B.𝕀
+    xs ♯ = xs Act.▸* B.𝕀
 
     opaque
       ♯-⊗ : (xs ys : SList A) → (xs ++ ys) ♯ ≡ (xs ♯) B.⊗ (ys ♯)
       ♯-⊗ xs ys =
-        Act.⊳-++ xs ys B.𝕀 ∙ ap (xs Act.⊳_) (sym (B.Λ (ys ♯))) ∙ sym (-⊳ (⊗-hom B* f (ys ♯)) xs B.𝕀)
+        Act.▸*-++ xs ys B.𝕀 ∙ ap (xs Act.▸*_) (sym (B.Λ (ys ♯))) ∙ sym (-▸* (⊗-hom B* f (ys ♯)) xs B.𝕀)
 
     opaque
       unfolding ♯-⊗
@@ -90,7 +90,7 @@ module Univ {ℓ₁ ℓ₂} (A : Type ℓ₁) (B : Type ℓ₂) (B* : S.SMG*Sq B
       ∙∙-fill₅₀₃₄ (sym (_♯* .S.-⊗ (X ++ Y) Z)) (ap _♯ (++-α X Y Z)) (sym (_♯* .S.-⊗ X (Y ++ Z)))
     _♯* .S.-α₂ = sorry
       -- TODO: SList ♯ preserves α (-α₂)
-      --  SListElimProp on X, cons from -⊳ on cons, ⊗-hom's -▸ = α and B.⬠
+      --  SListElimProp on X, cons from -▸* on cons, ⊗-hom's -▸ = α and B.⬠
     _♯* .S.-Λ X = ♯-Λ X
     _♯* .S.-ρ = sorry
       -- TODO: SList ♯ preserves ρ

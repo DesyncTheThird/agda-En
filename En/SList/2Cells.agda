@@ -65,11 +65,11 @@ module _ (Y Z : SList A) where
 
 module _ (Y : SList A) where
 
-  --               b₁ ─────x :: β X Y─────→ c₂ ──────σ⊳ x Y X───────→ f₅
+  --               b₁ ─────x :: β X Y─────→ c₂ ──────σ▸* x Y X───────→ f₅
   --               ↑                        ↑                         ↑
   -- x :: X ++ ρ Y │           □            │ x :: Y ++ ρ X     □     │ Y ++ x :: ρ X
   --               │                        │                         │
-  --               a₀ ──x :: β⊳ X Y nil───→ d₃ ──σ⊳ x Y (X ++ nil)──→ e₄
+  --               a₀ ──x :: β▸* X Y nil───→ d₃ ──σ▸* x Y (X ++ nil)──→ e₄
   --
   --               b₁' ─────────────────────β (x :: X) Y──────────────────────→ c₂'
   --               ↑  \                                                        /↑
@@ -78,32 +78,32 @@ module _ (Y : SList A) where
   --               │     \                                                  /   │
   --               │      \                                                /    │
   --               │       \                                              /     │
-  --               │        b₁ ─────────x :: β X Y ∙ σ⊳ x Y X─────────→ c₂      │
+  --               │        b₁ ─────────x :: β X Y ∙ σ▸* x Y X─────────→ c₂      │
   --               │        ↑                                           ↑       │
   -- x :: X ++ ρ Y │   □    │ x :: X ++ ρ Y       □       Y ++ x :: ρ X │   □   │ Y ++ x :: ρ X
   --               │        │                                           │       │
-  --               │        a₀ ──x :: β⊳ X Y nil ∙ σ⊳ x Y (X ++ nil)──→ d₃      │
+  --               │        a₀ ──x :: β▸* X Y nil ∙ σ▸* x Y (X ++ nil)──→ d₃      │
   --               │       /                                              \     │
   --               │      /                                                \    │
   --               │     /                        □                         \   │
   --               │    /                                                    \  │
   --               │   /                                                      \ │
   --               │  /                                                        \│
-  --               a₀' ───────────────────β⊳ (x :: X) Y nil───────────────────→ d₃'
+  --               a₀' ───────────────────β▸* (x :: X) Y nil───────────────────→ d₃'
   --
-  ++-β-β⊳ : (X : SList A) → Square (ap (X ++_) (++-ρ Y)) (ap (Y ++_) (++-ρ X)) (β⊳ X Y nil) (++-β X Y)
-  ++-β-β⊳ =
-    SListRecSquares.rec (λ X → ap (X ++_) (++-ρ Y)) (λ X → ap (Y ++_) (++-ρ X)) (λ X → β⊳ X Y nil) (λ X → ++-β X Y)
-      (□≡ refl refl refl (sym (β⊳-nil Y nil)) (□-inv (++-ρ Y) refl))
+  ++-β-β▸* : (X : SList A) → Square (ap (X ++_) (++-ρ Y)) (ap (Y ++_) (++-ρ X)) (β▸* X Y nil) (++-β X Y)
+  ++-β-β▸* =
+    SListRecSquares.rec (λ X → ap (X ++_) (++-ρ Y)) (λ X → ap (Y ++_) (++-ρ X)) (λ X → β▸* X Y nil) (λ X → ++-β X Y)
+      (□≡ refl refl refl (sym (β▸*-nil Y nil)) (□-inv (++-ρ Y) refl))
       (λ x {X} S →
         let S₀ : Square (ap (x ::_) (ap (X ++_) (++-ρ Y))) (ap (x ::_) (ap (Y ++_) (++-ρ X)))
-                        (ap (x ::_) (β⊳ X Y nil)) (ap (x ::_) (++-β X Y))
+                        (ap (x ::_) (β▸* X Y nil)) (ap (x ::_) (++-β X Y))
             S₀ = □-ap (x ::_) S
             S₁ : Square (ap (λ v → x :: Y ++ v) (++-ρ X)) (ap (λ v → Y ++ x :: v) (++-ρ X))
                         (++-:: x Y (X ++ nil)) (++-:: x Y X)
             S₁ = homotopyNaturalSq (++-:: x Y) (++-ρ X)
-            B₃ : Bigon (ap (x ::_) (β⊳ X Y nil) ∙ ++-:: x Y (X ++ nil)) (β⊳ (x :: X) Y nil)
-            B₃ = sym (β⊳-cons x X Y nil)
+            B₃ : Bigon (ap (x ::_) (β▸* X Y nil) ∙ ++-:: x Y (X ++ nil)) (β▸* (x :: X) Y nil)
+            B₃ = sym (β▸*-cons x X Y nil)
         in □≡ refl refl refl B₃ (S₀ □∙₂□ S₁))
       is-groupoid
 
@@ -121,24 +121,24 @@ module _ (Y Z : SList A) where
 
       --                 b₁ ───────────α Y Z (x :: X)───────────→ c₂                                    b₁ ──α Y Z (x :: X)──→ c₂
       --                 ↑                                        ↑                                     ↑                      ↑
-      -- σ⊳ x (Y ++ Z) X │                  ₀₁₂₃                  │ Y ++ σ⊳ x Z X   ↦   σ⊳ x (Y ++ Z) X │         ₀₁₂₄         │ σ⊳ x Y (Z ++ X) ∙ Y ++ σ⊳ x Z X
+      -- σ▸* x (Y ++ Z) X │                  ₀₁₂₃                  │ Y ++ σ▸* x Z X   ↦   σ▸* x (Y ++ Z) X │         ₀₁₂₄         │ σ▸* x Y (Z ++ X) ∙ Y ++ σ▸* x Z X
       --                 │                                        │                                     │                      │
-      --                 a₀ ──x :: α Y Z X──∙──σ⊳ x Y (Z ++ X)──→ d₃                                    a₀ ───x :: α Y Z X───→ e₄
+      --                 a₀ ──x :: α Y Z X──∙──σ▸* x Y (Z ++ X)──→ d₃                                    a₀ ───x :: α Y Z X───→ e₄
       --
       ++-hexagon-worm-□₂ : ⬠₀₁₂₄ (++-:: x (Y ++ Z) X) (++-α Y Z (x :: X)) (ap (Y ++_) (++-:: x Z X))
                                   (++-:: x Y (Z ++ X)) (ap (x ::_) (++-α Y Z X))
-      ++-hexagon-worm-□₂ = ⬠∙→⬠₀₁₂₄ (⬠₀₁₂₃→⬠∙ (σ⊳-++ x Y Z X))
+      ++-hexagon-worm-□₂ = ⬠∙→⬠₀₁₂₄ (⬠₀₁₂₃→⬠∙ (σ▸*-++ x Y Z X))
 
       --                 b₁' ────────────────Y ++ β (x :: X) Z─────────────────→ c₂'
       --                 ↑  \                                                   ^↑
-      --                 │   \                                     Y ++ σ⊳ x Z X │
+      --                 │   \                                     Y ++ σ▸* x Z X │
       --                 │    \                      □                        /  │
       --                 │     \                                             /   │
       --                 │      \                                           /    │
       --                 │       \                                         /     │
       --                 │        b₁ ─────────Y ++ x :: β X Z──────────→ c₂      │
       --                 │        ↑                                      ↑       │
-      -- σ⊳ x Y (X ++ Z) │   □    │ σ⊳ x Y (X ++ Z)  □   σ⊳ x Y (Z ++ X) │   □   │ σ⊳ x Y (Z ++ X) ∙ Y ++ σ⊳ x Z X
+      -- σ▸* x Y (X ++ Z) │   □    │ σ▸* x Y (X ++ Z)  □   σ▸* x Y (Z ++ X) │   □   │ σ▸* x Y (Z ++ X) ∙ Y ++ σ▸* x Z X
       --                 │        │                                      │       │
       --                 │        a₀ ─────────x :: Y ++ β X Z──────────→ d₃      │
       --                 │       /                                         \     │
@@ -160,7 +160,7 @@ module _ (Y Z : SList A) where
 
       ++-hexagon-worm-□₄ : Square (ap (_++ Z) (++-:: x Y X)) (++-:: x Y (X ++ Z))
                                   (ap (x ::_) (++-α Y X Z)) (++-α Y (x :: X) Z)
-      ++-hexagon-worm-□₄ = flipSquare (⊳-++-σ⊳ x Y X Z)
+      ++-hexagon-worm-□₄ = flipSquare (▸*-++-σ▸* x Y X Z)
 
       ++-hexagon-worm-□₅ : Triangle₀₀₂₁ (ap (x ::_) (ap (_++ Z) (++-β X Y))) (ap (_++ Z) (++-:: x Y X))
                                          (ap (_++ Z) (++-β (x :: X) Y))
@@ -168,7 +168,7 @@ module _ (Y Z : SList A) where
 
       --                   b₁' ────────────────────────────────────────────β (x :: X) (Y ++ Z)─────────────────────────────────────────────→ c₂'
       --                   ↑  \                                                                                                             ^│
-      --                   │   \                                                                                             σ⊳ x (Y ++ Z) X │
+      --                   │   \                                                                                             σ▸* x (Y ++ Z) X │
       --                   │    \                                                                                                         /  │
       --                   │     \                                                                                                       /   │
       --                   │      \                                                                                                     /    │
@@ -191,9 +191,9 @@ module _ (Y Z : SList A) where
       --                   │                       b₁ ──────────────────────x :: β X (Y ++ Z)───────────────────────→ c₂                     │
       --                   │                       ↑                                                                  │                      │
       --                   │                       │ x :: α X Y Z                                        x :: α Y Z X │                      │
-      --                   │                       │                                                                  ↓   σ⊳ x Y (Z ++ X) ∙  ↓
+      --                   │                       │                                                                  ↓   σ▸* x Y (Z ++ X) ∙  ↓
       --                   a₀' ═══════════════════ a₀                                                                 d₃ ──────────────────→ d₃'
-      --                   │                       │                                                                  ↑     Y ++ σ⊳ x Z X    ↑
+      --                   │                       │                                                                  ↑     Y ++ σ▸* x Z X    ↑
       --                   │                       │ x :: β X Y ++ Z                                  x :: Y ++ β X Z │                      │
       --                   │                       ↓                                                                  │                      │
       --                   │                       f₅ ─────────────────────────x :: α Y X Z─────────────────────────→ e₄                     │
@@ -216,7 +216,7 @@ module _ (Y Z : SList A) where
       --                   │      /                                                                                                     \    │
       --                   │     /                                                                                                       \   │
       --                   │    /                                                                                                         \  │
-      --                   │   σ⊳ x Y X ++ Z                                                                                 σ⊳ x Y (X ++ Z) │
+      --                   │   σ▸* x Y X ++ Z                                                                                 σ▸* x Y (X ++ Z) │
       --                   ↓  v                                                                                                             v│
       --                   f₅' ───────────────────────────────────────────────α Y (x :: X) Z───────────────────────────────────────────────→ e₄'
       --
@@ -289,4 +289,4 @@ module _ (X Y Z : SList A) where
 module _ (X Y : SList A) where
 
   ++-β² : ++-β X Y ≡ sym (++-β Y X)
-  ++-β² = □-uniq₁ (++-β-β⊳ Y X) (□-symᵢ (++-β-β⊳ X Y) □∙₃⬭ sym (β⊳² X Y nil))
+  ++-β² = □-uniq₁ (++-β-β▸* Y X) (□-symᵢ (++-β-β▸* X Y) □∙₃⬭ sym (β▸*² X Y nil))

@@ -64,16 +64,16 @@ module _ {ℓ} {A : Type ℓ} where
   SListYBAct .yb = SList-hexagon
   SListYBAct .isGpd = is-groupoid
 
-module YBAct⊳ {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (Act : YBAct A C) where
+module YBAct▸* {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (Act : YBAct A C) where
 
   open YBAct Act
 
   private
     module H (x y z : A) (w : C) = Hexagon (yb x y z w)
 
-  infixr 5 _⊳_
+  infixr 5 _▸*_
 
-  _⊳_ : SList A → C → C
-  xs ⊳ w = SListRec.rec w _▸_ σ σ² H.⬡₌ H.⬡₁ H.⬡₂ isGpd xs
+  _▸*_ : SList A → C → C
+  xs ▸* w = SListRec.rec w _▸_ σ σ² H.⬡₌ H.⬡₁ H.⬡₂ isGpd xs
 
-open YBAct⊳ public
+open YBAct▸* public
