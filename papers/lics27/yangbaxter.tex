@@ -15,6 +15,12 @@
 \begin{definition}[Yang--Baxter operator]
   \label{def:ybop}
   \todo{in a monoidal groupoid: generators $[\blank]$, $\sigma$, $\sigma^2$, the yang--baxter hexagon}
+  A Yang--Baxter operator on a monoidal groupoid $M$ is a functor $[\blank] : A \to M$, with:
+  \begin{itemize}
+    \item a family of paths $\sigma_{a,b} : [a] \otimes [b] = [b] \otimes [a]$,
+    \item a family of 2-paths $\tikzsqOOII{[a] \otimes [b]}{[b] \otimes [a]}{\sigma_{a,b}}{\sigma_{b,a}}$
+    %% \item a family of 2-paths $\tikzhex{}{}{}{}{}{}{}{}{}{}{}{}{}$
+  \end{itemize}
 \end{definition}
 % agda: En.YB.Base.YBOp
 
