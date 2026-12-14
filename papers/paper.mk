@@ -19,6 +19,9 @@ all: $(PDFS)
 $(PDFS): %.pdf: %.tex FORCE
 	$(LATEXMK) $(LATEXMKFLAGS) $<
 
+fastcont:
+	$(LATEXMK) $(LATEXMKFLAGS) -interaction=nonstopmode -pvc $(MAIN).tex
+
 cont:
 	$(LATEXMK) $(LATEXMKFLAGS) -pvc $(MAIN).tex
 
