@@ -31,10 +31,7 @@
     \item a map $\blank\btr\blank:A\times C\to C$
     \item a family of paths $\sigma_{a,b,w}:a\btr b\btr w=b\btr a\btr w$
     \item a family of 2-paths $\tikzsqOOII{a\btr b\btr w}{b\btr a\btr w}{\sigma_{a,b,w}}{\sigma_{b,a,w}\inv}$
-    \item a family of 2-paths
-      $$
-      \tikzhex{\yb_{a,b,c,w}}{a\btr b\btr c\btr w}{b\btr a\btr c\btr w}{b\btr c\btr a\btr w}{c\btr b\btr a\btr w}{c\btr a\btr b\btr w}{a\btr c\btr b\btr w}{\sigma_{a,b,c\btr w}}{b\btr\sigma_{a,c,w}}{\sigma_{b,c,a\btr w}}{c\btr\sigma_{a,b,w}}{\sigma_{a,b,b\btr w}}{a\btr\sigma_{b,c,w}}
-      $$
+      %%  \item a family of 2-paths $\tikzhex{\yb_{a,b,c,w}}{a\btr b\btr c\btr w}{b\btr a\btr c\btr w}{b\btr c\btr a\btr w}{c\btr b\btr a\btr w}{c\btr a\btr b\btr w}{a\btr c\btr b\btr w}{\sigma_{a,b,c\btr w}}{b\btr\sigma_{a,c,w}}{\sigma_{b,c,a\btr w}}{c\btr\sigma_{a,b,w}}{\sigma_{a,b,b\btr w}}{a\btr\sigma_{b,c,w}}$
   \end{itemize}
 \end{definition}
 % agda: En.YB.Base.YBAct, En.YB.Properties.YBOp→YBAct
@@ -45,10 +42,7 @@
   \begin{itemize}
     \item a map $F:C\to D$
     \item a family of paths $F_{\btr{x,w}}:F(x\btr^C w)=x\btr^D F w$
-    \item a family of 2-paths
-      $$
-      \tikzhex{F_{\sigma{x,y,w}}}{F(x\btr y\btr w)}{x\btr F(y\btr w)}{x\btr y\btr Fw}{y\btr x\btr Fw}{y\btr F(x\btr w)}{F(y\btr x\btr w)}{F_{\btr x,y,w}}{x\btr F_{\btr{y,w}}}{\sigma_{x,y,Fw}}{y\btr F_{\btr{x,w}}}{F_{\btr{y,x,w}}}{F(\sigma_{x,y,w})}
-      $$
+      %% \item a family of 2-paths $ \tikzhex{F_{\sigma{x,y,w}}}{F(x\btr y\btr w)}{x\btr F(y\btr w)}{x\btr y\btr Fw}{y\btr x\btr Fw}{y\btr F(x\btr w)}{F(y\btr x\btr w)}{F_{\btr x,y,w}}{x\btr F_{\btr{y,w}}}{\sigma_{x,y,Fw}}{y\btr F_{\btr{x,w}}}{F_{\btr{y,x,w}}}{F(\sigma_{x,y,w})} $
   \end{itemize}
 \end{definition}
 % agda: En.YB.Base.YBActHom
@@ -60,9 +54,6 @@
     \item a Yang--Baxter action $(W:A\times C\to C,\sigma^W,WWW)$ of $A$ on $C$;
     \item a Yang--Baxter action $(Z:B\times C\to C,\sigma^Z,ZZZ)$ of $B$ on $C$
     \item a family of 2-paths for $a,a':A$
-      $$
-      \tikzhex{WXX}{aa'bc}{}{}{}{}{}{}{}{}{}{}{}
-      $$
   \end{itemize}
 \end{definition}
 
