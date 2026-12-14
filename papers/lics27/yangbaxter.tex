@@ -13,58 +13,95 @@
 % - forward hook: restricting smg functors out of swap lists to yang–baxter operators
 
 \begin{definition}[Yang--Baxter operator]
-  \label{def:ybop}
-  \todo{in a monoidal groupoid: generators $[\blank]$, $\sigma$, $\sigma^2$, the yang--baxter hexagon}
-  A Yang--Baxter operator on a monoidal groupoid $M$ is a functor $[\blank] : A \to M$, with:
-  \begin{itemize}
-    \item a family of paths $\sigma_{a,b} : [a] \otimes [b] = [b] \otimes [a]$,
-    \item a family of 2-paths $\tikzsqOOII{[a] \otimes [b]}{[b] \otimes [a]}{\sigma_{a,b}}{\sigma_{b,a}}$
-    %% \item a family of 2-paths $\tikzhex{}{}{}{}{}{}{}{}{}{}{}{}{}$
-  \end{itemize}
+	\label{def:ybop}
+	\todo{in a monoidal groupoid: generators $[\blank]$, $\sigma$, $\sigma^2$, the yang--baxter hexagon}
+	A Yang--Baxter operator on a monoidal groupoid $M$ is a functor $[\blank] : A \to M$, with:
+	\begin{itemize}
+		\item a family of paths $\sigma_{a,b} : [a] \otimes [b] = [b] \otimes [a]$,
+		\item a family of 2-paths $\tikzsqOOII{[a] \otimes [b]}{[b] \otimes [a]}{\sigma_{a,b}}{\sigma_{b,a}\inv}$
+		\item a family of 2-paths FIXME % $\tikzhex{[a]\otimes([b]\otimes[c])}{[a]\otimes([c]\otimes[b])}{}{}{}{}{}{}{}{}{}{}$
+	\end{itemize}
 \end{definition}
 % agda: En.YB.Base.YBOp
 
+
 \begin{definition}[Yang--Baxter action]
-  \label{def:ybact}
-  \todo{$\triangleright \colon A \to C \to C$ with $\sigma$, $\sigma^2$, the hexagon, on a groupoid $C$}
+	\label{def:ybact}
+	A Yang--Baxter action of a type $A$ on a groupoid $C$ consists of:
+	\begin{itemize}
+		\item a map $\blank\btr\blank:A\times C\to C$
+		\item a family of paths $\sigma_{a,b,w}:a\btr b\btr w=b\btr a\btr w$
+		\item a family of 2-paths $\tikzsqOOII{a\btr b\btr w}{b\btr a\btr w}{\sigma_{a,b,w}}{\sigma_{b,a,w}\inv}$
+		\item a family of 2-paths
+      $$
+        \tikzhex{\yb_{a,b,c,w}}{a\btr b\btr c\btr w}{b\btr a\btr c\btr w}{b\btr c\btr a\btr w}{c\btr b\btr a\btr w}{c\btr a\btr b\btr w}{a\btr c\btr b\btr w}{\sigma_{a,b,c\btr w}}{b\btr\sigma_{a,c,w}}{\sigma_{b,c,a\btr w}}{c\btr\sigma_{a,b,w}}{\sigma_{a,b,b\btr w}}{a\btr\sigma_{b,c,w}}
+      $$
+	\end{itemize}
 \end{definition}
 % agda: En.YB.Base.YBAct, En.YB.Properties.YBOp→YBAct
 
 \begin{definition}[Homomorphism of actions]
-  \label{def:ybact-hom}
-  \todo{$-\triangleright$ and the $-\sigma$ hexagon}
+	\label{def:ybact-hom}
+  A morphism from a Yang--Baxter action $\btr^C$ of $A$ on $C$ to an action $\btr^D$ of $A$ on $D$ is given by:
+  \begin{itemize}
+    \item a map $F:C\to D$
+    \item a family of paths $F_{\btr{x,w}}:F(x\btr^C w)=x\btr^D F w$
+    \item a family of 2-paths
+      $$
+        \tikzhex{F_{\sigma{x,y,w}}}{F(x\btr y\btr w)}{x\btr F(y\btr w)}{x\btr y\btr Fw}{y\btr x\btr Fw}{y\btr F(x\btr w)}{F(y\btr x\btr w)}{F_{\btr x,y,w}}{x\btr F_{\btr{y,w}}}{\sigma_{x,y,Fw}}{y\btr F_{\btr{x,w}}}{F_{\btr{y,x,w}}}{F(\sigma_{x,y,w})}
+      $$
+  \end{itemize}
 \end{definition}
 % agda: En.YB.Base.YBActHom
 
+\begin{definition}[Homomorphism of actions]
+	\label{def:wxz-system}
+  A WXZ system on groupoids $A$, $B$, and $C$ consists of:
+  \begin{itemize}
+    \item a Yang--Baxter action $(W:A\times C\to C,\sigma^W,WWW)$ of $A$ on $C$;
+    \item a Yang--Baxter action $(Z:B\times C\to C,\sigma^Z,ZZZ)$ of $B$ on $C$
+    \item a family of 2-paths for $a,a':A$
+      $$
+        \tikzhex{WXX}{aa'bc}{}{}{}{}{}{}{}{}{}{}{}
+      $$
+  \end{itemize}
+\end{definition}
+
+
+
 \begin{theoremrep}
-  \label{thm:slist-initial}
-  \todo{$\SList(A)$ is the free yang--baxter action: homs out of it into any action on $C$ over $c : C$ form a contractible type}
+	\label{thm:slist-initial}
+	\todo{$\SList(A)$ is the free yang--baxter action: homs out of it into any action on $C$ over $c : C$ form a contractible type}
 \end{theoremrep}
 % agda: En.YB.Free.isContrYBActHom, En.YB.Free.YBActHom-uniq
 \begin{proof}
-  \todo{by elimination, faces by pasting}
+	\todo{by elimination, faces by pasting}
 \end{proof}
 
 \begin{propositionrep}
-  \label{prop:sigma-past-list}
-  \todo{one element past a list: $\sigma\triangleright$ and $\term{yb}\triangleright$}
+	\label{prop:sigma-past-list}
+	\todo{one element past a list: $\sigma\triangleright$ and $\term{yb}\triangleright$}
 \end{propositionrep}
 % agda: En.YB.Swap
 \begin{proof}
-  \todo{the $\term{yb}\triangleright$ wormhole and its faces}
+	\todo{the $\term{yb}\triangleright$ wormhole and its faces}
 \end{proof}
 
 \begin{propositionrep}
-  \label{prop:beta-past-list}
-  \todo{a list past a list: $\triangleright$-$\doubleplus$, $\sigma\triangleright$-$\doubleplus$, $\beta\triangleright$ and its laws}
+	\label{prop:beta-past-list}
+	\todo{a list past a list: $\triangleright$-$\doubleplus$, $\sigma\triangleright$-$\doubleplus$, $\beta\triangleright$ and its laws}
 \end{propositionrep}
 % agda: En.YB.Braid
 \begin{proof}
-  \todo{pentagon pastes}
+	\todo{pentagon pastes}
 \end{proof}
 
 \begin{proposition}
-  \label{prop:smg-ybop}
-  \todo{an smg $B$ with $f \colon A \to B$ gives a yang--baxter operator, $\sigma = \beta$; tensoring is a hom of actions}
+	\label{prop:smg-ybop}
+	\todo{an smg $B$ with $f \colon A \to B$ gives a yang--baxter operator, $\sigma = \beta$; tensoring is a hom of actions}
 \end{proposition}
 % agda: En.YB.SMG.SMGYBOp, En.YB.SMG.SMGYBAct, En.YB.Properties.⊗-hom
+
+%%% Local Variables:
+%%% TeX-master: "lics27-fsmg"
+%%% End:
