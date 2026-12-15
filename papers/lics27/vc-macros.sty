@@ -43,8 +43,8 @@
 
 % ++
 \newcommand{\doubleplus}[0]{\mathbin{+\kern -0.4em+}}
-\newcommand{\concat}{\mult}
-\newcommand{\append}{\mult}
+\newcommand{\append}{\doubleplus}
+\newcommand{\concat}{\doubleplus}
 
 %% two character variable names
 \newcommand{\xs}{\ensuremath{\mathit{xs}}}
@@ -66,9 +66,12 @@
 \newcommand{\Sym}{\mathfrak{S}}
 \newcommand{\YBOp}{\term{YBOp}}
 \newcommand{\YBAct}{\term{YBAct}}
+\newcommand{\YBAct\Hom}{\term{YBActHom}}
 
 \newcommand{\btr}{\blacktriangleright}
+\newcommand{\wtr}{\triangleright}
 \newcommand{\yb}{\term{yb}}
+\newcommand{\Gpd}{\type{Gpd}}
 
 % formalisation links
 \newcommand{\agdamod}[1]{\href{https://cokernelpanic.com/agda-En/agda/#1.html}{\texttt{#1}}}
