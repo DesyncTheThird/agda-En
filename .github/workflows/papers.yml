@@ -61,7 +61,7 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
       - name: Check formatting
-        run: make -C papers/${{ matrix.paper }} check-format
+        run: .github/scripts/check-format.sh papers/${{ matrix.paper }}
 
       - name: Setup TeX Live
         uses: zauguin/install-texlive@v4
