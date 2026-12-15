@@ -15,21 +15,21 @@
   \label{def:smg}
   A \emph{symmetric monoidal groupoid} $A = (A, \otimes, \mathbb{I}, \alpha, \Lambda, \rho, \beta, \triangle, \pentagon, \hexagon, \beta^2)$ is a groupoid $A$ together with a symmetric monoidal structure, given by:
   \begin{itemize}
-  \item a \emph{multiplication} function $\blank \otimes \blank : A \times A \to A$;
-  \item a \emph{unit} element $\mathbb{I} : A$;
-  \item an \emph{associator} $\alpha : \dfun{x, y, z : A}{(x \otimes y) \otimes z = x \otimes (y \otimes z)}$;
-  \item a \emph{left unitor} $\Lambda : \dfun{x : A}{\mathbb{I} \otimes x = x}$;
-  \item a \emph{right unitor} $\rho : \dfun{x : A}{x \otimes \mathbb{I} = x}$;
-  \item a \emph{swap map} $\beta : \dfun{x, y : A}{x \otimes y} = y \otimes x$;
+    \item a \emph{multiplication} function $\blank \otimes \blank : A \times A \to A$;
+    \item a \emph{unit} element $\mathbb{I} : A$;
+    \item an \emph{associator} $\alpha : \dfun{x, y, z : A}{(x \otimes y) \otimes z = x \otimes (y \otimes z)}$;
+    \item a \emph{left unitor} $\Lambda : \dfun{x : A}{\mathbb{I} \otimes x = x}$;
+    \item a \emph{right unitor} $\rho : \dfun{x : A}{x \otimes \mathbb{I} = x}$;
+    \item a \emph{swap map} $\beta : \dfun{x, y : A}{x \otimes y} = y \otimes x$;
   \end{itemize}
   together with \emph{coherence proofs} %TODO: diagrams?
   \begin{itemize}
-  \item  $\triangle : \dfun{x, y : A}{(\alpha\,x\,\mathbb{I}\,y)\inv \pcomp \ap{\blank \otimes y}{\rho\,x} = \ap{x \otimes \blank}{\Lambda\,y} }$;
-  \item  $\pentagon : \dfun{w, x, y, z : A}{\alpha\, (w \otimes x)\,y\,z \pcomp \alpha\,w\,x\,(y \otimes z) = \ap{\blank \otimes z}{\alpha\,w\,x\,y} \pcomp \alpha\,w\,(x \otimes y)\,z \pcomp \ap{w \otimes \blank}{\alpha\,x\,y\,z}}$;
-  \item  $\hexagon : \dfun{x y z : A}{\alpha\,x\,y\,z \pcomp \beta\,x\,(y \otimes z) \pcomp \alpha\,y\,z\,x = \ap{\blank \otimes z}{\beta\,x\,y} \pcomp \alpha\,y\,x\,z \pcomp \ap{y \otimes \blank}{\beta\,x\,z}}$;
-  \item  $\beta^2 : \dfun{x, y : A}{\beta\,x\,y \pcomp \beta\,y\,x = \refl}$. %β² : (X Y : El) → β X Y ∙ β Y X ≡ refl
+    \item  $\triangle : \dfun{x, y : A}{(\alpha\,x\,\mathbb{I}\,y)\inv \pcomp \ap{\blank \otimes y}{\rho\,x} = \ap{x \otimes \blank}{\Lambda\,y} }$;
+    \item  $\pentagon : \dfun{w, x, y, z : A}{\alpha\, (w \otimes x)\,y\,z \pcomp \alpha\,w\,x\,(y \otimes z) = \ap{\blank \otimes z}{\alpha\,w\,x\,y} \pcomp \alpha\,w\,(x \otimes y)\,z \pcomp \ap{w \otimes \blank}{\alpha\,x\,y\,z}}$;
+    \item  $\hexagon : \dfun{x y z : A}{\alpha\,x\,y\,z \pcomp \beta\,x\,(y \otimes z) \pcomp \alpha\,y\,z\,x = \ap{\blank \otimes z}{\beta\,x\,y} \pcomp \alpha\,y\,x\,z \pcomp \ap{y \otimes \blank}{\beta\,x\,z}}$;
+    \item  $\beta^2 : \dfun{x, y : A}{\beta\,x\,y \pcomp \beta\,y\,x = \refl}$. %β² : (X Y : El) → β X Y ∙ β Y X ≡ refl
   \end{itemize}
-% agda: En.SMG.SMG*, En.SMG.SMG*Sq
+  % agda: En.SMG.SMG*, En.SMG.SMG*Sq
 \end{definition}
 
 Note that since $A$ is assumed to be a groupoid in the definition, the coherence proofs $\triangle$, $\pentagon$, $\hexagon$ and $\beta^2$ are automatically unique.
