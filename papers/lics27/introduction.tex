@@ -28,3 +28,18 @@
 \subparagraph*{Outline.}
 % outline: a sentence per section, and the sketch of the main equivalence?
 \todo{roadmap}
+% FNF: Maybe this can be merged into the contributions above?
+
+\subparagraph*{Setting and notation}
+%FNF: I moved this to Section 1 from Section 2
+
+% - hott/uf and cubical agda conventions: paths, squares, ap, groupoids; composition order stated once in a margin note
+
+\todo{explain notation needed here}
+
+We say that a type $A$ is a \emph{proposition} if all its elements are equal, i.e., $\isProp{A}{} \defequiv \dfun{x, y : A}{x = y}$. A type $A$ is a \emph{set} if all its identity types $x =_A y$ are propositions, i.e., $\isSet{A}{} \defequiv \dfun{x, y : A}{\isProp{x = y}}$. Finally a type is a \emph{groupoid} if all its identity types are sets, $\isGpd{A}{} \defequiv \dfun{x, y : A}{\isSet{x = y}}$.
+
+%%% Local Variables:
+%%% mode: LaTeX
+%%% TeX-master: "lics27-fsmg"
+%%% End:
