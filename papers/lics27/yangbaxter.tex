@@ -14,15 +14,25 @@
 
 \begin{definition}[Yang--Baxter operator]
   \label{def:ybop}
-  \todo{in a monoidal groupoid: generators $[\blank]$, $\sigma$, $\sigma^2$, the yang--baxter hexagon}
   A Yang--Baxter operator on a monoidal groupoid $M$ is a functor $[\blank] : A \to M$, with:
   \begin{itemize}
     \item a family of paths $\sigma_{a,b} : [a] \otimes [b] = [b] \otimes [a]$,
     \item a family of 2-paths $\tikzsqOOII{[a] \otimes [b]}{[b] \otimes [a]}{\sigma_{a,b}}{\sigma_{b,a}\inv}$
-    \item a family of 2-paths FIXME % $\tikzhex{[a]\otimes([b]\otimes[c])}{[a]\otimes([c]\otimes[b])}{}{}{}{}{}{}{}{}{}{}$
+    \item a family of 2-paths
+      \[
+        \tikzhex{foo}{[a]\otimes[b]\otimes[c]}{[a]\otimes[c]\otimes[b]}{[c]\otimes[a]\otimes[b]}{[c]\otimes[b]\otimes[a]}{[b]\otimes[c]\otimes[a]}{[b]\otimes[a]\otimes[c]}{}{}{}{}{}{}
+      \]
   \end{itemize}
 \end{definition}
 % agda: En.YB.Base.YBOp
+
+\begin{propositionrep}
+  \label{thm:smg-ybop}
+  For any symmetric monoidal groupoid $M$, every functor $F:A\to M$ is a Yang--Baxter operator.
+\end{propositionrep}
+\begin{proof}
+  \todo{...}
+\end{proof}
 
 \begin{definition}[Yang--Baxter action]
   \label{def:ybact}
@@ -36,26 +46,190 @@
 \end{definition}
 % agda: En.YB.Base.YBAct, En.YB.Properties.YBOp→YBAct
 
+We will frequently refer to an action only by its underlying map.
+
+
+
+
 \begin{definition}[Homomorphism of actions]
   \label{def:ybact-hom}
   A morphism from a Yang--Baxter action $\btr^C$ of $A$ on $C$ to an action $\btr^D$ of $A$ on $D$ is given by:
   \begin{itemize}
-    \item a map $F:C\to D$
-    \item a family of paths $F_{\btr{x,w}}:F(x\btr^C w)=x\btr^D F w$
-      %% \item a family of 2-paths $ \tikzhex{F_{\sigma{x,y,w}}}{F(x\btr y\btr w)}{x\btr F(y\btr w)}{x\btr y\btr Fw}{y\btr x\btr Fw}{y\btr F(x\btr w)}{F(y\btr x\btr w)}{F_{\btr x,y,w}}{x\btr F_{\btr{y,w}}}{\sigma_{x,y,Fw}}{y\btr F_{\btr{x,w}}}{F_{\btr{y,x,w}}}{F(\sigma_{x,y,w})} $
+    \item a map $F:C\to D$;
+    \item a family of paths $F_{\btr{x,w}}:F(x\btr^C w)=x\btr^D F w$;
+    \item a family of 2-paths
+      \[
+        \tikzhex{F_{\sigma{x,y,w}}}{F(x\btr y\btr w)}{x\btr F(y\btr w)}{x\btr y\btr Fw}{y\btr x\btr Fw}{y\btr F(x\btr w)}{F(y\btr x\btr w)}{F_{\btr x,y,w}}{x\btr F_{\btr{y,w}}}{\sigma_{x,y,Fw}}{y\btr F_{\btr{x,w}}}{F_{\btr{y,x,w}}}{F(\sigma_{x,y,w})}
+      \]
   \end{itemize}
+  We write $\YBActHom(\btr^C,\btr^D)$ for the type of action homomorphisms between $\btr^C$ and $\btr^D$.
 \end{definition}
 % agda: En.YB.Base.YBActHom
 
-\begin{definition}[Homomorphism of actions]
+
+
+% \begin{definition}[$\YBAct(A,C)$$]
+%   For any type $A$ and groupoid $C$, there is a $(2,1)$-category $\YBAct(A,C)$ of Yang--Baxter actions of $A$ on $C$.
+% \end{definition}
+
+\begin{propositionrep}
+  \label{prop:ybact-monadic}
+  For any type $A$, $\YBAct(A,\blank)$ is $2$-monadic over $\Gpd$.
+\end{propositionrep}
+\begin{proof}
+  \todo{...}
+\end{proof}
+
+\begin{definition}[Universal Property]
+  For any groupoid $C$, there is a Yang--Baxter action $\blank\btr^S\blank:A\times(\SList(A)\times C)\to\SList(A)\times C$ of $A$ on $\SList(A)\times C$ given by $(a,xs,w)\mapsto (a\cons xs, w)$. We write $\eta_C:C\to\SList(A)\times C$ for the map $c\mapsto(\nil,c)$.
+\end{definition}
+
+\begin{theoremrep}
+  \label{thm:slist-ybequiv}
+  For any groupoids $C, D$ and Yang--Baxter action $\blank\btr^D\blank$ of $A$ on $D$, the map $(\blank)\circ\eta_C:\YBActHom\bigl((C,\blank\btr^S\blank),(D,\blank\btr^D\blank)\bigr)\to(C\to D)$ is an equivalence.
+\end{theoremrep}
+
+We write $(-)^\sharp$ for the inverse map of this equivalence.
+
+
+\begin{theoremrep}
+  \label{thm:slist-yblift}
+  Every Yang--Baxter action $\blank\btr\blank:A\times C\to C$ lifts to a Yang--Baxter action $\blank\btr^\ast\blank:\SList(A)\times C\to C$.
+\end{theoremrep}
+\begin{proofsketch}
+  By extending $1_C:C\to C$ by \cref{thm:slist-ybequiv}.
+\end{proofsketch}
+% agda: En.YB.Free
+
+\begin{theoremrep}
+  \label{thm:slist-free}
+  For any type $A$, $\SList(A)$ is the free pointed Yang--Baxter action of $A$ on itself.
+\end{theoremrep}
+
+
+
+
+
+\newpage
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{definition}[WXZ system]
   \label{def:wxz-system}
   A WXZ system on groupoids $A$, $B$, and $C$ consists of:
   \begin{itemize}
-    \item a Yang--Baxter action $(W:A\times C\to C,\sigma^W,WWW)$ of $A$ on $C$;
-    \item a Yang--Baxter action $(Z:B\times C\to C,\sigma^Z,ZZZ)$ of $B$ on $C$
-    \item a family of 2-paths for $a,a':A$
+    \item a Yang--Baxter action $(\blank\btr\blank:A\times C\to C,W,\term{WWW})$ of $A$ on $C$;
+    \item a Yang--Baxter action $(\blank\wtr\blank:B\times C\to C,Z,\term{ZZZ})$ of $B$ on $C$;
+    \item a family of paths $X_{a,b,c}:a\btr b\wtr c=b\wtr a\btr c$;
+    \item a family of 2-paths for $a,a':A$, $b:B$, and $c:C$:
+      \[
+        \tikzhex{\term{WXX}}{a\btr a'\btr b\wtr c}{a'\btr a\btr b\wtr c}{a'\btr b\wtr a\btr c}{b\wtr a'\btr a\btr c}{b\wtr a\btr a'\btr c}{a\btr b\wtr a'\btr c}{W_{a,a',b\wtr c}}{a'\btr X_{a,b,c}}{X_{a',b,a\btr c}}{b\wtr W_{a,a',c}}{X_{a,b,a'\btr c}}{a\btr X_{a',b,c}}
+      \]
+    \item a family of 2-paths for $a:A$, $b,b':B$, and $c:C$:
+      \[
+        \tikzhex{\term{XXZ}}{a\btr b\wtr b'\wtr c}{b\wtr a\btr b'\wtr c}{b\wtr b'\wtr a\btr c}{b'\wtr b\wtr a\btr c}{b'\wtr a\btr b\wtr c}{a\btr b'\wtr b\wtr c}{X_{a,b,b'\wtr c}}{b\wtr X_{a,b',c}}{Z_{b,b',a\btr c}}{b'\wtr X_{a,b,c}}{X_{a,b',b\wtr c}}{a\btr Z(b,b',c)}
+      \]
   \end{itemize}
 \end{definition}
+The placement of the operators $\blank\btr\blank$ and $\blank\wtr\blank$ can always be uniquely inferred from the surrounding types and will be suppressed in diagrams henceforth.
+
+\begin{propositionrep}
+  \label{thm:smg-wxz}
+  For any Yang--Baxter action $\blank\btr\blank:A\to C\to C$, there is a WXZ system on $(A,A,C)$.
+\end{propositionrep}
+\begin{proof}
+  \todo{...}
+\end{proof}
+
+\begin{propositionrep}
+  \label{thm:smg-wxz}
+  For any symmetric monoidal groupoid $M$ and functors $F:A\to M$ and $G:B\to M$, there is a WXZ system on $(A,B,M)$.
+\end{propositionrep}
+\begin{proof}
+  \todo{...}
+\end{proof}
+
+\begin{propositionrep}
+  \label{thm:wxz-sym}
+  If there is a WXZ system on $(A,B,C)$, then there is a WXZ system on $(B,A,C)$.
+\end{propositionrep}
+\begin{proof}
+  \todo{...}
+\end{proof}
+
+\begin{propositionrep}
+  \label{thm:wxz-morphism}
+  Given a WXZ system on $(A,B,C)$ and functors $(F:A'\to A)$ and $(G:B'\to B)$, there is a WXZ system on $(A',B',C)$.
+\end{propositionrep}
+\begin{proof}
+  \todo{...}
+\end{proof}
+
+
+
+
+
+
+
+
+
+\newpage
+
+
+
+
+
+
+\begin{definition}
+  We define the family of paths $\sigma_{\btr(x,\ys,w)}:x\btr ys\btr^\ast w=\ys\btr^\astx\btr w$ by induction on $\ys$.
+\end{definition}
+
+
+
+
+\begin{definition}
+  We define the hexagon
+\end{definition}
+
+
+\begin{theoremrep}
+  \label{thm:slist-yblift}
+  For any type $A$, there is a WXZ system on $\bigl(A,SList(A),\SList(A)\bigr)$ given by:
+    \begin{itemize}
+    \item $(\blank\cons\blank:A\times\SList(A)\to\SList(A),\swap,\hexagon)$;
+    \item $(\blank\append\blank:\SList(A)\times\SList(A)\to\SList(A),\beta,\hexagon)$;
+    \item $\sigma_{\btr(a,b,c)}:$;
+    \item
+  \end{itemize}
+
+\end{theoremrep}
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+
+
+
+
 
 \begin{theoremrep}
   \label{thm:slist-initial}
