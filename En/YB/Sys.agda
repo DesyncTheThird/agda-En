@@ -1,7 +1,9 @@
 module En.YB.Sys where
 
 open import En.Prelude
-open import En.YB.Base
+open import En.SList.Base
+open import En.YB.Base hiding ( _▸*_ )
+open import En.YB.Properties using ( -▸* )
 
 -- involutive wxz-systems (brzeziński–nichita)
 
@@ -10,8 +12,9 @@ record WXZ {ℓ ℓ' ℓ'' : Level} (A : Type ℓ) (B : Type ℓ') (C : Type ℓ
     W* : YBAct A C
     Z* : YBAct B C
 
-  module W = YBAct W*
-  module Z = YBAct Z*
+  private
+    module W = YBAct W*
+    module Z = YBAct Z*
 
   W = W.σ
   WWW = W.yb
@@ -27,6 +30,28 @@ record WXZ {ℓ ℓ' ℓ'' : Level} (A : Type ℓ) (B : Type ℓ') (C : Type ℓ
     XXZ : {a : A} {b b' : B} {c : C}
       → Hexagon (X a b (b' Z.▸ c)) (ap (b Z.▸_) (X a b' c)) (Z b b' (a W.▸ c))
           (ap (b' Z.▸_) (X a b c)) (X a b' (b Z.▸ c)) (ap (a W.▸_) (Z b b' c))
+
+  X⁻ : (a : A) (b : B) (c : C) → b Z.▸ a W.▸ c ≡ a W.▸ b Z.▸ c
+  X⁻ a b c = sym (X a b c)
+
+  open YBAct▸* W* renaming ( _▸*_ to infixr 5 _W▸*_ )
+  open YBAct▸* Z* renaming ( _▸*_ to infixr 5 _Z▸*_ )
+
+  -- A acts by homs of the B-action
+  W▸-hom : (a : A) → YBActHom Z* Z* (a W.▸_)
+  W▸-hom a .-▸ = X a
+  W▸-hom a .-σ b b' c = XXZ {a} {b} {b'} {c}
+
+  -- B acts by homs of the A-action
+  Z▸-hom : (b : B) → YBActHom W* W* (b Z.▸_)
+  Z▸-hom b .-▸ a c = X⁻ a b c
+  Z▸-hom b .-σ a a' c = ⬡→⬡₄₅₀₁₂₃ (WXX {a} {a'} {b} {c})
+
+  X▸* : (a : A) (bs : SList B) (c : C) → a W.▸ (bs Z▸* c) ≡ bs Z▸* (a W.▸ c)
+  X▸* a = -▸* (W▸-hom a)
+
+  X◂* : (b : B) (as : SList A) (c : C) → b Z.▸ (as W▸* c) ≡ as W▸* (b Z.▸ c)
+  X◂* b = -▸* (Z▸-hom b)
 
 module _ {ℓA ℓC} {A : Type ℓA} {C : Type ℓC} where
 
@@ -52,7 +77,7 @@ module _ {ℓA ℓB ℓC} {A : Type ℓA} {B : Type ℓB} {C : Type ℓC} where
       S' : WXZ B A C
       S' .W* = S.Z*
       S' .Z* = S.W*
-      S' .X b a c = sym (S.X a b c)
+      S' .X b a c = S.X⁻ a b c
       S' .WXX {b} {b'} {a} {c} = ⬡→⬡₂₃₄₅₀₁ (S.XXZ {a} {b} {b'} {c})
       S' .XXZ {b} {a} {a'} {c} = ⬡→⬡₄₅₀₁₂₃ (S.WXX {a} {a'} {b} {c})
 

@@ -126,4 +126,4 @@ module _ {ℓ} {El : Type ℓ} (B* : S.SMG*Sq El) where
 
   ⊗-hom : ∀ {ℓ'} {A : Type ℓ'} (f : A → El) (c : El) → YBActHom (SMGYBAct f) (SMGYBAct f) (_⊗ c)
   ⊗-hom f c .-▸ x w = α (f x) w c
-  ⊗-hom f c .-σ x y w = τ-nat⊗ (f x) (f y) w c
+  ⊗-hom f c .-σ x y w = ⬡₀₂₃₅→⬡ (τ-nat⊗ (f x) (f y) w c)
