@@ -7,11 +7,11 @@ open import En.YB.Base
 
 record WXZ {ℓ ℓ' ℓ'' : Level} (A : Type ℓ) (B : Type ℓ') (C : Type ℓ'') : Type (ℓ-max (ℓ-max ℓ'' ℓ) ℓ') where
   field
-    ActW : YBAct A C
-    ActZ : YBAct B C
+    W* : YBAct A C
+    Z* : YBAct B C
 
-  module W = YBAct ActW
-  module Z = YBAct ActZ
+  module W = YBAct W*
+  module Z = YBAct Z*
 
   W = W.σ
   WWW = W.yb

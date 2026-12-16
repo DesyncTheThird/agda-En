@@ -6,11 +6,11 @@ open import En.SList.0Cells
 open import En.YB.Base hiding ( _▸*_ )
 open import En.YB.Swap using ( module Swap )
 
-module Braid {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (Act : YBAct A C) where
+module Braid {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
 
-  open YBAct Act
-  open YBAct▸* Act
-  open Swap Act
+  open YBAct C*
+  open YBAct▸* C*
+  open Swap C*
 
   ▸*-++ : (xs ys : SList A) (w : C) → (xs ++ ys) ▸* w ≡ xs ▸* ys ▸* w
   ▸*-++ xs ys w =

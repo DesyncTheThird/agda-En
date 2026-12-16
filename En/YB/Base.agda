@@ -41,10 +41,10 @@ record YBAct {ℓ ℓ'} (A : Type ℓ) (C : Type ℓ') : Type (ℓ-max ℓ ℓ')
     isGpd : isGroupoid C
 
 record YBActHom {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
-  (ActC : YBAct A C) (ActD : YBAct A D) (f : C → D) : Type (ℓ-max ℓ (ℓ-max ℓ' ℓ'')) where
+  (C* : YBAct A C) (D* : YBAct A D) (f : C → D) : Type (ℓ-max ℓ (ℓ-max ℓ' ℓ'')) where
   private
-    module C = YBAct ActC
-    module D = YBAct ActD
+    module C = YBAct C*
+    module D = YBAct D*
   field
     -▸ : (x : A) (w : C) → f (x C.▸ w) ≡ x D.▸ f w
     -σ : (x y : A) (w : C)
@@ -64,9 +64,9 @@ module _ {ℓ} {A : Type ℓ} where
   SListYBAct .yb = SList-hexagon
   SListYBAct .isGpd = is-groupoid
 
-module YBAct▸* {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (Act : YBAct A C) where
+module YBAct▸* {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
 
-  open YBAct Act
+  open YBAct C*
 
   private
     module H (x y z : A) (w : C) = Hexagon (yb x y z w)

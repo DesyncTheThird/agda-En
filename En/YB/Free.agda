@@ -9,19 +9,19 @@ open import En.YB.Swap using ( module Swap )
 open import En.YB.Braid using ( module Braid )
 
 module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
-  {ActC : YBAct A C} {ActD : YBAct A D} {f : C → D} where
+  {C* : YBAct A C} {D* : YBAct A D} {f : C → D} where
 
   private
     module C where
-      open YBAct ActC public
-      open YBAct▸* ActC public
-      open Swap ActC public
+      open YBAct C* public
+      open YBAct▸* C* public
+      open Swap C* public
     module D where
-      open YBAct ActD public
-      open YBAct▸* ActD public
-      open Swap ActD public
+      open YBAct D* public
+      open YBAct▸* D* public
+      open Swap D* public
 
-  module _ (h : Base.YBActHom ActC ActD f) where
+  module _ (h : Base.YBActHom C* D* f) where
 
     -▸*∷ : (x : A) {u : C} {v : D} → f u ≡ v → f (x C.▸ u) ≡ x D.▸ v
     -▸*∷ x {u} p = h .-▸ x u ∙ ap (x D.▸_) p
@@ -51,19 +51,19 @@ module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
         refl (λ x → -▸*∷ x) (λ x y → -▸*-swap x y) D.isGpd xs
 
 
-module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (Act : YBAct A C) where
+module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
 
-  open YBAct Act
-  open YBAct▸* Act
-  open Swap Act
-  open Braid Act
+  open YBAct C*
+  open YBAct▸* C*
+  open Swap C*
+  open Braid C*
 
   private
     module SL where
       open Swap (SListYBAct {A = A}) public
 
       YBActHom : (SList A → C) → Type _
-      YBActHom = Base.YBActHom SListYBAct Act
+      YBActHom = Base.YBActHom SListYBAct C*
 
   module _ (w : C) where
 
@@ -175,11 +175,11 @@ SListAlg≃×YBAct {A = A} {C = C} = isoToEquiv i
     i .fun alg .snd .σ² = alg .σ²
     i .fun alg .snd .yb = alg .yb
     i .fun alg .snd .isGpd = alg .isGpd
-    i .inv (w , Act) .ε = w
-    i .inv (w , Act) ._▸_ = Act ._▸_
-    i .inv (w , Act) .σ = Act .σ
-    i .inv (w , Act) .σ² = Act .σ²
-    i .inv (w , Act) .yb = Act .yb
-    i .inv (w , Act) .isGpd = Act .isGpd
+    i .inv (w , C*) .ε = w
+    i .inv (w , C*) ._▸_ = C* ._▸_
+    i .inv (w , C*) .σ = C* .σ
+    i .inv (w , C*) .σ² = C* .σ²
+    i .inv (w , C*) .yb = C* .yb
+    i .inv (w , C*) .isGpd = C* .isGpd
     i .sec _ = refl
     i .ret _ = refl
