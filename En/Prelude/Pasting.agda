@@ -327,6 +327,22 @@ module _ {a b c d e f : A}
     ⬡→⬡₀₂₃₅ : Hexagon p q r s t u → Hexagon₀₂₃₅ p q r s t u
     ⬡→⬡₀₂₃₅ = ⬡∙→⬡₀₂₃₅ ∘ ⬡→⬡∙
 
+    --      b₁ ──q₁──→ c₂
+    --     ^             \
+    --    p₀              r₂         b₁ ──q₁──(c₂)──r₂──→ d₃
+    --   /                 v         ↑                    ↑
+    -- a₀        ⬡          d₃   ↦   p₀       ₀₁₃₄        s₃
+    --   \                 ^         │                    │
+    --    u₅              s₃         a₀ ──u₅──(f₅)──t₄──→ e₄
+    --     v             /
+    --      f₅ ──t₄──→ e₄
+    --
+    ⬡→⬡₀₁₃₄ : Hexagon p q r s t u → Hexagon₀₁₃₄ p q r s t u
+    ⬡→⬡₀₁₃₄ = ⬡∙→⬡₀₁₃₄ ∘ ⬡→⬡∙
+
+    ⬡₀₁₃₄→⬡ : Hexagon₀₁₃₄ p q r s t u → Hexagon p q r s t u
+    ⬡₀₁₃₄→⬡ = ⬡∙→⬡ ∘ ⬡₀₁₃₄→⬡∙
+
 module _ {a b c d e f g h : A}
   {p : a ≡ b} {q : b ≡ c} {r : c ≡ d} {s : e ≡ d} {t : f ≡ e} {u : a ≡ f}
   {v : c ≡ g} {x : g ≡ h} {w : d ≡ h} where
