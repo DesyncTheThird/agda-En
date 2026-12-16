@@ -48,9 +48,6 @@
 
 We will frequently refer to an action only by its underlying map.
 
-
-
-
 \begin{definition}[Homomorphism of actions]
   \label{def:ybact-hom}
   A morphism from a Yang--Baxter action $\btr^C$ of $A$ on $C$ to an action $\btr^D$ of $A$ on $D$ is given by:
@@ -65,8 +62,6 @@ We will frequently refer to an action only by its underlying map.
   We write $\YBActHom(\btr^C,\btr^D)$ for the type of action homomorphisms between $\btr^C$ and $\btr^D$.
 \end{definition}
 % agda: En.YB.Base.YBActHom
-
-
 
 % \begin{definition}[$\YBAct(A,C)$$]
 %   For any type $A$ and groupoid $C$, there is a $(2,1)$-category $\YBAct(A,C)$ of Yang--Baxter actions of $A$ on $C$.
@@ -91,7 +86,6 @@ We will frequently refer to an action only by its underlying map.
 
 We write $(-)^\sharp$ for the inverse map of this equivalence.
 
-
 \begin{theoremrep}
   \label{thm:slist-yblift}
   Every Yang--Baxter action $\blank\btr\blank:A\times C\to C$ lifts to a Yang--Baxter action $\blank\btr^\ast\blank:\SList(A)\times C\to C$.
@@ -106,24 +100,7 @@ We write $(-)^\sharp$ for the inverse map of this equivalence.
   For any type $A$, $\SList(A)$ is the free pointed Yang--Baxter action of $A$ on itself.
 \end{theoremrep}
 
-
-
-
-
 \newpage
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 \begin{definition}[WXZ system]
   \label{def:wxz-system}
@@ -181,37 +158,44 @@ The placement of the operators $\blank\btr\blank$ and $\blank\wtr\blank$ can alw
 \end{proof}
 % agda: En.YB.Sys.restrictWXZ
 
-
-
-
-
-
-
-
-
 \newpage
 
+Just as a single action lifts to lists (\cref{thm:slist-yblift}), the paths $X$ of a WXZ system lift too.
+The idea is that $X$ and $\term{XXZ}$ say nothing more than that every $a\btr\blank$ is a homomorphism of the action $\wtr$ -- and homomorphisms lift along lists.
 
+\begin{proposition}
+  \label{prop:wxz-hom}
+  Given a WXZ system on $(A,B,C)$, for every $a:A$, the map $a\btr\blank:C\to C$ is a homomorphism from $\wtr$ to itself, with $(a\btr\blank)_{\wtr b,c}$ given by $X_{a,b,c}$ and $(a\btr\blank)_{\sigma b,b',c}$ given by $\term{XXZ}$.
+\end{proposition}
+% agda: En.YB.Sys.WXZ.W▸-hom
+The hexagon $\term{XXZ}$ is literally the hexagon of \cref{def:ybact-hom} for $a\btr\blank$.
 
-
-
+\begin{definition}[Lifting homomorphisms]
+  \label{def:ybact-hom-lift}
+  Given a homomorphism $F$ from $\btr^C$ to $\btr^D$, we define the family of paths $F_{\btr^\ast\xs,w}:F(\xs\btr^\ast w)=\xs\btr^\ast Fw$ by induction on $\xs$:
+  \begin{itemize}
+    \item on $\nil$, it is $\refl$;
+    \item on $x\cons\xs$, it is $F_{\btr x,\xs\btr^\ast w}\pcomp x\btr F_{\btr^\ast\xs,w}$;
+    \item on $\term{swap}$, it is the square obtained by pasting the hexagon $F_{\sigma x,y,\xs\btr^\ast w}$ with naturality of $\sigma_{x,y}$ along $F_{\btr^\ast\xs,w}$.
+  \end{itemize}
+\end{definition}
+% agda: En.YB.Properties.-▸*
+\todo{draw the swap square}
 
 \begin{definition}
-  We define the family of paths $\sigma_{\btr(x,\ys,w)}:x\btr ys\btr^\ast w=\ys\btr^\astx\btr w$ by induction on $\ys$.
+  \label{def:wxz-xast}
+  Given a WXZ system on $(A,B,C)$, we write $X^\ast_{a,\mathit{bs},c}:a\btr\mathit{bs}\wtr^\ast c=\mathit{bs}\wtr^\ast a\btr c$ for the lift of the homomorphism $a\btr\blank$ of \cref{prop:wxz-hom}.
 \end{definition}
-
-
-
+% agda: En.YB.Sys.WXZ.X▸*
 
 \begin{definition}
-  We define the hexagon
+  \todo{the hexagon $\term{WXX}^\ast$, extending $\term{WXX}$ along $\mathit{bs}$ by induction, one wormhole per cons}
 \end{definition}
-
 
 \begin{theoremrep}
   \label{thm:slist-yblift}
   For any type $A$, there is a WXZ system on $\bigl(A,SList(A),\SList(A)\bigr)$ given by:
-    \begin{itemize}
+  \begin{itemize}
     \item $(\blank\cons\blank:A\times\SList(A)\to\SList(A),\swap,\hexagon)$;
     \item $(\blank\append\blank:\SList(A)\times\SList(A)\to\SList(A),\beta,\hexagon)$;
     \item $\sigma_{\btr(a,b,c)}:$;
@@ -220,21 +204,7 @@ The placement of the operators $\blank\btr\blank$ and $\blank\wtr\blank$ can alw
 
 \end{theoremrep}
 
-
-
-
-
-
-
-
-
-
-
 \newpage
-
-
-
-
 
 \begin{theoremrep}
   \label{thm:slist-initial}
