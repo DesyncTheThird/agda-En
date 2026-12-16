@@ -408,6 +408,21 @@ module _ {a b : A} (p : a ≡ b) where
   ⬡refl .⬡₁ i j = p (i ∧ j)
   ⬡refl .⬡₂ i j = p (i ∨ j)
 
+  --      b₁ ══════ b₁
+  --     ^            \
+  --    p              \
+  --   /                v
+  -- a₀        ⬡         b₁
+  --   \                ^
+  --    \              p
+  --     \            /
+  --      a₀ ══════ a₀
+  --
+  ⬡refl' : Hexagon p refl refl p refl refl
+  ⬡refl' .⬡₌ = p
+  ⬡refl' .⬡₁ i j = p (i ∨ ~ j) 
+  ⬡refl' .⬡₂ i j = p (i ∧ ~ j)
+
 --      a₀ ──p₀──→ b₁
 --     ^             \
 --    u₅⁻¹            q₁

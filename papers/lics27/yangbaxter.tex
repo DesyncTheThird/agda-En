@@ -124,7 +124,7 @@ The placement of the operators $\blank\btr\blank$ and $\blank\wtr\blank$ can alw
 
 \begin{propositionrep}
   \label{thm:yb-wxz}
-  For any Yang--Baxter action $\blank\btr\blank:A\to C\to C$, there is a WXZ system on $(A,A,C)$.
+  Every Yang--Baxter action $\blank\btr\blank:A\to C\to C$ induces a WXZ system on $(A,A,C)$.
 \end{propositionrep}
 \begin{proof}
   \todo{...}
@@ -182,17 +182,19 @@ The hexagon $\term{XXZ}$ is literally the hexagon of \cref{def:ybact-hom} for $a
 % agda: En.YB.Properties.-▸*
 \todo{draw the swap square}
 
-\begin{definition}
-  \label{def:wxz-xast}
-  Given a WXZ system on $(A,B,C)$, we write $X^\ast_{a,\mathit{bs},c}:a\btr\mathit{bs}\wtr^\ast c=\mathit{bs}\wtr^\ast a\btr c$ for the lift of the homomorphism $a\btr\blank$ of \cref{prop:wxz-hom}.
-\end{definition}
-% agda: En.YB.Sys.WXZ.X▸*
-
-\begin{definition}
-  \todo{the hexagon $\term{WXX}^\ast$, extending $\term{WXX}$ along $\mathit{bs}$ by induction, one wormhole per cons}
-\end{definition}
 
 \begin{theoremrep}
+  Given a WXZ system on $(A,B,C)$, we write $X^\ast_{a,\mathit{bs},c}:a\btr\mathit{bs}\wtr^\ast c=\mathit{bs}\wtr^\ast a\btr c$ for the lift of the homomorphism $a\btr\blank$ of \cref{prop:wxz-hom}.
+
+  This lift induces a WXZ structure on $(A,\SList(B),C)$:
+  \[
+      \tikzhex{\term{WX^\ast X^\ast}}{aa'\bs c}{a'a\bs c}{a'\bs ac}{\bs a'ac}{\bs aa'c}{a\bs a'c}{W_{a,a',\bs c}}{a'X^\ast_{a,\bs,c}}{X^\ast_{a',bs,ac}}{\bs W_{a,a',c}}{X^\ast_{a,\bs,a'\btr c}}{aX^\ast_{a',\bs,c}}
+  \]
+  \todo{the hexagon $\term{WXX}^\ast$, extending $\term{WXX}$ along $\mathit{bs}$ by induction, one wormhole per cons}
+\end{theoremrep}
+% agda: En.YB.Sys.WXZ.X▸*
+
+\begin{corollaryrep}
   \label{thm:slist-wxzsys}
   For any type $A$, there is a WXZ system on $\bigl(A,SList(A),\SList(A)\bigr)$ given by:
   \begin{itemize}
@@ -202,7 +204,7 @@ The hexagon $\term{XXZ}$ is literally the hexagon of \cref{def:ybact-hom} for $a
     \item
   \end{itemize}
 
-\end{theoremrep}
+\end{corollaryrep}
 
 \newpage
 
