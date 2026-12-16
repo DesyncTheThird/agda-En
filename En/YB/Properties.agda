@@ -2,20 +2,21 @@ module En.YB.Properties where
 
 open import En.Prelude
 open import En.MG using ( MG*Sq )
+open import En.SList.Base
 open import En.YB.Base
 
 module _ {ℓ ℓ'} {El : Type ℓ} {M* : MG*Sq El} {A : Type ℓ'} (Op : YBOp M* A) where
 
   private
     module M = MG*Sq M*
-    module O = YBOp Op
+    module Op = YBOp Op
   open YBAct
 
   YBOp→YBAct : YBAct A El
-  YBOp→YBAct ._▸_ x w = O.[ x ] M.⊗ w
-  YBOp→YBAct .σ x y = σ▸ M* (O.σ x y)
-  YBOp→YBAct .σ² x y w i = σ▸ M* (O.σ² x y i) w
-  YBOp→YBAct .yb x y z w = ⬡∙→⬡ (O.yb x y z w)
+  YBOp→YBAct ._▸_ x w = Op.[ x ] M.⊗ w
+  YBOp→YBAct .σ x y = σ▸ M* (Op.σ x y)
+  YBOp→YBAct .σ² x y w i = σ▸ M* (Op.σ² x y i) w
+  YBOp→YBAct .yb x y z w = ⬡∙→⬡ (Op.yb x y z w)
   YBOp→YBAct .isGpd = M.is-groupoid
 
 module Properties {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
@@ -29,9 +30,12 @@ open Properties public
 
 module _ {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
 
+  private
+    module C = YBAct C*
+
   idYBActHom : YBActHom C* C* (idfun C)
   idYBActHom .-▸ x w = refl
-  idYBActHom .-σ x y w = ⬡∙→⬡₀₂₃₅ (⬡∙∙→⬡∙ (⬡refl₀₀₀₁₁₁ (YBAct.σ C* x y w)))
+  idYBActHom .-σ x y w = ⬡refl (C.σ x y w)
 
 module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
   {C* : YBAct A C} {D* : YBAct A D} {f : C → D} where
@@ -45,7 +49,48 @@ module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
   YBActHom≡ {h} {h'} e i .-σ =
     isProp→PathP
       {B = λ i → (x y : A) (w : C)
-        → Hexagon₀₂₃₅ (e x (y C.▸ w) i) (ap (x D.▸_) (e y w i)) (D.σ x y (f w))
-                      (ap (y D.▸_) (e x w i)) (e y (x C.▸ w) i) (ap f (C.σ x y w))}
-      (λ i → isPropΠ3 λ _ _ _ → isGroupoid→isPropSquare D.isGpd)
+        → Hexagon (e x (y C.▸ w) i) (ap (x D.▸_) (e y w i)) (D.σ x y (f w))
+                  (ap (y D.▸_) (e x w i)) (e y (x C.▸ w) i) (ap f (C.σ x y w))}
+      (λ i → isPropΠ3 λ _ _ _ → isGroupoid→isPropHexagon D.isGpd)
       (h .-σ) (h' .-σ) i
+
+module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
+  {C* : YBAct A C} {D* : YBAct A D} {f : C → D} where
+
+  private
+    module C where
+      open YBAct C* public
+      open YBAct▸* C* public
+    module D where
+      open YBAct D* public
+      open YBAct▸* D* public
+
+  -- lift along lists
+  module _ (h : YBActHom C* D* f) where
+
+    -▸*∷ : (x : A) {u : C} {v : D} → f u ≡ v → f (x C.▸ u) ≡ x D.▸ v
+    -▸*∷ x {u} p = h .-▸ x u ∙ ap (x D.▸_) p
+
+    --                           g₆ ────σ x y v────→ h₇
+    --                           ↑                   ↑
+    --                 x ▸ y ▸ p │         □         │ y ▸ x ▸ p
+    --                           │                   │
+    --                           c₂ ──σ x y (f u)──→ d₃
+    --                           ↑                   ↑
+    -- -▸ x (y ▸ u) ∙ x ▸ -▸ y u │       ₀₂₃₅        │ -▸ y (x ▸ u) ∙ y ▸ -▸ x u
+    --                           │                   │
+    --                           a₀ ──f (σ x y u)──→ f₅
+    --
+    -▸*-swap : (x y : A) {u : C} {v : D} (p : f u ≡ v)
+      → Square (-▸*∷ x (-▸*∷ y p)) (-▸*∷ y (-▸*∷ x p)) (ap f (C.σ x y u)) (D.σ x y v)
+    -▸*-swap x y {u} p =
+      (⬡→⬡₀₂₃₅ (h .-σ x y u) ⬡₀₂₃₅∙₂□ homotopyNaturalSq (D.σ x y) p) □∙₀⬭ B x y □∙₂⬭ B y x
+      where
+        B : (a b : A) → Bigon (h .-▸ a (b C.▸ u) ∙ ap (a D.▸_) (h .-▸ b u) ∙ ap (λ v → a D.▸ b D.▸ v) p)
+                              (-▸*∷ a (-▸*∷ b p))
+        B a b = ap (h .-▸ a (b C.▸ u) ∙_) (sym (ap-∙ (a D.▸_) (h .-▸ b u) (ap (b D.▸_) p)))
+
+    -▸* : (xs : SList A) (w : C) → f (xs C.▸* w) ≡ xs D.▸* f w
+    -▸* xs w =
+      SListRecPaths.rec (λ xs → f (xs C.▸* w)) (λ xs → xs D.▸* f w)
+        refl (λ x → -▸*∷ x) (λ x y → -▸*-swap x y) D.isGpd xs

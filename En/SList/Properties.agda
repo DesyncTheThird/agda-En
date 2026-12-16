@@ -11,7 +11,7 @@ open import En.SMG.Free
 open import En.YB.SMG
 open import En.YB.Base using ( module YBAct▸* )
 open import En.YB.Braid using ( module Braid )
-open import En.YB.Free using ( -▸* )
+open import En.YB.Properties using ( -▸* )
 
 private
   variable

@@ -5,51 +5,9 @@ open import En.SList.Base
 open import En.SList.0Cells
 open import En.YB.Base hiding ( _▸*_ ; YBActHom )
 import En.YB.Base as Base
+open import En.YB.Properties using ( -▸*∷ ; -▸*-swap ; -▸* )
 open import En.YB.Swap using ( module Swap )
 open import En.YB.Braid using ( module Braid )
-
-module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
-  {C* : YBAct A C} {D* : YBAct A D} {f : C → D} where
-
-  private
-    module C where
-      open YBAct C* public
-      open YBAct▸* C* public
-      open Swap C* public
-    module D where
-      open YBAct D* public
-      open YBAct▸* D* public
-      open Swap D* public
-
-  module _ (h : Base.YBActHom C* D* f) where
-
-    -▸*∷ : (x : A) {u : C} {v : D} → f u ≡ v → f (x C.▸ u) ≡ x D.▸ v
-    -▸*∷ x {u} p = h .-▸ x u ∙ ap (x D.▸_) p
-
-    --                           g₆ ────σ x y v────→ h₇
-    --                           ↑                   ↑
-    --                 x ▸ y ▸ p │         □         │ y ▸ x ▸ p
-    --                           │                   │
-    --                           c₂ ──σ x y (f u)──→ d₃
-    --                           ↑                   ↑
-    -- -▸ x (y ▸ u) ∙ x ▸ -▸ y u │       ₀₂₃₅        │ -▸ y (x ▸ u) ∙ y ▸ -▸ x u
-    --                           │                   │
-    --                           a₀ ──f (σ x y u)──→ f₅
-    --
-    -▸*-swap : (x y : A) {u : C} {v : D} (p : f u ≡ v)
-      → Square (-▸*∷ x (-▸*∷ y p)) (-▸*∷ y (-▸*∷ x p)) (ap f (C.σ x y u)) (D.σ x y v)
-    -▸*-swap x y {u} p =
-      (h .-σ x y u ⬡₀₂₃₅∙₂□ homotopyNaturalSq (D.σ x y) p) □∙₀⬭ B x y □∙₂⬭ B y x
-      where
-        B : (a b : A) → Bigon (h .-▸ a (b C.▸ u) ∙ ap (a D.▸_) (h .-▸ b u) ∙ ap (λ v → a D.▸ b D.▸ v) p)
-                              (-▸*∷ a (-▸*∷ b p))
-        B a b = ap (h .-▸ a (b C.▸ u) ∙_) (sym (ap-∙ (a D.▸_) (h .-▸ b u) (ap (b D.▸_) p)))
-
-    -▸* : (xs : SList A) (w : C) → f (xs C.▸* w) ≡ xs D.▸* f w
-    -▸* xs w =
-      SListRecPaths.rec (λ xs → f (xs C.▸* w)) (λ xs → xs D.▸* f w)
-        refl (λ x → -▸*∷ x) (λ x y → -▸*-swap x y) D.isGpd xs
-
 
 module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
 
@@ -69,7 +27,7 @@ module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
 
     ▸*-hom : SL.YBActHom (_▸* w)
     ▸*-hom .-▸ x xs = refl
-    ▸*-hom .-σ x y xs = ⬡∙→⬡₀₂₃₅ (⬡∙∙→⬡∙ (⬡refl₀₀₀₁₁₁ (σ x y (xs ▸* w))))
+    ▸*-hom .-σ x y xs = ⬡refl (σ x y (xs ▸* w))
 
   _♯ : C → Σ (SList A → C) SL.YBActHom
   w ♯ = _▸* w , ▸*-hom w
@@ -90,9 +48,9 @@ module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
     hom≡ H N i .snd .-σ =
       isProp→PathP
         {B = λ i → (x y : A) (v : SList A)
-          → Hexagon₀₂₃₅ (N x (y :: v) i) (ap (x ▸_) (N y v i)) (σ x y (H v i))
-                        (ap (y ▸_) (N x v i)) (N y (x :: v) i) (ap (λ xs → H xs i) (swap x y v))}
-        (λ i → isPropΠ3 λ _ _ _ → isGroupoid→isPropSquare isGpd)
+          → Hexagon (N x (y :: v) i) (ap (x ▸_) (N y v i)) (σ x y (H v i))
+                    (ap (y ▸_) (N x v i)) (N y (x :: v) i) (ap (λ xs → H xs i) (swap x y v))}
+        (λ i → isPropΠ3 λ _ _ _ → isGroupoid→isPropHexagon isGpd)
         (hf .-σ) (hg .-σ) i
 
   ♯♭ : (g : Σ (SList A → C) SL.YBActHom) → (g ♭) ♯ ≡ g
@@ -113,7 +71,7 @@ module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
       P ys = x ▸ (ys ++ v) ▸* w
       hP : SL.YBActHom P
       hP .-▸ y ys = σ x y ((ys ++ v) ▸* w)
-      hP .-σ y z ys = ⬡∙→⬡₀₂₃₅ (⬡→⬡∙ (yb x y z ((ys ++ v) ▸* w)))
+      hP .-σ y z ys = yb x y z ((ys ++ v) ▸* w)
       K₀ K₁ : (ys : SList A) → P ys ≡ ys ▸* (x ▸ v ▸* w)
       K₀ ys = ap (_▸* w) (SL.σ▸* x ys v) ∙ ▸*-++ ys (x :: v) w
       K₁ ys = ap (x ▸_) (▸*-++ ys v w) ∙ σ▸* x ys (v ▸* w)
@@ -169,17 +127,24 @@ SListAlg≃×YBAct {A = A} {C = C} = isoToEquiv i
     open SListAlg
     open YBAct
     i : Iso (SListAlg A C) (C × YBAct A C)
-    i .fun alg .fst = alg .ε
-    i .fun alg .snd ._▸_ = alg ._▸_
-    i .fun alg .snd .σ = alg .σ
-    i .fun alg .snd .σ² = alg .σ²
-    i .fun alg .snd .yb = alg .yb
-    i .fun alg .snd .isGpd = alg .isGpd
-    i .inv (w , C*) .ε = w
-    i .inv (w , C*) ._▸_ = C* ._▸_
-    i .inv (w , C*) .σ = C* .σ
-    i .inv (w , C*) .σ² = C* .σ²
-    i .inv (w , C*) .yb = C* .yb
-    i .inv (w , C*) .isGpd = C* .isGpd
+    i .fun alg = alg.ε , C*
+      where
+        module alg = SListAlg alg
+        C* : YBAct A C
+        C* ._▸_ = alg._▸_
+        C* .σ = alg.σ
+        C* .σ² = alg.σ²
+        C* .yb = alg.yb
+        C* .isGpd = alg.isGpd
+    i .inv (w , C*) = alg
+      where
+        module C = YBAct C*
+        alg : SListAlg A C
+        alg .ε = w
+        alg ._▸_ = C._▸_
+        alg .σ = C.σ
+        alg .σ² = C.σ²
+        alg .yb = C.yb
+        alg .isGpd = C.isGpd
     i .sec _ = refl
     i .ret _ = refl

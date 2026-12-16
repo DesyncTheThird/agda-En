@@ -40,16 +40,18 @@ record YBAct {ℓ ℓ'} (A : Type ℓ) (C : Type ℓ') : Type (ℓ-max ℓ ℓ')
           (ap (z ▸_) (σ x y w)) (σ x z (y ▸ w)) (ap (x ▸_) (σ y z w))
     isGpd : isGroupoid C
 
-module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {A' : Type ℓ'} {C : Type ℓ''} (f : A' → A) where
+module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {A' : Type ℓ'} {C : Type ℓ''} (f : A' → A) (C* : YBAct A C) where
 
+  private
+    module C = YBAct C*
   open YBAct
 
-  restrictYBAct : YBAct A C → YBAct A' C
-  restrictYBAct C* ._▸_ x = C* ._▸_ (f x)
-  restrictYBAct C* .σ x y = C* .σ (f x) (f y)
-  restrictYBAct C* .σ² x y = C* .σ² (f x) (f y)
-  restrictYBAct C* .yb x y z = C* .yb (f x) (f y) (f z)
-  restrictYBAct C* .isGpd = C* .isGpd
+  restrictYBAct : YBAct A' C
+  restrictYBAct ._▸_ x = f x C.▸_
+  restrictYBAct .σ x y = C.σ (f x) (f y)
+  restrictYBAct .σ² x y = C.σ² (f x) (f y)
+  restrictYBAct .yb x y z = C.yb (f x) (f y) (f z)
+  restrictYBAct .isGpd = C.isGpd
 
 record YBActHom {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
   (C* : YBAct A C) (D* : YBAct A D) (f : C → D) : Type (ℓ-max ℓ (ℓ-max ℓ' ℓ'')) where
@@ -59,8 +61,8 @@ record YBActHom {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
   field
     -▸ : (x : A) (w : C) → f (x C.▸ w) ≡ x D.▸ f w
     -σ : (x y : A) (w : C)
-      → Hexagon₀₂₃₅ (-▸ x (y C.▸ w)) (ap (x D.▸_) (-▸ y w)) (D.σ x y (f w))
-                    (ap (y D.▸_) (-▸ x w)) (-▸ y (x C.▸ w)) (ap f (C.σ x y w))
+      → Hexagon (-▸ x (y C.▸ w)) (ap (x D.▸_) (-▸ y w)) (D.σ x y (f w))
+                (ap (y D.▸_) (-▸ x w)) (-▸ y (x C.▸ w)) (ap f (C.σ x y w))
 
 open YBActHom public
 
