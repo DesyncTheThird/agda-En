@@ -29,16 +29,83 @@
     \item  $\hexagon : \dfun{x y z : A}{\alpha\,x\,y\,z \pcomp \beta\,x\,(y \otimes z) \pcomp \alpha\,y\,z\,x = \ap{\blank \otimes z}{\beta\,x\,y} \pcomp \alpha\,y\,x\,z \pcomp \ap{y \otimes \blank}{\beta\,x\,z}}$;
     \item  $\beta^2 : \dfun{x, y : A}{\beta\,x\,y \pcomp \beta\,y\,x = \refl}$. %β² : (X Y : El) → β X Y ∙ β Y X ≡ refl
   \end{itemize}
-  % agda: En.SMG.SMG*, En.SMG.SMG*Sq
 \end{definition}
+% agda: En.SMG.SMG*, En.SMG.SMG*Sq
 
 Note that since $A$ is assumed to be a groupoid in the definition, the coherence proofs $\triangle$, $\pentagon$, $\hexagon$ and $\beta^2$ are automatically unique.
+%
+Their types are exactly what one would expect from MacLane's axiomatisation of symmetric monoidal categories~\cite{MacLane1963} with natural isomorphisms $\alpha$, $\Lambda$, $\rho$ and $\beta$ satisfying the triangle $\triangle$, pentagon $\pentagon$, hexagon $\hexagon$ coherences and the inverse law $\beta^2$.
+%
+However in cubical type theory we found it convenient to instead phrase these coherences in terms of pastings of squares: for example, a triangle such as
+\[
+  \triangle\,x\,y\,z : (\alpha\,x\,\mathbb{I}\,y)\inv \pcomp \ap{\blank \otimes y}{\rho\,x} = \ap{x \otimes \blank}{\Lambda\,y}
+\]
+can equivalently be formulated as a square with one degenerate side as follows:
+\todo{diagram}. %FNF: Or do it the other way round, ie Definition using squares, explaining link with Mac Lane afterwards?
+\todo{explain the rest of the squares}
 
 \begin{definition}[Symmetric monoidal functor]
   \label{def:smg-fun}
-  \todo{strong symmetric monoidal functor with coherence squares; a set of structures for a fixed map}
+  Given symmetric monoidal groupoids $A = (A, \otimes_A, \mathbb{I}_A, \alpha_A, \Lambda_A, \rho_A, \beta_A, \triangle_A, \pentagon_A, \hexagon_A, \beta^2_A)$ and $B = (B, \otimes_B, \mathbb{I}_B, \alpha_B, \Lambda_B, \rho_B, \beta_B, \triangle_B, \pentagon_B, \hexagon_B, \beta^2_B)$, a \emph{(strong) symmetric monoidal functor} $(f, f_\mathbb{I}, f_\otimes, f_\alpha, f_\Lambda, f_\rho, f_\beta)$ is a map $f : A \to B$ together with the following data, which witnesses that $f$ preserves the monoidal structure the coherence squares:
+  \begin{itemize}
+    \item A path $f_\mathbb{I} :f\,\mathbb{I}_A = \mathbb{I}_B$;
+    \item For each $x, y : A$, a path $f_\otimes\,x\,y : f\, (x \otimes_A y) = (f\,x) \otimes_B (f\,y)$;
+    \item For each $x, y, z : A$, a hexagon $f_\alpha\,x\,y\,z : \todo{FIXME}$;
+    \item For each $x : A$, a square
+      $f_\Lambda\,x : \tikzsq
+      {f\,(\mathbb{I}_A \otimes x)}
+      {f\,\mathbb{I}_A \otimes\,f\,x}
+      {\mathbb{I}_B \otimes\,f\,x}
+      {f\,x}
+      %
+      {f_\otimes\,\mathbb{I}_A\,x}
+      {\ap{\blank\otimes\, f\,x}{f_{\mathbb{I}}}}
+      {(\Lambda_B\,(f\,x))\inv}
+      {\ap{f}{\Lambda_A\,x}}$;
+    \item For each $x : A$, a square
+      $f_\rho\,x : \tikzsq
+      {f\,(x \otimes \mathbb{I}_A)}
+      {f\,x \otimes\,f\,\mathbb{I}_A}
+      {f\,x \otimes\,\mathbb{I}_B}
+      {f\,x}
+      %
+      {f_\otimes\,x\,\mathbb{I}_A}
+      {\ap{f\,x \otimes\blank}{f_{\mathbb{I}}}}
+      {(\rho_B\,(f\,x))\inv}
+      {\ap{f}{\rho_A\,x}}$;
+    \item For each $x, y : A$, a square
+      $f_\beta\,x\,y : \tikzsq
+      {f\,x \otimes f\,y}
+      {f\,(x \otimes y)}
+      {f\,(y \otimes x)}
+      {f\,y \otimes f\,x}
+      %
+      {f_\otimes\,x\,y}
+      {\ap{f}{\beta_A\,x\,y}}
+      {f_\otimes\,y\,x}
+      {\beta_B\,(f\,x)\,(f\,y)}$.
+      % -α₌ : (X Y Z : A)5
+      %        → f (X A.⊗ Y) B.⊗ f Z ≡ f X B.⊗ f (Y A.⊗ Z)
+      %    -α₁ : (X Y Z : A)
+      %        → Square
+      %            (-⊗ (X A.⊗ Y) Z)
+      %            (-⊗ X (Y A.⊗ Z))
+      %            (ap f (A.α X Y Z))
+      %            (-α₌ X Y Z)
+      %    -α₂ : (X Y Z : A)
+      %        → Square
+      %            (ap (B._⊗ f Z) (-⊗ X Y))
+      %            (ap (f X B.⊗_) (-⊗ Y Z))
+      %            (-α₌ X Y Z)
+      %            (B.α (f X) (f Y) (f Z))
+      %
+      %            -β : (X Y : A) →
+      %    Square (-⊗ X Y) (-⊗ Y X) (ap f (A.β X Y)) (B.β (f X) (f Y))
+  \end{itemize}
 \end{definition}
 % agda: En.SMG.SMG*Fun*Sq, En.SMG.SMG*Fun*Sq-isSet
+
+For a fixed map $f : A \to B$, the data required to make $f$ into a symmetric monoidal functor forms a set. %FNF: turn into lemma?
 
 \begin{definition}[Free symmetric monoidal groupoid]
   \label{def:free-smg}
