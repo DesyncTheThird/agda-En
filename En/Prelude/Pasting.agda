@@ -314,6 +314,19 @@ module _ {a b c d e f : A}
                      (□-symⱼ (∙∙-fill₀₀₂₃ p q (sym r))))
               (flipSquare H)
 
+    --      b₁ ──q₁──→ c₂
+    --     ^             \
+    --    p₀              r₂         c₂ ────r₂────→ d₃
+    --   /                 v         ↑              ↑
+    -- a₀        ⬡          d₃   ↦   p₀ ∙ q₁  ₀₂₃₅  t₄ ∙ s₃
+    --   \                 ^         │              │
+    --    u₅              s₃         a₀ ────u₅────→ f₅
+    --     v             /
+    --      f₅ ──t₄──→ e₄
+    --
+    ⬡→⬡₀₂₃₅ : Hexagon p q r s t u → Hexagon₀₂₃₅ p q r s t u
+    ⬡→⬡₀₂₃₅ = ⬡∙→⬡₀₂₃₅ ∘ ⬡→⬡∙
+
 module _ {a b c d e f g h : A}
   {p : a ≡ b} {q : b ≡ c} {r : c ≡ d} {s : e ≡ d} {t : f ≡ e} {u : a ≡ f}
   {v : c ≡ g} {x : g ≡ h} {w : d ≡ h} where
@@ -361,6 +374,23 @@ module _ {a b c d e f : A}
     ⬡∙∙-ap : ∀ {ℓ'} {B : Type ℓ'} (g : A → B) → Hexagon∙∙ p q r s t u
       → Hexagon∙∙ (ap g p) (ap g q) (ap g r) (ap g s) (ap g t) (ap g u)
     ⬡∙∙-ap g H = sym (ap-∙∙ g p q r) ∙∙ ap (ap g) H ∙∙ ap-∙∙ g u t s
+
+module _ {a b : A} (p : a ≡ b) where
+
+  --      a₀ ══════ a₀
+  --     /            \
+  --    /              p
+  --   /                v
+  -- a₀        ⬡         b₁
+  --   \                /
+  --    p              /
+  --     v            /
+  --      b₁ ══════ b₁
+  --
+  ⬡refl : Hexagon refl refl p refl refl p
+  ⬡refl .⬡₌ = p
+  ⬡refl .⬡₁ i j = p (i ∧ j)
+  ⬡refl .⬡₂ i j = p (i ∨ j)
 
 --      a₀ ──p₀──→ b₁
 --     ^             \

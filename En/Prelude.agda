@@ -11,6 +11,26 @@ isGroupoid→isPropSquare : ∀ {ℓ} {C : Type ℓ} → isGroupoid C
   → {a b c d : C} {p : a ≡ b} {q : c ≡ d} {r : a ≡ c} {s : b ≡ d} → isProp (Square p q r s)
 isGroupoid→isPropSquare isGroupoidC = isOfHLevelPathP' 1 (isGroupoidC _ _) _ _
 
+module _ {ℓ} {C : Type ℓ} (gpd : isGroupoid C) {a b c d e f : C}
+  {p : a ≡ b} {q : b ≡ c} {r : c ≡ d} {s : e ≡ d} {t : f ≡ e} {u : a ≡ f} where
+
+  open Hexagon
+
+  private
+    ⬡₌-uniq : (H H' : Hexagon p q r s t u) → H .⬡₌ ≡ H' .⬡₌
+    ⬡₌-uniq H H' = sym (k H) ∙ k H'
+      where k : (K : Hexagon p q r s t u) → p ∙∙ q ∙∙ r ≡ K .⬡₌
+            k K = equivFun (Square≃doubleComp _ _ _ _) (flipSquare (K .⬡₁))
+
+  isGroupoid→isPropHexagon : isProp (Hexagon p q r s t u)
+  isGroupoid→isPropHexagon H H' i .⬡₌ = ⬡₌-uniq H H' i
+  isGroupoid→isPropHexagon H H' i .⬡₁ =
+    isProp→PathP {B = λ i → Square (sym p) r q (⬡₌-uniq H H' i)}
+      (λ i → isGroupoid→isPropSquare gpd) (H .⬡₁) (H' .⬡₁) i
+  isGroupoid→isPropHexagon H H' i .⬡₂ =
+    isProp→PathP {B = λ i → Square u (sym s) (⬡₌-uniq H H' i) t}
+      (λ i → isGroupoid→isPropSquare gpd) (H .⬡₂) (H' .⬡₂) i
+
 isSet→Square :
   ∀ {ℓ}
   {A : Type ℓ}
