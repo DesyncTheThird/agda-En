@@ -40,6 +40,17 @@ record YBAct {ℓ ℓ'} (A : Type ℓ) (C : Type ℓ') : Type (ℓ-max ℓ ℓ')
           (ap (z ▸_) (σ x y w)) (σ x z (y ▸ w)) (ap (x ▸_) (σ y z w))
     isGpd : isGroupoid C
 
+module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {A' : Type ℓ'} {C : Type ℓ''} (f : A' → A) where
+
+  open YBAct
+
+  restrictYBAct : YBAct A C → YBAct A' C
+  restrictYBAct C* ._▸_ x = C* ._▸_ (f x)
+  restrictYBAct C* .σ x y = C* .σ (f x) (f y)
+  restrictYBAct C* .σ² x y = C* .σ² (f x) (f y)
+  restrictYBAct C* .yb x y z = C* .yb (f x) (f y) (f z)
+  restrictYBAct C* .isGpd = C* .isGpd
+
 record YBActHom {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
   (C* : YBAct A C) (D* : YBAct A D) (f : C → D) : Type (ℓ-max ℓ (ℓ-max ℓ' ℓ'')) where
   private
