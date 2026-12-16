@@ -18,29 +18,29 @@ module _ {ℓ ℓ'} {El : Type ℓ} {M* : MG*Sq El} {A : Type ℓ'} (Op : YBOp M
   YBOp→YBAct .yb x y z w = ⬡∙→⬡ (O.yb x y z w)
   YBOp→YBAct .isGpd = M.is-groupoid
 
-module Properties {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (Act : YBAct A C) where
+module Properties {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
 
-  open YBAct Act
+  open YBAct C*
 
   σσ : (x y : A) (w : C) → σ x y w ∙ σ y x w ≡ refl
   σσ x y w = ap (σ x y w ∙_) (σ² y x w) ∙ rCancel (σ x y w)
 
 open Properties public
 
-module _ {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (Act : YBAct A C) where
+module _ {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
 
-  idYBActHom : YBActHom Act Act (idfun C)
+  idYBActHom : YBActHom C* C* (idfun C)
   idYBActHom .-▸ x w = refl
-  idYBActHom .-σ x y w = ⬡∙→⬡₀₂₃₅ (⬡∙∙→⬡∙ (⬡refl₀₀₀₁₁₁ (YBAct.σ Act x y w)))
+  idYBActHom .-σ x y w = ⬡∙→⬡₀₂₃₅ (⬡∙∙→⬡∙ (⬡refl₀₀₀₁₁₁ (YBAct.σ C* x y w)))
 
 module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
-  {ActC : YBAct A C} {ActD : YBAct A D} {f : C → D} where
+  {C* : YBAct A C} {D* : YBAct A D} {f : C → D} where
 
   private
-    module C = YBAct ActC
-    module D = YBAct ActD
+    module C = YBAct C*
+    module D = YBAct D*
 
-  YBActHom≡ : {h h' : YBActHom ActC ActD f} → (∀ x w → h .-▸ x w ≡ h' .-▸ x w) → h ≡ h'
+  YBActHom≡ : {h h' : YBActHom C* D* f} → (∀ x w → h .-▸ x w ≡ h' .-▸ x w) → h ≡ h'
   YBActHom≡ {h} {h'} e i .-▸ x w = e x w i
   YBActHom≡ {h} {h'} e i .-σ =
     isProp→PathP

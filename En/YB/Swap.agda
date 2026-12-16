@@ -4,10 +4,10 @@ open import En.Prelude
 open import En.SList.Base
 open import En.YB.Base hiding ( _▸*_ )
 
-module Swap {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (Act : YBAct A C) where
+module Swap {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
 
-  open YBAct Act
-  open YBAct▸* Act
+  open YBAct C*
+  open YBAct▸* C*
 
   σ▸*∷ : (x y : A) {v u : C} → x ▸ v ≡ u → x ▸ y ▸ v ≡ y ▸ u
   σ▸*∷ x y {v} p = σ x y v ∙ ap (y ▸_) p
