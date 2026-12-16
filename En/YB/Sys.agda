@@ -56,10 +56,48 @@ record WXZ {ℓ ℓ' ℓ'' : Level} (A : Type ℓ) (B : Type ℓ') (C : Type ℓ
   WXX-sq : (a a' : A) → YBActHomSq (compYBActHom (W▸-hom a') (W▸-hom a)) (compYBActHom (W▸-hom a) (W▸-hom a')) (W a a')
   WXX-sq a a' b c = ⬡→⬡₀₁₃₄ (WXX {a} {a'} {b} {c})
 
+  -- opaque
+  --   unfolding
   WXX▸* : (a a' : A) (bs : SList B) (c : C)
     → Hexagon (W a a' (bs Z▸* c)) (ap (a' W.▸_) (X▸* a bs c)) (X▸* a' bs (a W.▸ c))
         (ap (bs Z▸*_) (W a a' c)) (X▸* a bs (a' W.▸ c)) (ap (a W.▸_) (X▸* a' bs c))
   WXX▸* a a' bs c = sorry
+  -- WXX▸* a a' bs c .Hexagon.⬡₌ = {!!}
+  -- WXX▸* a a' bs c .Hexagon.⬡₁ = {!SListELimProp.elim!}
+  -- WXX▸* a a' bs c .Hexagon.⬡₂ = {!!}
+  -- ⬡∙∙→⬡ (
+  --   SListRec2Paths.rec
+  --     (λ bs → a W.▸ a' W.▸ bs Z▸* c)
+  --     (λ bs → bs Z▸* a' W.▸ a W.▸ c)
+  --     (λ bs → (W a a' (bs Z▸* c)) ∙∙ (ap (a' W.▸_) (X▸* a bs c)) ∙∙ (X▸* a' bs (a W.▸ c)))
+  --     (λ bs → (ap (a W.▸_) (X▸* a' bs c)) ∙∙ (X▸* a bs (a' W.▸ c)) ∙∙ (ap (bs Z▸*_) (W a a' c)))
+  --     (⬡∙→⬡∙∙ (⬡∙≡ {!!} {!!} {!!} {!!} {!!} {!!} {!⬡∙→⬡ ⬡refl' (W a a' c)!}))
+  --     (λ b bs → {!!})
+  --     {!!}
+  --     {!!}
+  --   )
+
+variable
+  A : Type ℓ
+  B : Type ℓ'
+  C : Type ℓ''
+
+module _ (P* : WXZ A B C) where
+  private module P = WXZ P*
+  open WXZ
+  open YBAct
+  open import En.YB.Swap
+  open YBAct▸* P.Z*
+  WXZ-lift : WXZ A (SList B) C
+  WXZ-lift .W* = P.W*
+  WXZ-lift .Z* .YBAct._▸_ = _▸*_
+  WXZ-lift .Z* .YBAct.σ x y w = sorry 
+  WXZ-lift .Z* .YBAct.σ² = sorry
+  WXZ-lift .Z* .YBAct.yb = sorry
+  WXZ-lift .Z* .YBAct.isGpd = sorry
+  WXZ-lift .X = P.X▸*
+  WXZ-lift .WXX {a} {a'} {b} {c} = P.WXX▸* a a' b c
+  WXZ-lift .XXZ = sorry
 
 module _ {ℓA ℓC} {A : Type ℓA} {C : Type ℓC} where
 
