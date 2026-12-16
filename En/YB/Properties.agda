@@ -90,7 +90,74 @@ module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
                               (-▸*∷ a (-▸*∷ b p))
         B a b = ap (h .-▸ a (b C.▸ u) ∙_) (sym (ap-∙ (a D.▸_) (h .-▸ b u) (ap (b D.▸_) p)))
 
-    -▸* : (xs : SList A) (w : C) → f (xs C.▸* w) ≡ xs D.▸* f w
-    -▸* xs w =
-      SListRecPaths.rec (λ xs → f (xs C.▸* w)) (λ xs → xs D.▸* f w)
-        refl (λ x → -▸*∷ x) (λ x y → -▸*-swap x y) D.isGpd xs
+    opaque
+      -▸* : (xs : SList A) (w : C) → f (xs C.▸* w) ≡ xs D.▸* f w
+      -▸* xs w =
+        SListRecPaths.rec (λ xs → f (xs C.▸* w)) (λ xs → xs D.▸* f w)
+          refl (λ x → -▸*∷ x) (λ x y → -▸*-swap x y) D.isGpd xs
+
+    opaque
+      unfolding -▸*
+
+      -▸*-nil : (w : C) → -▸* nil w ≡ refl
+      -▸*-nil w = refl
+
+      -▸*-cons : (x : A) (xs : SList A) (w : C) → -▸* (x :: xs) w ≡ -▸*∷ x (-▸* xs w)
+      -▸*-cons x xs w = refl
+
+module _ {ℓ ℓ' ℓ'' ℓ'''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''} {E : Type ℓ'''}
+  {C* : YBAct A C} {D* : YBAct A D} {E* : YBAct A E} {f : C → D} {g : D → E} where
+
+  private
+    module C where
+      open YBAct C* public
+      open YBAct▸* C* public
+    module D where
+      open YBAct D* public
+      open YBAct▸* D* public
+    module E where
+      open YBAct E* public
+      open YBAct▸* E* public
+
+  compYBActHom : YBActHom C* D* f → YBActHom D* E* g → YBActHom C* E* (g ∘ f)
+  compYBActHom h k .-▸ x w = ap g (h .-▸ x w) ∙ k .-▸ x (f w)
+  compYBActHom h k .-σ x y w = sorry -- TODO: hexagon
+
+  opaque
+    unfolding -▸*
+
+    -▸*-comp : (h : YBActHom C* D* f) (k : YBActHom D* E* g) (xs : SList A) (w : C)
+      → -▸* (compYBActHom h k) xs w ≡ ap g (-▸* h xs w) ∙ -▸* k xs (f w)
+    -▸*-comp h k xs w =
+      SListRec2Paths.rec (λ xs → g (f (xs C.▸* w))) (λ xs → xs E.▸* g (f w))
+        (λ xs → -▸* (compYBActHom h k) xs w) (λ xs → ap g (-▸* h xs w) ∙ -▸* k xs (f w))
+        (rUnit refl) (λ x p → sorry) E.isGpd xs -- TODO: cons case
+
+module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
+  {C* : YBAct A C} {D* : YBAct A D} {f g : C → D} where
+
+  private
+    module C where
+      open YBAct C* public
+      open YBAct▸* C* public
+    module D where
+      open YBAct D* public
+      open YBAct▸* D* public
+
+  -- 2-cells of homs
+  YBActHomSq : YBActHom C* D* f → YBActHom C* D* g → ((w : C) → f w ≡ g w) → Type _
+  YBActHomSq h k θ = (x : A) (w : C) → Square (θ (x C.▸ w)) (ap (x D.▸_) (θ w)) (h .-▸ x w) (k .-▸ x w)
+
+  opaque
+    unfolding -▸*
+
+    -▸*-sq : (h : YBActHom C* D* f) (k : YBActHom C* D* g) (θ : (w : C) → f w ≡ g w)
+      → YBActHomSq h k θ → (xs : SList A) (w : C)
+      → Square (θ (xs C.▸* w)) (ap (xs D.▸*_) (θ w)) (-▸* h xs w) (-▸* k xs w)
+    -▸*-sq h k θ H xs w =
+      SListElimProp.elim P (λ i j → θ w j) cons (λ _ → isGroupoid→isPropSquare D.isGpd) xs
+      where
+        P : SList A → Type ℓ''
+        P xs = Square (θ (xs C.▸* w)) (ap (xs D.▸*_) (θ w)) (-▸* h xs w) (-▸* k xs w)
+        cons : (x : A) {xs : SList A} → P xs → P (x :: xs)
+        cons x {xs} S = H x (xs C.▸* w) ∙v (λ i j → x D.▸ S i j)

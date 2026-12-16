@@ -74,7 +74,7 @@ module Univ {ℓ₁ ℓ₂} (A : Type ℓ₁) (B : Type ℓ₂) (B* : S.SMG*Sq B
         Act.▸*-++ xs ys B.𝕀 ∙ ap (xs Act.▸*_) (sym (B.Λ (ys ♯))) ∙ sym (-▸* (⊗-hom B* f (ys ♯)) xs B.𝕀)
 
     opaque
-      unfolding ♯-⊗
+      unfolding ♯-⊗ -▸*
       ♯-Λ : (X : SList A) → ♯-⊗ nil X ≡ sym (B.Λ (X ♯))
       ♯-Λ X = sym (lUnit _) ∙ sym (rUnit _)
 

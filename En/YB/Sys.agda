@@ -3,7 +3,7 @@ module En.YB.Sys where
 open import En.Prelude
 open import En.SList.Base
 open import En.YB.Base hiding ( _▸*_ )
-open import En.YB.Properties using ( -▸* )
+open import En.YB.Properties
 
 -- involutive wxz-systems (brzeziński–nichita)
 
@@ -52,6 +52,14 @@ record WXZ {ℓ ℓ' ℓ'' : Level} (A : Type ℓ) (B : Type ℓ') (C : Type ℓ
 
   X◂* : (b : B) (as : SList A) (c : C) → b Z.▸ (as W▸* c) ≡ as W▸* (b Z.▸ c)
   X◂* b = -▸* (Z▸-hom b)
+
+  WXX-sq : (a a' : A) → YBActHomSq (compYBActHom (W▸-hom a') (W▸-hom a)) (compYBActHom (W▸-hom a) (W▸-hom a')) (W a a')
+  WXX-sq a a' b c = ⬡→⬡₀₁₃₄ (WXX {a} {a'} {b} {c})
+
+  WXX▸* : (a a' : A) (bs : SList B) (c : C)
+    → Hexagon (W a a' (bs Z▸* c)) (ap (a' W.▸_) (X▸* a bs c)) (X▸* a' bs (a W.▸ c))
+        (ap (bs Z▸*_) (W a a' c)) (X▸* a bs (a' W.▸ c)) (ap (a W.▸_) (X▸* a' bs c))
+  WXX▸* a a' bs c = sorry
 
 module _ {ℓA ℓC} {A : Type ℓA} {C : Type ℓC} where
 
