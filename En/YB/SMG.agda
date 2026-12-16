@@ -3,6 +3,7 @@ module En.YB.SMG where
 open import En.Prelude
 import En.SMG as S
 open import En.YB.Base using ( YBAct ; YBActHom ; -▸ ; -σ )
+open import En.YB.Sys
 
 module _ {ℓ} {El : Type ℓ} (B* : S.SMG*Sq El) where
 
@@ -119,6 +120,9 @@ module _ {ℓ} {El : Type ℓ} (B* : S.SMG*Sq El) where
     SMGYBAct f .σ² x y w = τ² (f x) (f y) w
     SMGYBAct f .yb x y z w = τ-⬡ (f x) (f y) (f z) w
     SMGYBAct f .isGpd = is-groupoid
+
+  SMGWXZ : ∀ {ℓA ℓB} {A : Type ℓA} {B : Type ℓB} (f : A → El) (g : B → El) → WXZ A B El
+  SMGWXZ f g = restrictWXZ f g (ΔWXZ (SMGYBAct (idfun El)))
 
   ⊗-hom : ∀ {ℓ'} {A : Type ℓ'} (f : A → El) (c : El) → YBActHom (SMGYBAct f) (SMGYBAct f) (_⊗ c)
   ⊗-hom f c .-▸ x w = α (f x) w c
