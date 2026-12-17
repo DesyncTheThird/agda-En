@@ -46,13 +46,30 @@ can equivalently be formulated as a square with one degenerate side as follows:
 
 \begin{definition}[Symmetric monoidal functor]
   \label{def:smg-fun}
-  Given symmetric monoidal groupoids $A = (A, \otimes_A, \mathbb{I}_A, \alpha_A, \Lambda_A, \rho_A, \beta_A, \triangle_A, \pentagon_A, \hexagon_A, \beta^2_A)$ and $B = (B, \otimes_B, \mathbb{I}_B, \alpha_B, \Lambda_B, \rho_B, \beta_B, \triangle_B, \pentagon_B, \hexagon_B, \beta^2_B)$, a \emph{(strong) symmetric monoidal functor} $(f, f_\mathbb{I}, f_\otimes, f_\alpha, f_\Lambda, f_\rho, f_\beta)$ is a map $f : A \to B$ together with the following data, which witnesses that $f$ preserves the monoidal structure the coherence squares:
+  Given symmetric monoidal groupoids $A = (A, \otimes_A, \mathbb{I}_A, \alpha_A, \Lambda_A, \rho_A, \beta_A, \triangle_A, \pentagon_A, \hexagon_A, \beta^2_A)$ and $B = (B, \otimes_B, \mathbb{I}_B, \alpha_B, \Lambda_B, \rho_B, \beta_B, \triangle_B, \pentagon_B, \hexagon_B, \beta^2_B)$, a \emph{(strong) symmetric monoidal functor} $(f, f_\mathbb{I}, f_\otimes, f_\alpha, f_\Lambda, f_\rho, f_\beta)$ is a map $f : A \to B$ together with the following data $\isSMGFun{f}$, which witnesses that $f$ preserves the monoidal structure and the coherence squares:
   \begin{itemize}
     \item A path $f_\mathbb{I} :f\,\mathbb{I}_A = \mathbb{I}_B$;
     \item For each $x, y : A$, a path $f_\otimes\,x\,y : f\, (x \otimes_A y) = (f\,x) \otimes_B (f\,y)$;
-    \item For each $x, y, z : A$, a hexagon $f_\alpha\,x\,y\,z : \todo{FIXME}$;
+    \item For each $x, y, z : A$, a hexagon
+      \[ %f_\alpha\,x\,y\,z :
+        \tikzhex
+        {\phantom{A}}
+        {f\,(x \otimes y) \otimes f\,z}
+        {f\,((x \otimes y) \otimes z)}
+        {f\,(x \otimes (y \otimes z))}
+        {f\,x \otimes f\,(y \otimes z)}
+        {f\,x \otimes (f\,y \otimes f\,z)}
+        {(f\,x \otimes f\,y) \otimes f\,z}
+        {f_\otimes\,(x \otimes y)\,z\inv}
+        {\ap{f}{\alpha_A\,x\,y\,z}}
+        {f_\otimes\,x (y \otimes z)}
+        {\ap{f\,x \otimes \blank}{f_\otimes\,y\,z\inv}}
+        {\alpha_B\,(f\,x)\,(f\,y)\,(f\,z)}
+        {\ap{\blank \otimes f\,z}{f_\otimes\,x\,y}}
+      \]
     \item For each $x : A$, a square
-      $f_\Lambda\,x : \tikzsq
+      $ %f_\Lambda\,x :
+      \tikzsq
       {f\,(\mathbb{I}_A \otimes x)}
       {f\,\mathbb{I}_A \otimes\,f\,x}
       {\mathbb{I}_B \otimes\,f\,x}
@@ -63,7 +80,8 @@ can equivalently be formulated as a square with one degenerate side as follows:
       {(\Lambda_B\,(f\,x))\inv}
       {\ap{f}{\Lambda_A\,x}}$;
     \item For each $x : A$, a square
-      $f_\rho\,x : \tikzsq
+      $ %f_\rho\,x :
+      \tikzsq
       {f\,(x \otimes \mathbb{I}_A)}
       {f\,x \otimes\,f\,\mathbb{I}_A}
       {f\,x \otimes\,\mathbb{I}_B}
@@ -74,7 +92,8 @@ can equivalently be formulated as a square with one degenerate side as follows:
       {(\rho_B\,(f\,x))\inv}
       {\ap{f}{\rho_A\,x}}$;
     \item For each $x, y : A$, a square
-      $f_\beta\,x\,y : \tikzsq
+      $ %f_\beta\,x\,y :
+      \tikzsq
       {f\,x \otimes f\,y}
       {f\,(x \otimes y)}
       {f\,(y \otimes x)}
@@ -84,40 +103,39 @@ can equivalently be formulated as a square with one degenerate side as follows:
       {\ap{f}{\beta_A\,x\,y}}
       {f_\otimes\,y\,x}
       {\beta_B\,(f\,x)\,(f\,y)}$.
-      % -α₌ : (X Y Z : A)5
-      %        → f (X A.⊗ Y) B.⊗ f Z ≡ f X B.⊗ f (Y A.⊗ Z)
-      %    -α₁ : (X Y Z : A)
-      %        → Square
-      %            (-⊗ (X A.⊗ Y) Z)
-      %            (-⊗ X (Y A.⊗ Z))
-      %            (ap f (A.α X Y Z))
-      %            (-α₌ X Y Z)
-      %    -α₂ : (X Y Z : A)
-      %        → Square
-      %            (ap (B._⊗ f Z) (-⊗ X Y))
-      %            (ap (f X B.⊗_) (-⊗ Y Z))
-      %            (-α₌ X Y Z)
-      %            (B.α (f X) (f Y) (f Z))
-      %
-      %            -β : (X Y : A) →
-      %    Square (-⊗ X Y) (-⊗ Y X) (ap f (A.β X Y)) (B.β (f X) (f Y))
   \end{itemize}
 \end{definition}
 % agda: En.SMG.SMG*Fun*Sq, En.SMG.SMG*Fun*Sq-isSet
 
-For a fixed map $f : A \to B$, the data required to make $f$ into a symmetric monoidal functor forms a set. %FNF: turn into lemma?
+For a fixed map $f : A \to B$, the data $\isSMGFun{f}$ required to make $f$ into a symmetric monoidal functor forms a set. %FNF: turn into lemma?
+\todo{SMG*Nat*Sq as a lemma?}
+We write $\SMGHom(A, B) \defequiv \dsum{f : A \to B}{\isSMGFun{f}}$ for the type of symmetric monoidal functors from $A$ to $B$.
+%
+An equivalence of symmetric monoidal groupoids is a symmetric monoidal functor whose underlying function is an equivalence, and whose inverse is also a symmetric monoidal functor.
+The structure identity principle~\cite{cubicalSIP2021} for symmetric monoidal groupoids implies that equivalent symmetric monoidal groupoids are equal. \todo{true? formalise? (or remove?)}
 
 \begin{definition}[Free symmetric monoidal groupoid]
   \label{def:free-smg}
-  \todo{$\eta \colon A \to F$ such that restriction along $\eta$ is an equivalence}
+  Let $X$ be a type. A \emph{free symmetric monoidal groupoid on $X$} is a symmetric monoidal groupoid $F$ together with a function $\eta : X \to F$, such that the restriction
+  \[
+    \blank \circ \eta : \SMGHom(F, A) \to (X \to A)
+  \]
+  is an equivalence for each symmetric monoidal groupoid $A$.
 \end{definition}
 % agda: En.SMG.Free.isFreeSMG
 
+Unfolding the definition, we see that for a free symmetric monoidal groupoid $F$ on $X$, every function $X \to A$ has a unique extension to a symmetric monoidal functor $\SMGHom(F, A)$. This implies that all free symmetric monoidal groupoids on the same type are equivalent. %FNF: use univalence to make them unique up to equality?
+
 \begin{proposition}
   \label{prop:free-smg-unique}
-  \todo{any two free smgs on $A$ are equivalent}
+  Any free symmetric monoidal groupoids $(F, \eta_F)$ and $(G, \eta_G)$ on a type $X$ are equivalent as symmetric monoidal groupoids.
 \end{proposition}
 % agda: En.SMG.Free.freeSMG≃
+\begin{proof}
+  The universal property of $G$ gives for $\eta_F : X \to F$ a symmetric monoidal functor $f : \SMGHom(G, F)$ with $f \circ \eta_G = \eta_F$, and similarly the universal property of $F$ gives $g : \SMGHom(F, G)$ with $g \circ \eta_F = \eta_G$. Hence $(g \circ f) \circ \eta_G = g \circ (f \circ \eta_G) = g \circ \eta_F = \eta_G$, so by the universal property of $\eta_G$, we must have $g \circ f = \idfunc$ since also $\idfunc \circ \eta_G = \eta_G$. Similarly $f \circ g = \idfunc$.
+\end{proof}
+
+In particular, we are justified in talking about \emph{the} free symmetric monoidal groupoid, if it exists. We next show that it indeed does exist, by constructing it has a higher inductive type.
 
 \begin{definition}[$\FSMG$]
   \label{def:fsmg}
@@ -125,9 +143,11 @@ For a fixed map $f : A \to B$, the data required to make $f$ into a symmetric mo
 \end{definition}
 % agda: En.FSMG.Base.FSMG
 
+Using the elimination principle of the higher inductive type $\FSMG(A)$, we prove:
+
 \begin{proposition}
   \label{prop:fsmg-free}
-  \todo{$\FSMG(A)$ is the free smg on $A$}
+  $\FSMG(A)$ is the free symmetric monoidal groupoid on $A$.
 \end{proposition}
 % agda: En.FSMG.Properties.isFreeFSMG
 
