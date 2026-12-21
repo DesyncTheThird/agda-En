@@ -121,7 +121,25 @@ module _ {ℓ ℓ' ℓ'' ℓ'''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
 
   compYBActHom : YBActHom C* D* f → YBActHom D* E* g → YBActHom C* E* (g ∘ f)
   compYBActHom h k .-▸ x w = ap g (h .-▸ x w) ∙ k .-▸ x (f w)
-  compYBActHom h k .-σ x y w = sorry -- TODO: hexagon
+  compYBActHom h k .-σ x y w =
+    ⬡₀₂₃₅→⬡ (□≡ (B x y) refl (B y x) refl
+      (□-ap g (⬡→⬡₀₂₃₅ (h .-σ x y w)) ∙h ⬡→⬡₀₂₃₅ (k .-σ x y (f w))))
+    where
+      B : (a b : A)
+        → Bigon (ap g (h .-▸ a (b C.▸ w) ∙ ap (a D.▸_) (h .-▸ b w))
+                  ∙ (k .-▸ a (b D.▸ f w) ∙ ap (a E.▸_) (k .-▸ b (f w))))
+                ((ap g (h .-▸ a (b C.▸ w)) ∙ k .-▸ a (f (b C.▸ w)))
+                  ∙ ap (a E.▸_) (ap g (h .-▸ b w) ∙ k .-▸ b (f w)))
+      B a b =
+        let p = h .-▸ a (b C.▸ w) ; q = h .-▸ b w
+            r = k .-▸ a (b D.▸ f w) ; s = k .-▸ b (f w)
+        in ap (_∙ (r ∙ ap (a E.▸_) s)) (ap-∙ g p (ap (a D.▸_) q))
+           ∙ sym (assoc _ _ _)
+           ∙ ap (ap g p ∙_) (assoc _ r _
+                             ∙ ap (_∙ ap (a E.▸_) s) (sym (homotopyNatural (k .-▸ a) q))
+                             ∙ sym (assoc _ _ _))
+           ∙ assoc _ _ _
+           ∙ ap ((ap g p ∙ k .-▸ a (f (b C.▸ w))) ∙_) (sym (ap-∙ (a E.▸_) (ap g q) s))
 
   opaque
     unfolding -▸*
