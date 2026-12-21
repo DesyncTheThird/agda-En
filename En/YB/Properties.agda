@@ -119,37 +119,40 @@ module _ {ℓ ℓ' ℓ'' ℓ'''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
       open YBAct E* public
       open YBAct▸* E* public
 
+  -▸*∷-compYBActHom : (h : YBActHom C* D* f) (k : YBActHom D* E* g) (x : A) {u : C} {v : D} {e : E}
+    (q : f u ≡ v) (s : g v ≡ e)
+    → Bigon (ap g (-▸*∷ h x q) ∙ -▸*∷ k x s)
+            ((ap g (h .-▸ x u) ∙ k .-▸ x (f u)) ∙ ap (x E.▸_) (ap g q ∙ s))
+  -▸*∷-compYBActHom h k x {u} {v} q s =
+    let p = h .-▸ x u ; r = k .-▸ x v
+    in ap (_∙ (r ∙ ap (x E.▸_) s)) (ap-∙ g p (ap (x D.▸_) q))
+       ∙ sym (assoc _ _ _)
+       ∙ ap (ap g p ∙_) (assoc _ r _
+                         ∙ ap (_∙ ap (x E.▸_) s) (sym (homotopyNatural (k .-▸ x) q))
+                         ∙ sym (assoc _ _ _))
+       ∙ assoc _ _ _
+       ∙ ap ((ap g p ∙ k .-▸ x (f u)) ∙_) (sym (ap-∙ (x E.▸_) (ap g q) s))
+
   compYBActHom : YBActHom C* D* f → YBActHom D* E* g → YBActHom C* E* (g ∘ f)
   compYBActHom h k .-▸ x w = ap g (h .-▸ x w) ∙ k .-▸ x (f w)
   compYBActHom h k .-σ x y w =
-    ⬡₀₂₃₅→⬡ (□≡ (B x y) refl (B y x) refl
+    ⬡₀₂₃₅→⬡ (□≡ (-▸*∷-compYBActHom h k x (h .-▸ y w) (k .-▸ y (f w))) refl
+                (-▸*∷-compYBActHom h k y (h .-▸ x w) (k .-▸ x (f w))) refl
       (□-ap g (⬡→⬡₀₂₃₅ (h .-σ x y w)) ∙h ⬡→⬡₀₂₃₅ (k .-σ x y (f w))))
-    where
-      B : (a b : A)
-        → Bigon (ap g (h .-▸ a (b C.▸ w) ∙ ap (a D.▸_) (h .-▸ b w))
-                  ∙ (k .-▸ a (b D.▸ f w) ∙ ap (a E.▸_) (k .-▸ b (f w))))
-                ((ap g (h .-▸ a (b C.▸ w)) ∙ k .-▸ a (f (b C.▸ w)))
-                  ∙ ap (a E.▸_) (ap g (h .-▸ b w) ∙ k .-▸ b (f w)))
-      B a b =
-        let p = h .-▸ a (b C.▸ w) ; q = h .-▸ b w
-            r = k .-▸ a (b D.▸ f w) ; s = k .-▸ b (f w)
-        in ap (_∙ (r ∙ ap (a E.▸_) s)) (ap-∙ g p (ap (a D.▸_) q))
-           ∙ sym (assoc _ _ _)
-           ∙ ap (ap g p ∙_) (assoc _ r _
-                             ∙ ap (_∙ ap (a E.▸_) s) (sym (homotopyNatural (k .-▸ a) q))
-                             ∙ sym (assoc _ _ _))
-           ∙ assoc _ _ _
-           ∙ ap ((ap g p ∙ k .-▸ a (f (b C.▸ w))) ∙_) (sym (ap-∙ (a E.▸_) (ap g q) s))
 
-  opaque
-    unfolding -▸*
-
-    -▸*-comp : (h : YBActHom C* D* f) (k : YBActHom D* E* g) (xs : SList A) (w : C)
-      → -▸* (compYBActHom h k) xs w ≡ ap g (-▸* h xs w) ∙ -▸* k xs (f w)
-    -▸*-comp h k xs w =
-      SListRec2Paths.rec (λ xs → g (f (xs C.▸* w))) (λ xs → xs E.▸* g (f w))
-        (λ xs → -▸* (compYBActHom h k) xs w) (λ xs → ap g (-▸* h xs w) ∙ -▸* k xs (f w))
-        (rUnit refl) (λ x p → sorry) E.isGpd xs -- TODO: cons case
+  -▸*-compYBActHom : (h : YBActHom C* D* f) (k : YBActHom D* E* g) (xs : SList A) (w : C)
+    → -▸* (compYBActHom h k) xs w ≡ ap g (-▸* h xs w) ∙ -▸* k xs (f w)
+  -▸*-compYBActHom h k xs w =
+    SListRec2Paths.rec (λ xs → g (f (xs C.▸* w))) (λ xs → xs E.▸* g (f w))
+      (λ xs → -▸* (compYBActHom h k) xs w) (λ xs → ap g (-▸* h xs w) ∙ -▸* k xs (f w))
+      (-▸*-nil (compYBActHom h k) w ∙ rUnit refl
+        ∙ λ i → ap g (-▸*-nil h w (~ i)) ∙ -▸*-nil k (f w) (~ i))
+      (λ x {xs} P →
+        -▸*-cons (compYBActHom h k) x xs w
+        ∙ ap (-▸*∷ (compYBActHom h k) x) P
+        ∙ sym (-▸*∷-compYBActHom h k x (-▸* h xs w) (-▸* k xs (f w)))
+        ∙ λ i → ap g (-▸*-cons h x xs w (~ i)) ∙ -▸*-cons k x xs (f w) (~ i))
+      E.isGpd xs
 
 module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
   {C* : YBAct A C} {D* : YBAct A D} {f g : C → D} where
