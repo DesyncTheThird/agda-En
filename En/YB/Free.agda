@@ -7,7 +7,7 @@ open import En.SList.Base
 open import En.SList.0Cells
 open import En.YB.Base hiding ( _▸*_ ; YBActHom )
 import En.YB.Base as Base
-open import En.YB.Properties using ( -▸*∷ ; -▸*-swap ; -▸* )
+open import En.YB.Properties
 open import En.YB.Swap using ( module Swap )
 open import En.YB.Braid using ( module Braid )
 
@@ -109,7 +109,6 @@ module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
                   (□-ap (z ▸_) S))
         isGpd ys
 
-open Free public
 
 record SListAlg {ℓ ℓ'} (A : Type ℓ) (C : Type ℓ') : Type (ℓ-max ℓ ℓ') where
   infixr 5 _▸_
@@ -157,36 +156,37 @@ module _ {ℓ ℓ' : Level} {A : Type ℓ} where
   SWriter : Type ℓ' → Type (ℓ-max ℓ ℓ')
   SWriter X = SList A × X
 
-  open YBAct
   module _ (X : Type ℓ') (is-groupoid* : isGroupoid X) where
+
     SWriterAct : YBAct A (SWriter X)
-    SWriterAct ._▸_ a (as , x) = a :: as , x
-    SWriterAct .σ a b (as , x) i = (swap a b as i , x)
-    SWriterAct .σ² a b (as , x) i j = (swap² a b as i j) , x
-    SWriterAct .yb a b c (as , x) .Hexagon.⬡₌ i = (⬡₌ a b c as i , x)
-    SWriterAct .yb a b c (as , x) .Hexagon.⬡₁ i j = (⬡₁ a b c as i j , x)
-    SWriterAct .yb a b c (as , x) .Hexagon.⬡₂ i j = (⬡₂ a b c as i j , x)
-    SWriterAct .isGpd = isOfHLevel× 3 is-groupoid is-groupoid*
+    SWriterAct = ⊗YBAct X is-groupoid* SListYBAct
 
     η : X → SWriter X
     η x = (nil , x)
 
-    open Base
-    module _ {ℓ'' : Level} {Y : Type ℓ''} (Y* : YBAct A Y) where
-      module Y = YBAct▸* Y*
-      ♭ : Σ (SWriter X → Y) (YBActHom SWriterAct Y*) → X → Y
-      ♭ (f , _) x = f (η x)
+    module FreeSWriter {ℓ'' : Level} {Y : Type ℓ''} (Y* : YBAct A Y) where
 
-      ♯-fun : (X → Y) → SWriter X → Y
-      ♯-fun f (as , x) = as Y.▸* (f x)
+      private
+        module FY = Free Y*
+        module CP = Copower X is-groupoid* SListYBAct Y*
 
-      ♯-hom : (f : X → Y) → YBActHom SWriterAct Y* (♯-fun f)
-      ♯-hom f .-▸ _ _ = refl
-      ♯-hom f .-σ a b (as , x) = ⬡refl (σ Y* a b (as Y.▸* f x))
+      _♯ : (X → Y) → Σ (SWriter X → Y) (Base.YBActHom SWriterAct Y*)
+      f ♯ = (λ x → (f x) FY.♯) CP.♯
 
-      ♯ : (X → Y) → Σ (SWriter X → Y) (YBActHom SWriterAct Y*)
-      ♯ f = ♯-fun f , ♯-hom f
+      _♭ : Σ (SWriter X → Y) (Base.YBActHom SWriterAct Y*) → X → Y
+      g ♭ = g .fst ∘ η
+
+      ♭♯ : (f : X → Y) → (f ♯) ♭ ≡ f
+      ♭♯ f = refl
+
+      ♯♭ : (g : Σ (SWriter X → Y) (Base.YBActHom SWriterAct Y*)) → (g ♭) ♯ ≡ g
+      ♯♭ g = ap CP._♯ (funExt λ x → FY.♯♭ ((g CP.♭) x))
+
+      univ : isEquiv _♭
+      univ = isoToIsEquiv (iso _♭ _♯ ♭♯ ♯♭)
 
 module _ {ℓ'' : Level} {A : Type ℓ} {C : Type ℓ'} (is-groupoid* : isGroupoid C) where
   YBAct-lift : (YBAct A C) → YBAct (SList A) C
   YBAct-lift 𝔞 = sorry -- TODO: YBAct-lift via ♯ C
+
+open Free public

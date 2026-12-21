@@ -216,3 +216,38 @@ module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
         P xs = Square (θ (xs C.▸* w)) (ap (xs D.▸*_) (θ w)) (-▸* h xs w) (-▸* k xs w)
         cons : (x : A) {xs : SList A} → P xs → P (x :: xs)
         cons x {xs} S = H x (xs C.▸* w) ∙v (λ i j → x D.▸ S i j)
+
+module _ {ℓA ℓC ℓX} {A : Type ℓA} {C : Type ℓC} (X : Type ℓX) (isGpdX : isGroupoid X) (C* : YBAct A C) where
+
+  private
+    module C = YBAct C*
+  open YBAct
+
+  ⊗YBAct : YBAct A (C × X)
+  ⊗YBAct ._▸_ a (c , x) = a C.▸ c , x
+  ⊗YBAct .σ a b (c , x) i = C.σ a b c i , x
+  ⊗YBAct .σ² a b (c , x) i j = C.σ² a b c i j , x
+  ⊗YBAct .yb a b a' (c , x) = ⬡-ap (_, x) (C.yb a b a' c)
+  ⊗YBAct .isGpd = isOfHLevel× 3 C.isGpd isGpdX
+
+module Copower {ℓA ℓC ℓX ℓY} {A : Type ℓA} {C : Type ℓC} (X : Type ℓX) (isGpdX : isGroupoid X)
+  (C* : YBAct A C) {Y : Type ℓY} (Y* : YBAct A Y) where
+
+  _♭ : Σ (C × X → Y) (YBActHom (⊗YBAct X isGpdX C*) Y*) → X → Σ (C → Y) (YBActHom C* Y*)
+  ((g , hg) ♭) x .fst c = g (c , x)
+  ((g , hg) ♭) x .snd .-▸ a c = hg .-▸ a (c , x)
+  ((g , hg) ♭) x .snd .-σ a b c = hg .-σ a b (c , x)
+
+  _♯ : (X → Σ (C → Y) (YBActHom C* Y*)) → Σ (C × X → Y) (YBActHom (⊗YBAct X isGpdX C*) Y*)
+  (G ♯) .fst p = G (snd p) .fst (fst p)
+  (G ♯) .snd .-▸ a p = G (snd p) .snd .-▸ a (fst p)
+  (G ♯) .snd .-σ a b p = G (snd p) .snd .-σ a b (fst p)
+
+  ♭♯ : (G : X → Σ (C → Y) (YBActHom C* Y*)) → (G ♯) ♭ ≡ G
+  ♭♯ G = refl
+
+  ♯♭ : (g : Σ (C × X → Y) (YBActHom (⊗YBAct X isGpdX C*) Y*)) → (g ♭) ♯ ≡ g
+  ♯♭ g = refl
+
+  univ : isEquiv _♭
+  univ = isoToIsEquiv (iso _♭ _♯ ♭♯ ♯♭)
