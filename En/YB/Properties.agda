@@ -169,6 +169,25 @@ module _ {ℓ ℓ' ℓ'' ℓ'''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
         ∙ λ i → ap g (-▸*-cons h x xs w (~ i)) ∙ -▸*-cons k x xs (f w) (~ i))
       E.isGpd xs
 
+module _ {ℓA ℓC ℓD} {A : Type ℓA} {C : Type ℓC} {D : Type ℓD}
+  {C* : YBAct A C} {D* : YBAct A D} {f : C → D} where
+
+  compYBActHom-idl : (h : YBActHom C* D* f) → compYBActHom (idYBActHom C*) h ≡ h
+  compYBActHom-idl h = YBActHom≡ λ x w → sym (lUnit (h .-▸ x w))
+
+  compYBActHom-idr : (h : YBActHom C* D* f) → compYBActHom h (idYBActHom D*) ≡ h
+  compYBActHom-idr h = YBActHom≡ λ x w → sym (rUnit (h .-▸ x w))
+
+module _ {ℓA ℓC ℓD ℓE ℓF} {A : Type ℓA} {C : Type ℓC} {D : Type ℓD} {E : Type ℓE} {F : Type ℓF}
+  {C* : YBAct A C} {D* : YBAct A D} {E* : YBAct A E} {F* : YBAct A F}
+  {f : C → D} {g : D → E} {l : E → F} where
+
+  compYBActHom-assoc : (h : YBActHom C* D* f) (k : YBActHom D* E* g) (m : YBActHom E* F* l)
+    → compYBActHom (compYBActHom h k) m ≡ compYBActHom h (compYBActHom k m)
+  compYBActHom-assoc h k m = YBActHom≡ λ x w →
+    ap (_∙ m .-▸ x (g (f w))) (ap-∙ l (ap g (h .-▸ x w)) (k .-▸ x (f w)))
+    ∙ sym (assoc _ _ _)
+
 module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
   {C* : YBAct A C} {D* : YBAct A D} {f g : C → D} where
 
