@@ -462,6 +462,9 @@ Hexagon₄₅₀₁₂₃ p q r s t u = Hexagon (sym t) (sym u) p (sym q) (sym r
 Hexagon₂₃₄₅₀₁ : ⬡Shape A
 Hexagon₂₃₄₅₀₁ p q r s t u = Hexagon r (sym s) (sym t) u (sym p) (sym q)
 
+Hexagon₀₅₄₃₂₁ : ⬡Shape A
+Hexagon₀₅₄₃₂₁ p q r s t u = Hexagon u t s r q p
+
 module _ {a b c d e f : A}
   {p : a ≡ b} {q : b ≡ c} {r : c ≡ d} {s : e ≡ d} {t : f ≡ e} {u : a ≡ f} where
 
@@ -509,3 +512,10 @@ module _ {a b c d e f : A}
   --
   ⬡→⬡₂₃₄₅₀₁ : Hexagon p q r s t u → Hexagon₂₃₄₅₀₁ p q r s t u
   ⬡→⬡₂₃₄₅₀₁ H = ⬡→⬡₄₅₀₁₂₃ (⬡→⬡₄₅₀₁₂₃ H)
+
+module _ {a b c d e f : A}
+  {p : a ≡ b} {q : b ≡ c} {r : c ≡ d} {s : e ≡ d} {t : f ≡ e} {u : a ≡ f} where
+  ⬡→⬡₀₅₄₃₂₁ : Hexagon p q r s t u → Hexagon₀₅₄₃₂₁ p q r s t u
+  ⬡→⬡₀₅₄₃₂₁ H .⬡₌ = ⬡₌ H
+  ⬡→⬡₀₅₄₃₂₁ H .⬡₁ = □-symⱼ (⬡₂ H)
+  ⬡→⬡₀₅₄₃₂₁ H .⬡₂ = □-symⱼ (⬡₁ H)

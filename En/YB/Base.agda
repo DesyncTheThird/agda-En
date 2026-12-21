@@ -30,6 +30,7 @@ record YBOp {ℓ ℓ'} {El : Type ℓ} (M* : MG*Sq El) (A : Type ℓ') : Type (�
 -- yang–baxter operators acting on a groupoid
 
 record YBAct {ℓ ℓ'} (A : Type ℓ) (C : Type ℓ') : Type (ℓ-max ℓ ℓ') where
+  constructor yba
   infixr 5 _▸_
   field
     _▸_ : A → C → C

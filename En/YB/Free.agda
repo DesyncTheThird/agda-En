@@ -1,6 +1,8 @@
 module En.YB.Free where
 
 open import En.Prelude
+open import Cubical.Data.Sum
+open import Cubical.Data.Unit renaming (Unit to 𝟙)
 open import En.SList.Base
 open import En.SList.0Cells
 open import En.YB.Base hiding ( _▸*_ ; YBActHom )
@@ -148,3 +150,42 @@ SListAlg≃×YBAct {A = A} {C = C} = isoToEquiv i
         alg .isGpd = C.isGpd
     i .sec _ = refl
     i .ret _ = refl
+
+
+module _ {ℓ ℓ' : Level} {A : Type ℓ} where
+  SWriter : Type ℓ' → Type (ℓ-max ℓ ℓ')
+  SWriter X = SList A × X
+
+  open YBAct
+  module _ (X : Type ℓ') (is-groupoid* : isGroupoid X) where
+    SWriterAct : YBAct A (SWriter X)
+    SWriterAct ._▸_ a (as , x) = a :: as , x
+    SWriterAct .σ a b (as , x) i = (swap a b as i , x)
+    SWriterAct .σ² a b (as , x) i j = (swap² a b as i j) , x
+    SWriterAct .yb a b c (as , x) .Hexagon.⬡₌ i = (⬡₌ a b c as i , x)
+    SWriterAct .yb a b c (as , x) .Hexagon.⬡₁ i j = (⬡₁ a b c as i j , x)
+    SWriterAct .yb a b c (as , x) .Hexagon.⬡₂ i j = (⬡₂ a b c as i j , x)
+    SWriterAct .isGpd = isOfHLevel× 3 is-groupoid is-groupoid*
+
+    η : X → SWriter X
+    η x = (nil , x)
+
+    open Base
+    module _ {ℓ'' : Level} {Y : Type ℓ''} (Y* : YBAct A Y) where
+      module Y = YBAct▸* Y*
+      ♭ : Σ (SWriter X → Y) (YBActHom SWriterAct Y*) → X → Y
+      ♭ (f , _) x = f (η x)
+
+      ♯-fun : (X → Y) → SWriter X → Y
+      ♯-fun f (as , x) = as Y.▸* (f x)
+
+      ♯-hom : (f : X → Y) → YBActHom SWriterAct Y* (♯-fun f)
+      ♯-hom f .-▸ _ _ = refl
+      ♯-hom f .-σ a b (as , x) = sorry -- TODO: hexagon for ▸*
+
+      ♯ : (X → Y) → Σ (SWriter X → Y) (YBActHom SWriterAct Y*)
+      ♯ f = ♯-fun f , ♯-hom f
+
+module _ {ℓ'' : Level} {A : Type ℓ} {C : Type ℓ'} (is-groupoid* : isGroupoid C) where
+  YBAct-lift : (YBAct A C) → YBAct (SList A) C
+  YBAct-lift 𝔞 = {!♯ C!}
