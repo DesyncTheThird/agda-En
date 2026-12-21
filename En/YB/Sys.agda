@@ -35,6 +35,26 @@ record WXZ {ℓ ℓ' ℓ'' : Level} (A : Type ℓ) (B : Type ℓ') (C : Type ℓ
   X⁻ : (a : A) (b : B) (c : C) → b Z.▸ a W.▸ c ≡ a W.▸ b Z.▸ c
   X⁻ a b c = sym (X a b c)
 
+  XWX⁻ : {a : A} {b : B} {a' : A} {c : C}
+    → Hexagon (X a b (a' W.▸ c)) (ap (b Z.▸_) (W a a' c)) (X⁻ a' b (a W.▸ c))
+        (ap (a' W.▸_) (X a b c)) (W a a' (b Z.▸ c)) (ap (a W.▸_) (X⁻ a' b c))
+  XWX⁻ = ⬡→⬡₁₂₃₄₅₀ (⬡→⬡₀₅₄₃₂₁ WXX)
+
+  X⁻X⁻W : {b : B} {a a' : A} {c : C}
+    → Hexagon (X⁻ a b (a' W.▸ c)) (ap (a W.▸_) (X⁻ a' b c)) (W a a' (b Z.▸ c))
+        (ap (a' W.▸_) (X⁻ a b c)) (X⁻ a' b (a W.▸ c)) (ap (b Z.▸_) (W a a' c))
+  X⁻X⁻W = ⬡→⬡₄₅₀₁₂₃ WXX
+
+  X⁻ZX : {b : B} {a : A} {b' : B} {c : C}
+    → Hexagon (X⁻ a b (b' Z.▸ c)) (ap (a W.▸_) (Z b b' c)) (X a b' (b Z.▸ c))
+        (ap (b' Z.▸_) (X⁻ a b c)) (Z b b' (a W.▸ c)) (ap (b Z.▸_) (X a b' c))
+  X⁻ZX = ⬡→⬡₅₀₁₂₃₄ (⬡→⬡₀₅₄₃₂₁ XXZ)
+
+  ZX⁻X⁻ : {b b' : B} {a : A} {c : C}
+    → Hexagon (Z b b' (a W.▸ c)) (ap (b' Z.▸_) (X⁻ a b c)) (X⁻ a b' (b Z.▸ c))
+        (ap (a W.▸_) (Z b b' c)) (X⁻ a b (b' Z.▸ c)) (ap (b Z.▸_) (X⁻ a b' c))
+  ZX⁻X⁻ = ⬡→⬡₂₃₄₅₀₁ XXZ
+
   open YBAct▸* W* renaming ( _▸*_ to infixr 5 _W▸*_ )
   open YBAct▸* Z* renaming ( _▸*_ to infixr 5 _Z▸*_ )
 
@@ -142,3 +162,26 @@ module _ {ℓA ℓA' ℓB ℓB' ℓC} {A : Type ℓA} {A' : Type ℓA'} {B : Typ
       S' .X a b = S.X (f a) (g b)
       S' .WXX {a} {a'} {b} {c} = S.WXX {f a} {f a'} {g b} {c}
       S' .XXZ {a} {b} {b'} {c} = S.XXZ {f a} {g b} {g b'} {c}
+
+module _ {ℓA ℓB ℓC ℓD} {A : Type ℓA} {B : Type ℓB} {C : Type ℓC} {D : Type ℓD} where
+
+  ×WXZ : YBAct A C → YBAct B D → WXZ A B (C × D)
+  ×WXZ C* D* = S
+    where
+      open WXZ
+      module C = YBAct C*
+      module D = YBAct D*
+      S : WXZ A B (C × D)
+      S .W* .YBAct._▸_ a (c , d) = a C.▸ c , d
+      S .W* .YBAct.σ a a' (c , d) i = C.σ a a' c i , d
+      S .W* .YBAct.σ² a a' (c , d) i j = C.σ² a a' c i j , d
+      S .W* .YBAct.yb a a' a'' (c , d) = ⬡-ap (_, d) (C.yb a a' a'' c)
+      S .W* .YBAct.isGpd = isGroupoid× C.isGpd D.isGpd
+      S .Z* .YBAct._▸_ b (c , d) = c , b D.▸ d
+      S .Z* .YBAct.σ b b' (c , d) i = c , D.σ b b' d i
+      S .Z* .YBAct.σ² b b' (c , d) i j = c , D.σ² b b' d i j
+      S .Z* .YBAct.yb b b' b'' (c , d) = ⬡-ap (c ,_) (D.yb b b' b'' d)
+      S .Z* .YBAct.isGpd = isGroupoid× C.isGpd D.isGpd
+      S .X a b c = refl
+      S .WXX {a} {a'} {b} {c , d} = ⬡refl' (λ i → C.σ a a' c i , b D.▸ d)
+      S .XXZ {a} {b} {b'} {c , d} = ⬡refl (λ i → a C.▸ c , D.σ b b' d i)
