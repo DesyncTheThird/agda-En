@@ -30,11 +30,11 @@ module _ (𝔞 : WXZ A B C) where
   to .σ² (inr b) (inr b') c = ZZ b b' c
   to .yb (inl a) (inl a') (inl a'') c = W.yb a a' a'' c
   to .yb (inl a) (inl a') (inr b) c = WXX
-  to .yb (inl a) (inr b) (inl a') c = ⬡→⬡₅₀₁₂₃₄ {!WXX!}
+  to .yb (inl a) (inr b) (inl a') c = ⬡→⬡₅₀₁₂₃₄ sorry -- TODO: two-sorted yb for a b a' from WXX
   to .yb (inl a) (inr b) (inr b') c = XXZ
-  to .yb (inr b) (inl a) (inl a') c = ⬡→⬡₅₀₁₂₃₄ {!WXX!}
-  to .yb (inr b) (inl a) (inr b') c = ⬡→⬡₅₀₁₂₃₄ {!WXX!}
-  to .yb (inr b) (inr b') (inl a) c = ⬡→⬡₅₀₁₂₃₄ {!WXX!}
+  to .yb (inr b) (inl a) (inl a') c = ⬡→⬡₅₀₁₂₃₄ sorry -- TODO: two-sorted yb for b a a' from WXX
+  to .yb (inr b) (inl a) (inr b') c = ⬡→⬡₅₀₁₂₃₄ sorry -- TODO: two-sorted yb for b a b' from WXX
+  to .yb (inr b) (inr b') (inl a) c = ⬡→⬡₅₀₁₂₃₄ sorry -- TODO: two-sorted yb for b b' a from WXX
   to .yb (inr b) (inr b') (inr b'') c = Z.yb b b' b'' c
   to .isGpd = W.isGpd
 
@@ -58,4 +58,4 @@ module _ (C* : YBAct (A ⊎ B) C) where
 
 module _ (P* : WXZ A B C) where
   WXZ-lift : WXZ A (SList B) C
-  WXZ-lift = {!M.from (_▸*_ (to P*) , ?)!}
+  WXZ-lift = sorry -- TODO: WXZ-lift via M.from (_▸*_ (to P*) , ?)
