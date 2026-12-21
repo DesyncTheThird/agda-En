@@ -105,6 +105,21 @@ module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
       -▸*-cons : (x : A) (xs : SList A) (w : C) → -▸* (x :: xs) w ≡ -▸*∷ x (-▸* xs w)
       -▸*-cons x xs w = refl
 
+module _ {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
+
+  private
+    module C where
+      open YBAct C* public
+      open YBAct▸* C* public
+
+  -▸*-idYBActHom : (xs : SList A) (w : C) → -▸* (idYBActHom C*) xs w ≡ refl
+  -▸*-idYBActHom xs w =
+    SListRec2Paths.rec (λ xs → xs C.▸* w) (λ xs → xs C.▸* w)
+      (λ xs → -▸* (idYBActHom C*) xs w) (λ _ → refl)
+      (-▸*-nil (idYBActHom C*) w)
+      (λ x {xs} P → -▸*-cons (idYBActHom C*) x xs w ∙ ap (-▸*∷ (idYBActHom C*) x) P ∙ sym (rUnit refl))
+      C.isGpd xs
+
 module _ {ℓ ℓ' ℓ'' ℓ'''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''} {E : Type ℓ'''}
   {C* : YBAct A C} {D* : YBAct A D} {E* : YBAct A E} {f : C → D} {g : D → E} where
 
