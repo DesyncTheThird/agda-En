@@ -21,6 +21,7 @@ module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
   private
     module SL where
       open Swap (SListYBAct {A = A}) public
+      open Braid (SListYBAct {A = A}) public using ( σ▸*-cons-fill )
 
       YBActHom : (SList A → C) → Type _
       YBActHom = Base.YBActHom SListYBAct C*
@@ -64,49 +65,49 @@ module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
   univ : isEquiv _♭
   univ = isoToIsEquiv (iso _♭ _♯ ♭♯ ♯♭)
 
-  ▸*-++-σ▸* : (x : A) (ys v : SList A) (w : C)
-    → Square (ap (x ▸_) (▸*-++ ys v w)) (▸*-++ ys (x :: v) w)
-             (ap (_▸* w) (SL.σ▸* x ys v)) (σ▸* x ys (v ▸* w))
-  ▸*-++-σ▸* x ys v w = □∙→□ (sym (ap (λ L i → L i .fst ys) E))
-    where
-      P : SList A → C
-      P ys = x ▸ (ys ++ v) ▸* w
-      hP : SL.YBActHom P
-      hP .-▸ y ys = σ x y ((ys ++ v) ▸* w)
-      hP .-σ y z ys = yb x y z ((ys ++ v) ▸* w)
-      K₀ K₁ : (ys : SList A) → P ys ≡ ys ▸* (x ▸ v ▸* w)
-      K₀ ys = ap (_▸* w) (SL.σ▸* x ys v) ∙ ▸*-++ ys (x :: v) w
-      K₁ ys = ap (x ▸_) (▸*-++ ys v w) ∙ σ▸* x ys (v ▸* w)
-      N₀ : (y : A) (ys : SList A) → Square (hP .-▸ y ys) refl (K₀ (y :: ys)) (ap (y ▸_) (K₀ ys))
-      N₀ y ys =
-        let τ = ap (_▸* w) (SL.σ▸* x ys v)
-            T : Triangle₀₁₂₂ (σ x y ((ys ++ v) ▸* w)) (ap (y ▸_) τ ∙ ap (y ▸_) (▸*-++ ys (x :: v) w))
-                             ((σ x y ((ys ++ v) ▸* w) ∙ ap (y ▸_) τ) ∙ ap (y ▸_) (▸*-++ ys (x :: v) w))
-            T = △∙→△₀₁₂₂ (assoc _ _ _)
-            B₁ : Bigon (ap (y ▸_) τ ∙ ap (y ▸_) (▸*-++ ys (x :: v) w)) (ap (y ▸_) (K₀ ys))
-            B₁ = sym (ap-∙ (y ▸_) τ (▸*-++ ys (x :: v) w))
-            B₂ : Bigon ((σ x y ((ys ++ v) ▸* w) ∙ ap (y ▸_) τ) ∙ ap (y ▸_) (▸*-++ ys (x :: v) w)) (K₀ (y :: ys))
-            B₂ = ap (_∙ ap (y ▸_) (▸*-++ ys (x :: v) w))
-                   (sym (ap (ap (_▸* w)) (SL.σ▸*-cons x y ys v) ∙ ap-∙ (_▸* w) (swap x y (ys ++ v)) (ap (y ::_) (SL.σ▸* x ys v))))
-        in □≡ refl B₁ refl B₂ T
-      N₁ : (y : A) (ys : SList A) → Square (hP .-▸ y ys) refl (K₁ (y :: ys)) (ap (y ▸_) (K₁ ys))
-      N₁ y ys =
-        let α = ▸*-++ ys v w
-            S : Square (σ x y ((ys ++ v) ▸* w)) (σ x y (ys ▸* v ▸* w)) (ap (λ u → x ▸ y ▸ u) α) (ap (λ u → y ▸ x ▸ u) α)
-            S = homotopyNaturalSq' (σ x y) α
-            T : Triangle₀₁₂₂ (σ x y (ys ▸* v ▸* w)) (ap (y ▸_) (σ▸* x ys (v ▸* w))) (σ▸*∷ x y (σ▸* x ys (v ▸* w)))
-            T = △∙→△₀₁₂₂ refl
-            B₁ : Bigon (ap (λ u → y ▸ x ▸ u) α ∙ ap (y ▸_) (σ▸* x ys (v ▸* w))) (ap (y ▸_) (K₁ ys))
-            B₁ = sym (ap-∙ (y ▸_) (ap (x ▸_) α) (σ▸* x ys (v ▸* w)))
-            B₂ : Bigon (ap (λ u → x ▸ y ▸ u) α ∙ σ▸*∷ x y (σ▸* x ys (v ▸* w))) (K₁ (y :: ys))
-            B₂ = ap (ap (λ u → x ▸ y ▸ u) α ∙_) (sym (σ▸*-cons x y ys (v ▸* w)))
-        in □≡ refl B₁ refl B₂ (S □∙₂□ T)
-      L₀ L₁ : Path (Σ (SList A → C) SL.YBActHom) (P , hP) ((x ▸ v ▸* w) ♯)
-      L₀ = hom≡ hP (▸*-hom (x ▸ v ▸* w)) K₀ N₀
-      L₁ = hom≡ hP (▸*-hom (x ▸ v ▸* w)) K₁ N₁
-      E : L₀ ≡ L₁
-      E = isEquiv→ap-inj univ L₀ L₁
-            ((λ i → ap (_▸* w) (SL.σ▸*-nil x v i) ∙ refl) ∙ (λ i → refl ∙ σ▸*-nil x (v ▸* w) (~ i)))
+  opaque
+    --                  b₁ ──σ▸* x ys (v ▸* w)──→ c₂
+    --                  ↑                         ↑
+    -- x ▸ ▸*-++ ys v w │            □            │ ▸*-++ ys (x :: v) w
+    --                  │                         │
+    --                  a₀ ───σ▸* x ys v ▸* w───→ d₃
+    --
+    ▸*-++-σ▸* : (x : A) (ys v : SList A) (w : C)
+      → Square (ap (x ▸_) (▸*-++ ys v w)) (▸*-++ ys (x :: v) w)
+               (ap (_▸* w) (SL.σ▸* x ys v)) (σ▸* x ys (v ▸* w))
+    ▸*-++-σ▸* x ys v w =
+      SListRecSquares.rec (λ ys → ap (x ▸_) (▸*-++ ys v w)) (λ ys → ▸*-++ ys (x :: v) w)
+        (λ ys → ap (_▸* w) (SL.σ▸* x ys v)) (λ ys → σ▸* x ys (v ▸* w))
+        (□≡ refl (sym (σ▸*-nil x (v ▸* w))) refl (sym (ap (ap (_▸* w)) (SL.σ▸*-nil x v))) refl)
+        (λ z {ys} S →
+          --                      b₁' ────────σ▸* x (z :: ys) (v ▸* w)─────────→ c₂'
+          --                      ↑  ^                                          /↑
+          --                      │   (σ x z (ys ▸* v ▸* w))⁻¹                 / │
+          --                      │    \                  □                   /  │
+          --                      │     \                                    /   │
+          --                      │      \                                  /    │
+          --                      │       \                                /     │
+          --                      │        b₁ ──z ▸ σ▸* x ys (v ▸* w)──→ c₂      │
+          --                      │        ↑                             ↑       │
+          --                      │        │ z ▸ x ▸ ▸*-++ ys v w        │       │
+          -- x ▸ z ▸ ▸*-++ ys v w │   □    │              □              │   □   │ z ▸ ▸*-++ ys (x :: v) w
+          --                      │        │     z ▸ ▸*-++ ys (x :: v) w │       │
+          --                      │        │                             │       │
+          --                      │        a₀ ───z ▸ σ▸* x ys v ▸* w───→ d₃      │
+          --                      │       /                                \     │
+          --                      │      /                                  \    │
+          --                      │     /                 □                  \   │
+          --                      │    /                                      \  │
+          --                      │   (σ x z ((ys ++ v) ▸* w))⁻¹               \ │
+          --                      │  v                                          \│
+          --                      a₀' ─────────σ▸* x (z :: ys) v ▸* w──────────→ d₃'
+          --
+          □-slide (□worm (□-symⱼ (homotopyNaturalSq' (σ x z) (▸*-++ ys v w)))
+                         (σ▸*-cons-fill x z ys (v ▸* w))
+                         (⬭refl₀₀₁₁ (ap (z ▸_) (▸*-++ ys (x :: v) w)))
+                         (□-ap (_▸* w) (SL.σ▸*-cons-fill x z ys v)))
+                  (□-ap (z ▸_) S))
+        isGpd ys
 
 open Free public
 
@@ -181,7 +182,7 @@ module _ {ℓ ℓ' : Level} {A : Type ℓ} where
 
       ♯-hom : (f : X → Y) → YBActHom SWriterAct Y* (♯-fun f)
       ♯-hom f .-▸ _ _ = refl
-      ♯-hom f .-σ a b (as , x) = sorry -- TODO: hexagon for ▸*
+      ♯-hom f .-σ a b (as , x) = ⬡refl (σ Y* a b (as Y.▸* f x))
 
       ♯ : (X → Y) → Σ (SWriter X → Y) (YBActHom SWriterAct Y*)
       ♯ f = ♯-fun f , ♯-hom f
