@@ -12,7 +12,7 @@
 % - every smg gives a yang–baxter operator on its generators
 % - forward hook: restricting smg functors out of swap lists to yang–baxter operators
 
-\begin{definition}[Yang--Baxter operator]
+\begin{definition}[Yang--Baxter operator~\alink{En.YB.Base}{YBOp}]
   \label{def:ybop}
   A Yang--Baxter operator on a monoidal groupoid $M$ is a functor $[\blank] : A \to M$, with:
   \begin{itemize}
@@ -95,13 +95,6 @@ We write $(-)^\sharp$ for the inverse map of this equivalence.
 \end{proofsketch}
 % agda: En.YB.Free
 
-\begin{theoremrep}
-  \label{thm:slist-freeyb}
-  For any type $A$, $\SList(A)$ is the free pointed Yang--Baxter action of $A$ on itself.
-\end{theoremrep}
-
-\newpage
-
 \begin{definition}[WXZ system]
   \label{def:wxz-system}
   A WXZ system on groupoids $A$, $B$, and $C$ consists of:
@@ -143,8 +136,8 @@ The placement of the operators $\blank\btr\blank$ and $\blank\wtr\blank$ can alw
 \begin{propositionrep}
   \label{thm:wxz-sym}
   If there is a WXZ system on $(A,B,C)$, then there is a WXZ system on $(B,A,C)$.
-\end{propositionrep}
 \begin{proof}
+\end{propositionrep}
   \todo{...}
 \end{proof}
 % agda: En.YB.Sys.swapWXZ

@@ -12,14 +12,15 @@ record WXZ {ℓ ℓ' ℓ'' : Level} (A : Type ℓ) (B : Type ℓ') (C : Type ℓ
     W* : YBAct A C
     Z* : YBAct B C
 
-  private
-    module W = YBAct W*
-    module Z = YBAct Z*
+  module W = YBAct W*
+  module Z = YBAct Z*
 
   W = W.σ
+  WW = W.σ²
   WWW = W.yb
 
   Z = Z.σ
+  ZZ = Z.σ²
   ZZZ = Z.yb
 
   field
@@ -77,27 +78,27 @@ record WXZ {ℓ ℓ' ℓ'' : Level} (A : Type ℓ) (B : Type ℓ') (C : Type ℓ
   --     {!!}
   --   )
 
-variable
-  A : Type ℓ
-  B : Type ℓ'
-  C : Type ℓ''
+-- private variable
+--   A B C : Type ℓ
 
-module _ (P* : WXZ A B C) where
-  private module P = WXZ P*
-  open WXZ
-  open YBAct
-  open import En.YB.Swap
-  open YBAct▸* P.Z*
-  WXZ-lift : WXZ A (SList B) C
-  WXZ-lift .W* = P.W*
-  WXZ-lift .Z* .YBAct._▸_ = _▸*_
-  WXZ-lift .Z* .YBAct.σ x y w = sorry 
-  WXZ-lift .Z* .YBAct.σ² = sorry
-  WXZ-lift .Z* .YBAct.yb = sorry
-  WXZ-lift .Z* .YBAct.isGpd = sorry
-  WXZ-lift .X = P.X▸*
-  WXZ-lift .WXX {a} {a'} {b} {c} = P.WXX▸* a a' b c
-  WXZ-lift .XXZ = sorry
+-- module _ (P* : WXZ A B C) where
+  -- private module P = WXZ P*
+  -- open WXZ
+  -- open YBAct
+  -- open import En.YB.Swap
+  -- open YBAct▸* P.Z*
+  -- WXZ-lift : WXZ A (SList B) C
+  -- WXZ-lift .W* = P.W*
+  -- WXZ-lift .Z* .YBAct._▸_ = _▸*_
+  -- WXZ-lift .Z* .YBAct.σ x y w = sorry
+  -- WXZ-lift .Z* .YBAct.σ² = sorry
+  -- WXZ-lift .Z* .YBAct.yb = sorry
+  -- WXZ-lift .Z* .YBAct.isGpd = sorry
+  -- WXZ-lift .X = P.X▸*
+  -- WXZ-lift .WXX {a} {a'} {b} {c} = P.WXX▸* a a' b c
+  -- WXZ-lift .XXZ = sorry
+
+
 
 module _ {ℓA ℓC} {A : Type ℓA} {C : Type ℓC} where
 

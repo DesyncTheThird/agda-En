@@ -5,6 +5,7 @@
 \RequirePackage{amsthm}
 \RequirePackage{xparse}
 \RequirePackage{xcolor-solarized}
+\RequirePackage{fontawesome5}
 \RequirePackage{hyperref}
 \hypersetup{
   colorlinks=true,
@@ -101,3 +102,12 @@
 
 % stray comma
 \def\creflastgroupconjunction{, and\nobreakspace}
+
+
+\makeatletter
+\NewDocumentCommand{\alink}{mm}{%
+  \href{https://cokernelpanic.com/agda-En/agda/#1.html\##2}{%
+    \ifstrempty{#2}{\faCog}{\faCog}%
+  }%
+}
+\makeatother
