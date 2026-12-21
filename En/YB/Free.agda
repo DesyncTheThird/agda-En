@@ -188,4 +188,4 @@ module _ {ℓ ℓ' : Level} {A : Type ℓ} where
 
 module _ {ℓ'' : Level} {A : Type ℓ} {C : Type ℓ'} (is-groupoid* : isGroupoid C) where
   YBAct-lift : (YBAct A C) → YBAct (SList A) C
-  YBAct-lift 𝔞 = {!♯ C!}
+  YBAct-lift 𝔞 = sorry -- TODO: YBAct-lift via ♯ C
