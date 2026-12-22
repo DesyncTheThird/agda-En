@@ -18,10 +18,8 @@ jobs:
         prover: [agda, mikan]
         release: [stable, nightly]
         cubical: [stable, nightly, mikan]
-        # mikan has no releases, and only builds the cubical mikan fork
+        # mikan stable is pinned, mikan nightly is main, both only build the cubical mikan fork
         exclude:
-          - prover: mikan
-            release: stable
           - prover: mikan
             cubical: stable
           - prover: mikan
