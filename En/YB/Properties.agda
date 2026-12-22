@@ -4,6 +4,7 @@ open import En.Prelude
 open import En.MG using ( MG*Sq )
 open import En.SList.Base
 open import En.YB.Base
+open import En.Free
 
 module _ {ℓ ℓ'} {El : Type ℓ} {M* : MG*Sq El} {A : Type ℓ'} (Op : YBOp M* A) where
 
@@ -188,6 +189,12 @@ module _ {ℓA ℓC ℓD ℓE ℓF} {A : Type ℓA} {C : Type ℓC} {D : Type �
     ap (_∙ m .-▸ x (g (f w))) (ap-∙ l (ap g (h .-▸ x w)) (k .-▸ x (f w)))
     ∙ sym (assoc _ _ _)
 
+YBActStructure : {ℓA : Level} (A : Type ℓA) (ℓ : Level) → Structure ℓ (ℓ-max ℓA ℓ) (ℓ-max ℓA ℓ)
+YBActStructure A ℓ .Structure.Str = YBAct A
+YBActStructure A ℓ .Structure.Hom = YBActHom
+YBActStructure A ℓ .Structure.idHom = idYBActHom
+YBActStructure A ℓ .Structure.compHom = compYBActHom
+
 module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
   {C* : YBAct A C} {D* : YBAct A D} {f g : C → D} where
 
@@ -203,19 +210,17 @@ module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
   YBActHomSq : YBActHom C* D* f → YBActHom C* D* g → ((w : C) → f w ≡ g w) → Type _
   YBActHomSq h k θ = (x : A) (w : C) → Square (θ (x C.▸ w)) (ap (x D.▸_) (θ w)) (h .-▸ x w) (k .-▸ x w)
 
-  opaque
-    unfolding -▸*
+  YBActHomSq→PathP : {h : YBActHom C* D* f} {k : YBActHom C* D* g} {θ : (w : C) → f w ≡ g w}
+    → YBActHomSq h k θ → PathP (λ i → YBActHom C* D* (λ w → θ w i)) h k
+  YBActHomSq→PathP H i .-▸ x w j = H x w j i
+  YBActHomSq→PathP {h} {k} {θ} H i .-σ =
+    isProp→PathP
+      {B = λ i → (x y : A) (w : C)
+        → Hexagon (λ j → H x (y C.▸ w) j i) (ap (x D.▸_) (λ j → H y w j i)) (D.σ x y (θ w i))
+                  (ap (y D.▸_) (λ j → H x w j i)) (λ j → H y (x C.▸ w) j i) (ap (λ v → θ v i) (C.σ x y w))}
+      (λ i → isPropΠ3 λ _ _ _ → isGroupoid→isPropHexagon D.isGpd)
+      (h .-σ) (k .-σ) i
 
-    -▸*-sq : (h : YBActHom C* D* f) (k : YBActHom C* D* g) (θ : (w : C) → f w ≡ g w)
-      → YBActHomSq h k θ → (xs : SList A) (w : C)
-      → Square (θ (xs C.▸* w)) (ap (xs D.▸*_) (θ w)) (-▸* h xs w) (-▸* k xs w)
-    -▸*-sq h k θ H xs w =
-      SListElimProp.elim P (λ i j → θ w j) cons (λ _ → isGroupoid→isPropSquare D.isGpd) xs
-      where
-        P : SList A → Type ℓ''
-        P xs = Square (θ (xs C.▸* w)) (ap (xs D.▸*_) (θ w)) (-▸* h xs w) (-▸* k xs w)
-        cons : (x : A) {xs : SList A} → P xs → P (x :: xs)
-        cons x {xs} S = H x (xs C.▸* w) ∙v (λ i j → x D.▸ S i j)
 
 module _ {ℓA ℓC ℓX} {A : Type ℓA} {C : Type ℓC} (X : Type ℓX) (isGpdX : isGroupoid X) (C* : YBAct A C) where
 
