@@ -46,6 +46,24 @@ record □Wormhole {ℓ} {A : Type ℓ} {a b c d a' b' c' d' : A}
     S₃ : Square e₀ e₃ s s'
 
 
+module _ {a b a' b' a'' b'' : A}
+  {p : a ≡ b} {p' : a' ≡ b'} {p'' : a'' ≡ b''}
+  {e₀ : a ≡ a'} {e₁ : b ≡ b'} {f₀ : a' ≡ a''} {f₁ : b' ≡ b''} where
+  opaque
+    ∙v-filler : (S : Square p p' e₀ e₁) (T : Square p' p'' f₀ f₁)
+      → PathP (λ k → Square p (T k) (compPath-filler e₀ f₀ k) (compPath-filler e₁ f₁ k))
+          S (S ∙v T)
+    ∙v-filler S T k i j = compPath-filler (λ s → S s j) (λ s → T s j) k i
+
+module _ {a b c a' b' c' : A}
+  {p : a ≡ b} {q : b ≡ c} {p' : a' ≡ b'} {q' : b' ≡ c'}
+  {e₀ : a ≡ a'} {e₁ : b ≡ b'} {e₂ : c ≡ c'} where
+  opaque
+    ∙h-filler : (S : Square p p' e₀ e₁) (T : Square q q' e₁ e₂)
+      → PathP (λ k → Square (compPath-filler p q k) (compPath-filler p' q' k) e₀ (λ i → T i k))
+          S (S ∙h T)
+    ∙h-filler S T k i = compPath-filler (S i) (T i) k
+
 module _ {a b c a' b' c' a'' b'' c'' : A}
   {p : a ≡ b} {q : b ≡ c} {p' : a' ≡ b'} {q' : b' ≡ c'} {p'' : a'' ≡ b''} {q'' : b'' ≡ c''}
   {e₀ : a ≡ a'} {e₁ : b ≡ b'} {e₂ : c ≡ c'} {f₀ : a' ≡ a''} {f₁ : b' ≡ b''} {f₂ : c' ≡ c''} where
@@ -54,7 +72,16 @@ module _ {a b c a' b' c' a'' b'' c'' : A}
 
     ∙v-∙h : (S₀ : Square p p' e₀ e₁) (S₁ : Square q q' e₁ e₂) (T₀ : Square p' p'' f₀ f₁) (T₁ : Square q' q'' f₁ f₂)
       → (S₀ ∙v T₀) ∙h (S₁ ∙v T₁) ≡ (S₀ ∙h S₁) ∙v (T₀ ∙h T₁)
-    ∙v-∙h S₀ S₁ T₀ T₁ = sorry -- TODO: interchange of ∙v and ∙h (∙v-∙h)
+    ∙v-∙h S₀ S₁ T₀ T₁ l i j =
+      hcomp (λ k → λ
+        { (l = i0) → (∙v-filler S₀ T₀ k ∙h ∙v-filler S₁ T₁ k) i j
+        ; (l = i1) → ∙v-filler (S₀ ∙h S₁) (T₀ ∙h T₁) k i j
+        ; (i = i0) → (p ∙ q) j
+        ; (i = i1) → (T₀ k ∙ T₁ k) j
+        ; (j = i0) → compPath-filler e₀ f₀ k i
+        ; (j = i1) → compPath-filler e₂ f₂ k i
+        })
+      ((S₀ ∙h S₁) i j)
 
 
 module _ {a b c d e f g h : A}
