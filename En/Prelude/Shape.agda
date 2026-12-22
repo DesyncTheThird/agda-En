@@ -429,6 +429,16 @@ Hexagon₀₅₃₂ : ⬡Shape A
 Hexagon₀₅₃₂ p q r s t u = Square u r (p ∙ q) (t ∙ s)  -- 2 1 | 1 2
 {-# DISPLAY Square u r (_∙_ p q) (_∙_ t s) = Hexagon₀₅₃₂ p q r s t u #-}
 
+-- e₄ ──s₃──(d₃)──r₂⁻¹──→ c₂
+-- ↑                      ↑
+-- t₄        ₅₄₂₁         q₁
+-- │                      │
+-- f₅ ──u₅⁻¹──(a₀)──p₀──→ b₁
+--
+Hexagon₅₄₂₁ : ⬡Shape A
+Hexagon₅₄₂₁ p q r s t u = Square t q (sym u ∙ p) (s ∙ sym r)  -- 1 2 | 2 1 from f
+{-# DISPLAY Square t q (_∙_ (sym u) p) (_∙_ s (sym r)) = Hexagon₅₄₂₁ p q r s t u #-}
+
 
 --      a₀ ──p₀──→ b₁
 --     ^             \

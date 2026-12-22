@@ -468,6 +468,19 @@ Hexagon₁₂₃₄₅₀ p q r s t u = Hexagon q r (sym s) t u (sym p)
 Hexagon₀₅₄₃₂₁ : ⬡Shape A
 Hexagon₀₅₄₃₂₁ p q r s t u = Hexagon u t s r q p
 
+--      b₁ ──p₀⁻¹──→ a₀
+--     ^               \
+--    q₁⁻¹              u₅
+--   /                   v
+-- c₂       ₂₁₀₅₄₃        f₅
+--   \                   ^
+--    r₂                t₄⁻¹
+--     v               /
+--      d₃ ──s₃⁻¹──→ e₄
+--
+Hexagon₂₁₀₅₄₃ : ⬡Shape A
+Hexagon₂₁₀₅₄₃ p q r s t u = Hexagon (sym q) (sym p) u (sym t) (sym s) r
+
 module _ {a b c d e f : A}
   {p : a ≡ b} {q : b ≡ c} {r : c ≡ d} {s : e ≡ d} {t : f ≡ e} {u : a ≡ f} where
 
@@ -538,3 +551,52 @@ module _ {a b c d e f : A}
   ⬡→⬡₀₅₄₃₂₁ H .⬡₌ = ⬡₌ H
   ⬡→⬡₀₅₄₃₂₁ H .⬡₁ = □-symⱼ (⬡₂ H)
   ⬡→⬡₀₅₄₃₂₁ H .⬡₂ = □-symⱼ (⬡₁ H)
+
+module _ {a b c d e f : A}
+  {p : a ≡ b} {q : b ≡ c} {r : c ≡ d} {s : e ≡ d} {t : f ≡ e} {u : a ≡ f} where
+
+  --      b₁ ──q₁──→ c₂                 b₁ ──p₀⁻¹──→ a₀
+  --     ^             \               ^               \
+  --    p₀              r₂            q₁⁻¹              u₅
+  --   /                 v           /                   v
+  -- a₀        ⬡          d₃   ↦   c₂       ₂₁₀₅₄₃        f₅
+  --   \                 ^           \                   ^
+  --    u₅              s₃            r₂                t₄⁻¹
+  --     v             /               v               /
+  --      f₅ ──t₄──→ e₄                 d₃ ──s₃⁻¹──→ e₄
+  --
+  ⬡→⬡₂₁₀₅₄₃ : Hexagon p q r s t u → Hexagon₂₁₀₅₄₃ p q r s t u
+  ⬡→⬡₂₁₀₅₄₃ H = ⬡→⬡₄₅₀₁₂₃ (⬡→⬡₀₅₄₃₂₁ H)
+
+  --                                   b₁ ──q₁──→ c₂
+  --                                  ^             \
+  -- e₄ ──s₃──∙──r₂⁻¹──→ c₂          p₀              r₂
+  -- ↑                   ↑          /                 v
+  -- t₄      ₅₄₂₁        q₁   ↦   a₀        ⬡          d₃
+  -- │                   │          \                 ^
+  -- f₅ ──u₅⁻¹──∙──p₀──→ b₁          u₅              s₃
+  --                                  v             /
+  --                                   f₅ ──t₄──→ e₄
+  --
+  ⬡₅₄₂₁→⬡ : Hexagon₅₄₂₁ p q r s t u → Hexagon p q r s t u
+  ⬡₅₄₂₁→⬡ S = ⬡→⬡₀₅₄₃₂₁ (⬡→⬡₅₀₁₂₃₄ (⬡₀₁₃₄→⬡ S))
+
+  --      b₁ ──q₁──→ c₂
+  --     ^             \
+  --    p₀              r₂         e₄ ──s₃──∙──r₂⁻¹──→ c₂
+  --   /                 v         ↑                   ↑
+  -- a₀        ⬡          d₃   ↦   t₄      ₅₄₂₁        q₁
+  --   \                 ^         │                   │
+  --    u₅              s₃         f₅ ──u₅⁻¹──∙──p₀──→ b₁
+  --     v             /
+  --      f₅ ──t₄──→ e₄
+  --
+  ⬡→⬡₅₄₂₁ : Hexagon p q r s t u → Hexagon₅₄₂₁ p q r s t u
+  ⬡→⬡₅₄₂₁ H = ⬡→⬡₀₁₃₄ (⬡→⬡₁₂₃₄₅₀ (⬡→⬡₀₅₄₃₂₁ H))
+
+module _ {a b c d e f : A}
+  {p p' : a ≡ b} {q q' : b ≡ c} {r r' : c ≡ d} {s s' : e ≡ d} {t t' : f ≡ e} {u u' : a ≡ f} where
+
+  ⬡≡ : Bigon p p' → Bigon q q' → Bigon r r' → Bigon s s' → Bigon t t' → Bigon u u'
+    → Hexagon p q r s t u → Hexagon p' q' r' s' t' u'
+  ⬡≡ B₀ B₁ B₂ B₃ B₄ B₅ H = ⬡∙→⬡ (⬡∙≡ B₀ B₁ B₂ B₃ B₄ B₅ (⬡→⬡∙ H))
