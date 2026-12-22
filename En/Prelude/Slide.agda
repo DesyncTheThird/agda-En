@@ -165,7 +165,14 @@ module _ where
     □-slide-uniq : (W : □Wormhole p q r s p' q' r' s') {S : Square p r s q} {S' : Square p' r' s' q'}
       → PathP (λ i → Square (W .S₃ i) (W .S₁ i) (S i) (S' i)) (W .S₀) (W .S₂)
       → □-slide W S ≡ S'
-    □-slide-uniq W {S} {S'} C = sorry -- TODO: uniqueness of the slide lid (□-slide-uniq)
+    □-slide-uniq W {S} C l i j =
+      hcomp (λ k →
+         λ { (i = i0) → W .S₀ j k
+           ; (i = i1) → W .S₂ j k
+           ; (j = i0) → W .S₃ i k
+           ; (j = i1) → W .S₁ i k
+           ; (l = i1) → C i j k })
+      (S i j)
 
     □-slide-refl : (S : Square p r s q) → □-slide (□worm-refl p q r s) S ≡ S
     □-slide-refl S = □-slide-uniq (□worm-refl _ _ _ _) (λ i j _ → S i j)
