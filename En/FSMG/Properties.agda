@@ -170,7 +170,7 @@ module Univ {ℓ₁ ℓ₂} (A : Type ℓ₁) (B : Type ℓ₂) (B* : S.SMG*Sq B
     )
 
 isFreeFSMG : {A : Type ℓ} → isFreeSMG (FSMG* A) η ℓ'
-isFreeFSMG {A = A} B B* = Univ.univ A B B*
+isFreeFSMG {A = A} B* = Univ.univ A _ B*
 
 -- fsmg on groupoid truncation
 

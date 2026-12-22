@@ -113,4 +113,4 @@ module Univ {ℓ₁ ℓ₂} (A : Type ℓ₁) (B : Type ℓ₂) (B* : S.SMG*Sq B
   univ = isoToIsEquiv (iso _♭ (λ f → f ♯ , f ♯*) ♭♯ ♯♭)
 
 isFreeSList : isFreeSMG (SList* A) [_] ℓ'
-isFreeSList {A = A} B B* = Univ.univ A B B*
+isFreeSList {A = A} B* = Univ.univ A _ B*
