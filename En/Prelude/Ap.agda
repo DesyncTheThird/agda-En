@@ -15,6 +15,14 @@ module _ where
   isEquiv→ap-inj : {f : A → B} → isEquiv f → {x y : A} (p q : x ≡ y) → ap f p ≡ ap f q → p ≡ q
   isEquiv→ap-inj e {x} {y} p q = invIsEq (isEquiv→isEmbedding (isEquiv→isEmbedding e x y) p q)
 
+  isEquiv→inj : {f : A → B} → isEquiv f → {x y : A} → f x ≡ f y → x ≡ y
+  isEquiv→inj e {x} {y} = invIsEq (isEquiv→isEmbedding e x y)
+
+  isEquiv→□-inj : {f : A → B} → isEquiv f → {a b c d : A} {p : a ≡ b} {q : c ≡ d} {r : a ≡ c} {s : b ≡ d}
+    → Square (ap f p) (ap f q) (ap f r) (ap f s) → Square p q r s
+  isEquiv→□-inj {f = f} e {p = p} {q} {r} {s} S =
+    compPath→Square (isEquiv→ap-inj e _ _ (ap-∙ f r q ∙ Square→compPath S ∙ sym (ap-∙ f p s)))
+
   ap₂ :
     (f : A → B → C) {x x' : A} {y y' : B}
     (p : x ≡ x') (q : y ≡ y')

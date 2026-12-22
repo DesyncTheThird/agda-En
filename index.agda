@@ -3,6 +3,9 @@ module index where
 -- prelude
 open import En.Prelude
 
+-- free structures
+open import En.Free
+
 -- symmetric monoidal 1-types
 open import En.SMG
 
