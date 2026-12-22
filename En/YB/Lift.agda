@@ -23,15 +23,6 @@ module _ {ℓA ℓC ℓD} {A : Type ℓA} {C : Type ℓC} {D : Type ℓD}
       open Swap D* public
       open Braid D* public
 
-  -▸*-comm : {φ : C → C} {ψ : D → D} (e : YBActHom C* C* φ) (e' : YBActHom D* D* ψ)
-    (θ : (w : C) → f (φ w) ≡ ψ (f w)) → YBActHomSq (compYBActHom e h) (compYBActHom h e') θ
-    → (xs : SList A) (w : C)
-    → Square (θ (xs C.▸* w)) (ap (xs D.▸*_) (θ w))
-             (ap f (-▸* e xs w) ∙ -▸* h xs (φ w)) (ap ψ (-▸* h xs w) ∙ -▸* e' xs (f w))
-  -▸*-comm e e' θ Θ xs w =
-    □≡ refl (-▸*-compYBActHom h e' xs w) refl (-▸*-compYBActHom e h xs w)
-      (-▸*-sq (compYBActHom e h) (compYBActHom h e') θ Θ xs w)
-
   --                   x ▸ f (ys ▸* w) ──ap (x D.▸_) (-▸* h ys w)──→ x ▸ ys ▸* f w
   --                  ^                                                           \
   --                 h .-▸ x (ys C.▸* w)                                           D.σ▸* x ys (f w)
@@ -45,9 +36,8 @@ module _ {ℓA ℓC ℓD} {A : Type ℓA} {C : Type ℓC} {D : Type ℓD}
   -▸*-σ▸* : (x : A) (ys : SList A) (w : C)
     → Hexagon (h .-▸ x (ys C.▸* w)) (ap (x D.▸_) (-▸* h ys w)) (D.σ▸* x ys (f w))
               (ap (ys D.▸*_) (h .-▸ x w)) (-▸* h ys (x C.▸ w)) (ap f (C.σ▸* x ys w))
-  -▸*-σ▸* x ys w = ⬡₀₁₃₄→⬡ (□≡ refl (ap (ap (x D.▸_) (-▸* h ys w) ∙_) (D.-▸*-▸-hom x ys (f w))) refl
-    (ap (λ p → ap f p ∙ -▸* h ys (x C.▸ w)) (C.-▸*-▸-hom x ys w))
-    (-▸*-comm (C.▸-hom x) (D.▸-hom x) (h .-▸ x) (λ y v → ⬡→⬡₀₁₃₄ (h .-σ x y v)) ys w))
+  -▸*-σ▸* x ys w = ⬡₀₁₃₄→⬡
+    (-▸*-comm h (C.▸-hom x) (D.▸-hom x) (h .-▸ x) (λ y v → ⬡→⬡₀₁₃₄ (h .-σ x y v)) ys w)
 
   --                     xs ▸* f (ys ▸* w) ──ap (xs D.▸*_) (-▸* h ys w)──→ xs ▸* ys ▸* f w
   --                    ^                                                                 \
@@ -64,7 +54,7 @@ module _ {ℓA ℓC ℓD} {A : Type ℓA} {C : Type ℓC} {D : Type ℓD}
               (ap (ys D.▸*_) (-▸* h xs w)) (-▸* h ys (xs C.▸* w)) (ap f (C.β▸* xs ys w))
   -▸*-β▸* xs ys w = ⬡₅₄₂₁→⬡ (□≡ refl (ap (ap (ys D.▸*_) (-▸* h xs w) ∙_) (D.-▸*-σ▸*-hom xs ys (f w))) refl
     (ap (λ p → ap f p ∙ -▸* h xs (ys C.▸* w)) (C.-▸*-σ▸*-hom xs ys w))
-    (-▸*-comm (C.σ▸*-hom ys) (D.σ▸*-hom ys) (-▸* h ys) (λ x v → ⬡→⬡₅₄₂₁ (-▸*-σ▸* x ys v)) xs w))
+    (-▸*-comm h (C.σ▸*-hom ys) (D.σ▸*-hom ys) (-▸* h ys) (λ x v → ⬡→⬡₅₄₂₁ (-▸*-σ▸* x ys v)) xs w))
 
 module _ {ℓA ℓC} {A : Type ℓA} {C : Type ℓC} (C* : YBAct A C) where
 
