@@ -5,6 +5,7 @@ open import En.SList.Base
 open import En.SList.0Cells
 open import En.YB.Base hiding ( _▸*_ )
 open import En.YB.Swap using ( module Swap )
+open import En.YB.Properties
 
 module Braid {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
 
@@ -226,26 +227,53 @@ module Braid {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
             in □≡ B₀ refl B₂ B₃ ((S₀ □∙₂□ S₁) □∙₁□ P))
           isGpd
 
-  β▸*² : (xs ys : SList A) (w : C) → β▸* xs ys w ≡ sym (β▸* ys xs w)
-  β▸*² xs ys w =
-    SListRec2Paths.rec _ _ (λ xs → β▸* xs ys w) (λ xs → sym (β▸* ys xs w))
-      (β▸*-nil ys w ∙ sym (ap sym (β▸*-nil-right ys w)))
-      (λ x {xs} p →
-        β▸* (x :: xs) ys w
-          ≡⟨ β▸*-cons x xs ys w ⟩
-        ap (x ▸_) (β▸* xs ys w) ∙ σ▸* x ys (xs ▸* w)
-          ≡⟨ (λ i → ap (x ▸_) (p i) ∙ σ▸*-inv x ys (xs ▸* w) i) ⟩
-        sym (ap (x ▸_) (β▸* ys xs w)) ∙ sym (β▸* ys (x :: nil) (xs ▸* w))
-          ≡⟨ sym (sym-∙ (β▸* ys (x :: nil) (xs ▸* w)) (ap (x ▸_) (β▸* ys xs w))) ⟩
-        sym (β▸* ys (x :: nil) (xs ▸* w) ∙ ap (x ▸_) (β▸* ys xs w))
-          ≡⟨ ap sym (sym (β▸*-++-[-] x xs ys)) ⟩
-        sym (β▸* ys (x :: xs) w)
-        ∎)
-      isGpd
-      xs
-    where
-      β▸*-++-[-] : (x : A) (xs ys : SList A)
-        → β▸* ys (x :: xs) w ≡ β▸* ys (x :: nil) (xs ▸* w) ∙ ap (x ▸_) (β▸* ys xs w)
-      β▸*-++-[-] x xs ys = rUnit _ ∙ β▸*-++ ys (x :: nil) xs w ∙ sym (lUnit _)
+  opaque
+    β▸*² : (xs ys : SList A) (w : C) → β▸* xs ys w ≡ sym (β▸* ys xs w)
+    β▸*² xs ys w =
+      SListRec2Paths.rec _ _ (λ xs → β▸* xs ys w) (λ xs → sym (β▸* ys xs w))
+        (β▸*-nil ys w ∙ sym (ap sym (β▸*-nil-right ys w)))
+        (λ x {xs} p →
+          β▸* (x :: xs) ys w
+            ≡⟨ β▸*-cons x xs ys w ⟩
+          ap (x ▸_) (β▸* xs ys w) ∙ σ▸* x ys (xs ▸* w)
+            ≡⟨ (λ i → ap (x ▸_) (p i) ∙ σ▸*-inv x ys (xs ▸* w) i) ⟩
+          sym (ap (x ▸_) (β▸* ys xs w)) ∙ sym (β▸* ys (x :: nil) (xs ▸* w))
+            ≡⟨ sym (sym-∙ (β▸* ys (x :: nil) (xs ▸* w)) (ap (x ▸_) (β▸* ys xs w))) ⟩
+          sym (β▸* ys (x :: nil) (xs ▸* w) ∙ ap (x ▸_) (β▸* ys xs w))
+            ≡⟨ ap sym (sym (β▸*-++-[-] x xs ys)) ⟩
+          sym (β▸* ys (x :: xs) w)
+          ∎)
+        isGpd
+        xs
+      where
+        β▸*-++-[-] : (x : A) (xs ys : SList A)
+          → β▸* ys (x :: xs) w ≡ β▸* ys (x :: nil) (xs ▸* w) ∙ ap (x ▸_) (β▸* ys xs w)
+        β▸*-++-[-] x xs ys = rUnit _ ∙ β▸*-++ ys (x :: nil) xs w ∙ sym (lUnit _)
+
+  ▸-hom : (x : A) → YBActHom C* C* (x ▸_)
+  ▸-hom x .-▸ = σ x
+  ▸-hom x .-σ = yb x
+
+  σ▸*-hom : (ys : SList A) → YBActHom C* C* (ys ▸*_)
+  σ▸*-hom ys .-▸ x w = sym (σ▸* x ys w)
+  σ▸*-hom ys .-σ x y w = ⬡→⬡₂₁₀₅₄₃ (yb▸* x y ys w)
+
+  -▸*-▸-hom : (x : A) (ys : SList A) (w : C) → -▸* (▸-hom x) ys w ≡ σ▸* x ys w
+  -▸*-▸-hom x ys w =
+    SListRec2Paths.rec _ _ (λ ys → -▸* (▸-hom x) ys w) (λ ys → σ▸* x ys w)
+      (-▸*-nil (▸-hom x) w ∙ sym (σ▸*-nil x w))
+      (λ y {ys} P → -▸*-cons (▸-hom x) y ys w ∙ ap (σ▸*∷ x y) P ∙ sym (σ▸*-cons x y ys w))
+      isGpd ys
+
+  -▸*-σ▸*-hom : (xs ys : SList A) (w : C) → -▸* (σ▸*-hom ys) xs w ≡ sym (β▸* xs ys w)
+  -▸*-σ▸*-hom xs ys w =
+    SListRec2Paths.rec _ _ (λ xs → -▸* (σ▸*-hom ys) xs w) (λ xs → sym (β▸* xs ys w))
+      (-▸*-nil (σ▸*-hom ys) w ∙ ap sym (sym (β▸*-nil ys w)))
+      (λ x {xs} P →
+        -▸*-cons (σ▸*-hom ys) x xs w
+        ∙ ap (λ q → sym (σ▸* x ys (xs ▸* w)) ∙ ap (x ▸_) q) P
+        ∙ sym (sym-∙ (ap (x ▸_) (β▸* xs ys w)) (σ▸* x ys (xs ▸* w)))
+        ∙ ap sym (sym (β▸*-cons x xs ys w)))
+      isGpd xs
 
 open Braid public
