@@ -165,14 +165,14 @@ module _ where
     □-slide-uniq : (W : □Wormhole p q r s p' q' r' s') {S : Square p r s q} {S' : Square p' r' s' q'}
       → PathP (λ i → Square (W .S₃ i) (W .S₁ i) (S i) (S' i)) (W .S₀) (W .S₂)
       → □-slide W S ≡ S'
-    □-slide-uniq W C = sorry -- TODO: uniqueness of the slide lid (□-slide-uniq)
+    □-slide-uniq W {S} {S'} C = sorry -- TODO: uniqueness of the slide lid (□-slide-uniq)
 
     □-slide-refl : (S : Square p r s q) → □-slide (□worm-refl p q r s) S ≡ S
     □-slide-refl S = □-slide-uniq (□worm-refl _ _ _ _) (λ i j _ → S i j)
 
     □-slide-sym : (W : □Wormhole p q r s p' q' r' s') (S : Square p r s q)
       → □-slide (□worm-sym W) (□-slide W S) ≡ S
-    □-slide-sym W S = sorry -- TODO: slide back along the reversed wormhole (□-slide-sym)
+    □-slide-sym W S = □-slide-uniq (□worm-sym W) (λ i j k → □-slide-fill W S i j (~ k))
 
     □-slide≃ : □Wormhole p q r s p' q' r' s' → Square p r s q ≃ Square p' r' s' q'
     □-slide≃ W = isoEquiv (□-slide W) (□-slide (□worm-sym W)) (□-slide-sym (□worm-sym W) , □-slide-sym W)
@@ -180,7 +180,7 @@ module _ where
     □-slide-∙ : (W : □Wormhole p q r s p' q' r' s') (W' : □Wormhole p' q' r' s' p'' q'' r'' s'')
       (S : Square p r s q)
       → □-slide (□worm-∙ W W') S ≡ □-slide W' (□-slide W S)
-    □-slide-∙ W W' S = sorry -- TODO: slide along stacked side squares (□-slide-∙)
+    □-slide-∙ W W' S = □-slide-uniq (□worm-∙ W W') (λ i j → □-slide-fill W S i j ∙ □-slide-fill W' (□-slide W S) i j)
 
 
 --     ─────────────p'──────────────→
