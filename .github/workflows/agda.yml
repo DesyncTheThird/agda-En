@@ -35,10 +35,8 @@ jobs:
         prover: [agda, mikan]
         release: [stable, nightly]
         cubical: [stable, nightly, mikan]
-        # mikan has no releases, and only builds the cubical mikan fork
+        # mikan stable is pinned, mikan nightly is main, both only build the cubical mikan fork
         exclude:
-          - prover: mikan
-            release: stable
           - prover: mikan
             cubical: stable
           - prover: mikan
@@ -56,7 +54,7 @@ jobs:
             cubical: nightly
             required: true
           - prover: mikan
-            release: nightly
+            release: stable
             cubical: mikan
             required: true
     env:
@@ -189,7 +187,7 @@ jobs:
             echo "|---|---|---|---|"
           } >> "$GITHUB_STEP_SUMMARY"
           chosen=
-          for combo in agda-stable-stable agda-stable-nightly agda-nightly-stable agda-nightly-nightly mikan-nightly-mikan; do
+          for combo in agda-stable-stable agda-stable-nightly agda-nightly-stable agda-nightly-nightly mikan-stable-mikan mikan-nightly-mikan; do
             if [ -d "html/html-$combo" ]; then
               result=pass
               chosen=${chosen:-$combo}
