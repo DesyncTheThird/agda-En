@@ -82,11 +82,11 @@ module _ {ℓA ℓC} {A : Type ℓA} {C : Type ℓC} (C* : YBAct A C) where
                     (-▸*-β▸* (σ▸*-hom zs) xs ys w))
 
   ▸*YBAct : YBAct (SList A) C
-  ▸*YBAct ._▸_ = _▸*_
-  ▸*YBAct .σ = β▸*
-  ▸*YBAct .σ² = β▸*²
-  ▸*YBAct .yb = yb▸*▸*
-  ▸*YBAct .isGpd = isGpd
+  ▸*YBAct .YBAct._▸_ = _▸*_
+  ▸*YBAct .YBAct.σ = β▸*
+  ▸*YBAct .YBAct.σ² = β▸*²
+  ▸*YBAct .YBAct.yb = yb▸*▸*
+  ▸*YBAct .YBAct.isGpd = isGpd
 
 module _ {ℓA ℓC ℓD} {A : Type ℓA} {C : Type ℓC} {D : Type ℓD}
   {C* : YBAct A C} {D* : YBAct A D} {f : C → D} where
