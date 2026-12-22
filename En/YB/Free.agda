@@ -1,13 +1,12 @@
 module En.YB.Free where
 
 open import En.Prelude
-open import Cubical.Data.Sum
 open import Cubical.Data.Unit renaming (Unit to 𝟙)
 open import En.SList.Base
 open import En.SList.0Cells
-open import En.YB.Base hiding ( _▸*_ ; YBActHom )
-import En.YB.Base as Base
+open import En.YB.Base hiding ( _▸*_ )
 open import En.YB.Properties
+open import En.Free
 open import En.YB.Swap using ( module Swap )
 open import En.YB.Braid using ( module Braid )
 
@@ -23,47 +22,30 @@ module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
       open Swap (SListYBAct {A = A}) public
       open Braid (SListYBAct {A = A}) public using ( σ▸*-cons-fill )
 
-      YBActHom : (SList A → C) → Type _
-      YBActHom = Base.YBActHom SListYBAct C*
+      Hom : (SList A → C) → Type _
+      Hom = YBActHom SListYBAct C*
 
   module _ (w : C) where
 
-    ▸*-hom : SL.YBActHom (_▸* w)
+    ▸*-hom : SL.Hom (_▸* w)
     ▸*-hom .-▸ x xs = refl
     ▸*-hom .-σ x y xs = ⬡refl (σ x y (xs ▸* w))
 
-  _♯ : C → Σ (SList A → C) SL.YBActHom
-  w ♯ = _▸* w , ▸*-hom w
+  private
+    _♯' : C → Σ (SList A → C) SL.Hom
+    w ♯' = _▸* w , ▸*-hom w
 
-  _♭ : Σ (SList A → C) SL.YBActHom → C
-  g ♭ = g .fst nil
+    ♯'♭ : (g : Σ (SList A → C) SL.Hom) → (g .fst nil) ♯' ≡ g
+    ♯'♭ (g , hg) = sym λ i → (λ xs → H xs i) ,
+      YBActHomSq→PathP {h = hg} {k = ▸*-hom (g nil)} {θ = H} (λ x xs → flipSquare (△∙→△₀₁₂₂ refl)) i
+      where
+        H : (xs : SList A) → g xs ≡ xs ▸* g nil
+        H = SListRecPaths.rec g (_▸* g nil) refl (λ x → -▸*∷ hg x) (λ x y → -▸*-swap hg x y) isGpd
 
-  ♭♯ : (w : C) → (w ♯) ♭ ≡ w
-  ♭♯ w = refl
+  univ : isEquiv (λ (g : Σ (SList A → C) SL.Hom) → g .fst ∘ (λ (_ : 𝟙) → nil))
+  univ = isoToIsEquiv (iso _ (λ w → w tt ♯') (λ _ → refl) ♯'♭)
 
-  module _ {f g : SList A → C} (hf : SL.YBActHom f) (hg : SL.YBActHom g) where
-
-    hom≡ : (H : (xs : SList A) → f xs ≡ g xs)
-      → ((x : A) (xs : SList A) → Square (hf .-▸ x xs) (hg .-▸ x xs) (H (x :: xs)) (ap (x ▸_) (H xs)))
-      → Path (Σ (SList A → C) SL.YBActHom) (f , hf) (g , hg)
-    hom≡ H N i .fst xs = H xs i
-    hom≡ H N i .snd .-▸ x xs = N x xs i
-    hom≡ H N i .snd .-σ =
-      isProp→PathP
-        {B = λ i → (x y : A) (v : SList A)
-          → Hexagon (N x (y :: v) i) (ap (x ▸_) (N y v i)) (σ x y (H v i))
-                    (ap (y ▸_) (N x v i)) (N y (x :: v) i) (ap (λ xs → H xs i) (swap x y v))}
-        (λ i → isPropΠ3 λ _ _ _ → isGroupoid→isPropHexagon isGpd)
-        (hf .-σ) (hg .-σ) i
-
-  ♯♭ : (g : Σ (SList A → C) SL.YBActHom) → (g ♭) ♯ ≡ g
-  ♯♭ (g , hg) = sym (hom≡ hg (▸*-hom (g nil)) H (λ x xs → △∙→△₀₁₂₂ refl))
-    where
-      H : (xs : SList A) → g xs ≡ xs ▸* g nil
-      H = SListRecPaths.rec g (_▸* g nil) refl (λ x → -▸*∷ hg x) (λ x y → -▸*-swap hg x y) isGpd
-
-  univ : isEquiv _♭
-  univ = isoToIsEquiv (iso _♭ _♯ ♭♯ ♯♭)
+  open Universal SL.Hom (λ _ → nil) univ public
 
   opaque
     --                  b₁ ──σ▸* x ys (v ▸* w)──→ c₂
@@ -109,6 +91,33 @@ module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
                   (□-ap (z ▸_) S))
         isGpd ys
 
+
+module _ {ℓA ℓB ℓC} {A : Type ℓA} {B : Type ℓB} {C : Type ℓC}
+  {B* : YBAct A B} {C* : YBAct A C} {f g : B → C} where
+
+  private
+    module B = YBAct▸* B*
+    module C where
+      open YBAct C* public
+      open YBAct▸* C* public
+    module FB = Free B*
+    module FC = Free C*
+
+  -▸*-sq : (h : YBActHom B* C* f) (k : YBActHom B* C* g) (θ : (w : B) → f w ≡ g w)
+    → YBActHomSq h k θ → (xs : SList A) (w : B)
+    → Square (θ (xs B.▸* w)) (ap (xs C.▸*_) (θ w)) (-▸* h xs w) (-▸* k xs w)
+  -▸*-sq h k θ H xs w = flipSquare (FC.2-Hom-□ YBActHomSq YBActHomSq→PathP
+    {h₀ = compYBActHom (FB.▸*-hom w) h} {FC.▸*-hom (f w)} {compYBActHom (FB.▸*-hom w) k} {FC.▸*-hom (g w)}
+    (-▸*-cell h) (-▸*-cell k) θ-cell ▸*-cell
+    (λ _ → □≡ (sym (-▸*-nil h w)) refl (sym (-▸*-nil k w)) refl (λ i j → θ w i)) xs)
+    where
+      -▸*-cell : {φ : B → C} (h : YBActHom B* C* φ)
+        → YBActHomSq (compYBActHom (FB.▸*-hom w) h) (FC.▸*-hom (φ w)) (λ xs → -▸* h xs w)
+      -▸*-cell h x xs = flipSquare (□≡ (lUnit _) refl refl (sym (-▸*-cons h x xs w)) (△∙→△₀₁₂₂ refl))
+      θ-cell : YBActHomSq (compYBActHom (FB.▸*-hom w) h) (compYBActHom (FB.▸*-hom w) k) (λ xs → θ (xs B.▸* w))
+      θ-cell x xs = flipSquare (□≡ (lUnit _) refl (lUnit _) refl (flipSquare (H x (xs B.▸* w))))
+      ▸*-cell : YBActHomSq (FC.▸*-hom (f w)) (FC.▸*-hom (g w)) (λ xs → ap (xs C.▸*_) (θ w))
+      ▸*-cell x xs i j = x C.▸ xs C.▸* θ w j
 
 record SListAlg {ℓ ℓ'} (A : Type ℓ) (C : Type ℓ') : Type (ℓ-max ℓ ℓ') where
   infixr 5 _▸_
@@ -170,23 +179,13 @@ module _ {ℓ ℓ' : Level} {A : Type ℓ} where
         module FY = Free Y*
         module CP = Copower X is-groupoid* SListYBAct Y*
 
-      _♯ : (X → Y) → Σ (SWriter X → Y) (Base.YBActHom SWriterAct Y*)
-      f ♯ = (λ x → (f x) FY.♯) CP.♯
+      univ : isEquiv (λ (g : Σ (SWriter X → Y) (YBActHom SWriterAct Y*)) → g .fst ∘ η)
+      univ = isoToIsEquiv (iso _ (λ f → (λ x → FY._♯ (λ _ → f x)) CP.♯) (λ _ → refl)
+        λ g → ap CP._♯ (funExt λ x → FY.♯♭ ((g CP.♭) x)))
 
-      _♭ : Σ (SWriter X → Y) (Base.YBActHom SWriterAct Y*) → X → Y
-      g ♭ = g .fst ∘ η
+      open Universal (YBActHom SWriterAct Y*) η univ public
 
-      ♭♯ : (f : X → Y) → (f ♯) ♭ ≡ f
-      ♭♯ f = refl
-
-      ♯♭ : (g : Σ (SWriter X → Y) (Base.YBActHom SWriterAct Y*)) → (g ♭) ♯ ≡ g
-      ♯♭ g = ap CP._♯ (funExt λ x → FY.♯♭ ((g CP.♭) x))
-
-      univ : isEquiv _♭
-      univ = isoToIsEquiv (iso _♭ _♯ ♭♯ ♯♭)
-
-module _ {ℓ'' : Level} {A : Type ℓ} {C : Type ℓ'} (is-groupoid* : isGroupoid C) where
-  YBAct-lift : (YBAct A C) → YBAct (SList A) C
-  YBAct-lift 𝔞 = sorry -- TODO: YBAct-lift via ♯ C
+    isFreeSWriter : isFree (YBActStructure A (ℓ-max ℓ ℓ')) SWriterAct η
+    isFreeSWriter Y* = FreeSWriter.univ Y*
 
 open Free public
