@@ -7,21 +7,13 @@ open import En.SList.0Cells
 open import En.YB.Base hiding ( _▸*_ )
 open import En.YB.Properties
 open import En.Free
-open import En.YB.Swap using ( module Swap )
-open import En.YB.Braid using ( module Braid )
 
 module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
 
   open YBAct C*
   open YBAct▸* C*
-  open Swap C*
-  open Braid C*
-
   private
     module SL where
-      open Swap (SListYBAct {A = A}) public
-      open Braid (SListYBAct {A = A}) public using ( σ▸*-cons-fill )
-
       Hom : (SList A → C) → Type _
       Hom = YBActHom SListYBAct C*
 
@@ -46,51 +38,6 @@ module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
   univ = isoToIsEquiv (iso _ (λ w → w tt ♯') (λ _ → refl) ♯'♭)
 
   open Universal SL.Hom (λ _ → nil) univ public
-
-  opaque
-    --                  b₁ ──σ▸* x ys (v ▸* w)──→ c₂
-    --                  ↑                         ↑
-    -- x ▸ ▸*-++ ys v w │            □            │ ▸*-++ ys (x :: v) w
-    --                  │                         │
-    --                  a₀ ───σ▸* x ys v ▸* w───→ d₃
-    --
-    ▸*-++-σ▸* : (x : A) (ys v : SList A) (w : C)
-      → Square (ap (x ▸_) (▸*-++ ys v w)) (▸*-++ ys (x :: v) w)
-               (ap (_▸* w) (SL.σ▸* x ys v)) (σ▸* x ys (v ▸* w))
-    ▸*-++-σ▸* x ys v w =
-      SListRecSquares.rec (λ ys → ap (x ▸_) (▸*-++ ys v w)) (λ ys → ▸*-++ ys (x :: v) w)
-        (λ ys → ap (_▸* w) (SL.σ▸* x ys v)) (λ ys → σ▸* x ys (v ▸* w))
-        (□≡ refl (sym (σ▸*-nil x (v ▸* w))) refl (sym (ap (ap (_▸* w)) (SL.σ▸*-nil x v))) refl)
-        (λ z {ys} S →
-          --                      b₁' ────────σ▸* x (z :: ys) (v ▸* w)─────────→ c₂'
-          --                      ↑  ^                                          /↑
-          --                      │   (σ x z (ys ▸* v ▸* w))⁻¹                 / │
-          --                      │    \                  □                   /  │
-          --                      │     \                                    /   │
-          --                      │      \                                  /    │
-          --                      │       \                                /     │
-          --                      │        b₁ ──z ▸ σ▸* x ys (v ▸* w)──→ c₂      │
-          --                      │        ↑                             ↑       │
-          --                      │        │ z ▸ x ▸ ▸*-++ ys v w        │       │
-          -- x ▸ z ▸ ▸*-++ ys v w │   □    │              □              │   □   │ z ▸ ▸*-++ ys (x :: v) w
-          --                      │        │     z ▸ ▸*-++ ys (x :: v) w │       │
-          --                      │        │                             │       │
-          --                      │        a₀ ───z ▸ σ▸* x ys v ▸* w───→ d₃      │
-          --                      │       /                                \     │
-          --                      │      /                                  \    │
-          --                      │     /                 □                  \   │
-          --                      │    /                                      \  │
-          --                      │   (σ x z ((ys ++ v) ▸* w))⁻¹               \ │
-          --                      │  v                                          \│
-          --                      a₀' ─────────σ▸* x (z :: ys) v ▸* w──────────→ d₃'
-          --
-          □-slide (□worm (□-symⱼ (homotopyNaturalSq' (σ x z) (▸*-++ ys v w)))
-                         (σ▸*-cons-fill x z ys (v ▸* w))
-                         (⬭refl₀₀₁₁ (ap (z ▸_) (▸*-++ ys (x :: v) w)))
-                         (□-ap (_▸* w) (SL.σ▸*-cons-fill x z ys v)))
-                  (□-ap (z ▸_) S))
-        isGpd ys
-
 
 module _ {ℓA ℓB ℓC} {A : Type ℓA} {B : Type ℓB} {C : Type ℓC}
   {B* : YBAct A B} {C* : YBAct A C} {f g : B → C} where
@@ -118,6 +65,22 @@ module _ {ℓA ℓB ℓC} {A : Type ℓA} {B : Type ℓB} {C : Type ℓC}
       θ-cell x xs = flipSquare (□≡ (lUnit _) refl (lUnit _) refl (flipSquare (H x (xs B.▸* w))))
       ▸*-cell : YBActHomSq (FC.▸*-hom (f w)) (FC.▸*-hom (g w)) (λ xs → ap (xs C.▸*_) (θ w))
       ▸*-cell x xs i j = x C.▸ xs C.▸* θ w j
+
+module _ {ℓA ℓC ℓD} {A : Type ℓA} {C : Type ℓC} {D : Type ℓD}
+  {C* : YBAct A C} {D* : YBAct A D} {f : C → D} (h : YBActHom C* D* f) where
+
+  private
+    module C = YBAct▸* C*
+    module D = YBAct▸* D*
+
+  -▸*-comm : {φ : C → C} {ψ : D → D} (e : YBActHom C* C* φ) (e' : YBActHom D* D* ψ)
+    (θ : (w : C) → f (φ w) ≡ ψ (f w)) → YBActHomSq (compYBActHom e h) (compYBActHom h e') θ
+    → (xs : SList A) (w : C)
+    → Square (θ (xs C.▸* w)) (ap (xs D.▸*_) (θ w))
+             (ap f (-▸* e xs w) ∙ -▸* h xs (φ w)) (ap ψ (-▸* h xs w) ∙ -▸* e' xs (f w))
+  -▸*-comm e e' θ Θ xs w =
+    □≡ refl (-▸*-compYBActHom h e' xs w) refl (-▸*-compYBActHom e h xs w)
+      (-▸*-sq (compYBActHom e h) (compYBActHom h e') θ Θ xs w)
 
 record SListAlg {ℓ ℓ'} (A : Type ℓ) (C : Type ℓ') : Type (ℓ-max ℓ ℓ') where
   infixr 5 _▸_
