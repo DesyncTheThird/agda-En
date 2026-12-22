@@ -97,7 +97,7 @@ module _ {ℓA ℓC ℓD} {A : Type ℓA} {C : Type ℓC} {D : Type ℓD}
 
 module _ {ℓA ℓC} {A : Type ℓA} {C : Type ℓC} (C* : YBAct A C) where
 
-  ▸*YBActHom-idYBActHom : ▸* YBActHom (idYBActHom C*) ≡ idYBActHom (▸*YBAct C*)
+  ▸*YBActHom-idYBActHom : ▸*YBActHom (idYBActHom C*) ≡ idYBActHom (▸*YBAct C*)
   ▸*YBActHom-idYBActHom = YBActHom≡ (-▸*-idYBActHom C*)
 
 module _ {ℓA ℓC ℓD ℓE} {A : Type ℓA} {C : Type ℓC} {D : Type ℓD} {E : Type ℓE}

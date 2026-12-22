@@ -4,6 +4,8 @@ open import En.Prelude
 open import En.SList.Base
 open import En.YB.Base hiding ( _▸*_ )
 open import En.YB.Properties
+open import En.YB.Free using ( -▸*-sq )
+open import En.YB.Lift
 
 -- involutive wxz-systems (brzeziński–nichita)
 
@@ -77,48 +79,28 @@ record WXZ {ℓ ℓ' ℓ'' : Level} (A : Type ℓ) (B : Type ℓ') (C : Type ℓ
   WXX-sq : (a a' : A) → YBActHomSq (compYBActHom (W▸-hom a') (W▸-hom a)) (compYBActHom (W▸-hom a) (W▸-hom a')) (W a a')
   WXX-sq a a' b c = ⬡→⬡₀₁₃₄ (WXX {a} {a'} {b} {c})
 
-  -- opaque
-  --   unfolding
-  WXX▸* : (a a' : A) (bs : SList B) (c : C)
-    → Hexagon (W a a' (bs Z▸* c)) (ap (a' W.▸_) (X▸* a bs c)) (X▸* a' bs (a W.▸ c))
-        (ap (bs Z▸*_) (W a a' c)) (X▸* a bs (a' W.▸ c)) (ap (a W.▸_) (X▸* a' bs c))
-  WXX▸* a a' bs c = sorry
-  -- WXX▸* a a' bs c .Hexagon.⬡₌ = {!!}
-  -- WXX▸* a a' bs c .Hexagon.⬡₁ = {!SListELimProp.elim!}
-  -- WXX▸* a a' bs c .Hexagon.⬡₂ = {!!}
-  -- ⬡∙∙→⬡ (
-  --   SListRec2Paths.rec
-  --     (λ bs → a W.▸ a' W.▸ bs Z▸* c)
-  --     (λ bs → bs Z▸* a' W.▸ a W.▸ c)
-  --     (λ bs → (W a a' (bs Z▸* c)) ∙∙ (ap (a' W.▸_) (X▸* a bs c)) ∙∙ (X▸* a' bs (a W.▸ c)))
-  --     (λ bs → (ap (a W.▸_) (X▸* a' bs c)) ∙∙ (X▸* a bs (a' W.▸ c)) ∙∙ (ap (bs Z▸*_) (W a a' c)))
-  --     (⬡∙→⬡∙∙ (⬡∙≡ {!!} {!!} {!!} {!!} {!!} {!!} {!⬡∙→⬡ ⬡refl' (W a a' c)!}))
-  --     (λ b bs → {!!})
-  --     {!!}
-  --     {!!}
-  --   )
+  opaque
+    WXX▸* : (a a' : A) (bs : SList B) (c : C)
+      → Hexagon (W a a' (bs Z▸* c)) (ap (a' W.▸_) (X▸* a bs c)) (X▸* a' bs (a W.▸ c))
+          (ap (bs Z▸*_) (W a a' c)) (X▸* a bs (a' W.▸ c)) (ap (a W.▸_) (X▸* a' bs c))
+    WXX▸* a a' bs c =
+      ⬡₀₁₃₄→⬡ (□≡ refl (-▸*-compYBActHom (W▸-hom a) (W▸-hom a') bs c)
+                  refl (-▸*-compYBActHom (W▸-hom a') (W▸-hom a) bs c)
+                  (-▸*-sq _ _ (W a a') (WXX-sq a a') bs c))
 
--- private variable
---   A B C : Type ℓ
+module _ {ℓA ℓB ℓC} {A : Type ℓA} {B : Type ℓB} {C : Type ℓC} where
 
--- module _ (P* : WXZ A B C) where
-  -- private module P = WXZ P*
-  -- open WXZ
-  -- open YBAct
-  -- open import En.YB.Swap
-  -- open YBAct▸* P.Z*
-  -- WXZ-lift : WXZ A (SList B) C
-  -- WXZ-lift .W* = P.W*
-  -- WXZ-lift .Z* .YBAct._▸_ = _▸*_
-  -- WXZ-lift .Z* .YBAct.σ x y w = sorry
-  -- WXZ-lift .Z* .YBAct.σ² = sorry
-  -- WXZ-lift .Z* .YBAct.yb = sorry
-  -- WXZ-lift .Z* .YBAct.isGpd = sorry
-  -- WXZ-lift .X = P.X▸*
-  -- WXZ-lift .WXX {a} {a'} {b} {c} = P.WXX▸* a a' b c
-  -- WXZ-lift .XXZ = sorry
-
-
+  ▸*WXZ : WXZ A B C → WXZ A (SList B) C
+  ▸*WXZ S = S'
+    where
+      open WXZ
+      module S = WXZ S
+      S' : WXZ A (SList B) C
+      S' .W* = S.W*
+      S' .Z* = ▸*YBAct S.Z*
+      S' .X = S.X▸*
+      S' .WXX {a} {a'} {bs} {c} = S.WXX▸* a a' bs c
+      S' .XXZ {a} {bs} {bs'} {c} = -▸*-β▸* (S.W▸-hom a) bs bs' c
 
 module _ {ℓA ℓC} {A : Type ℓA} {C : Type ℓC} where
 
