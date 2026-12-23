@@ -22,12 +22,52 @@
     \item a \emph{right unitor} $\rho : \dfun{x : A}{x \otimes \mathbb{I} = x}$;
     \item a \emph{swap map} $\beta : \dfun{x, y : A}{x \otimes y} = y \otimes x$;
   \end{itemize}
-  together with \emph{coherence proofs} %TODO: diagrams?
+  together with the following \emph{coherence proofs}:
   \begin{itemize}
-    \item  $\triangle : \dfun{x, y : A}{(\alpha\,x\,\mathbb{I}\,y)\inv \pcomp \ap{\blank \otimes y}{\rho\,x} = \ap{x \otimes \blank}{\Lambda\,y} }$;
-    \item  $\pentagon : \dfun{w, x, y, z : A}{\alpha\, (w \otimes x)\,y\,z \pcomp \alpha\,w\,x\,(y \otimes z) = \ap{\blank \otimes z}{\alpha\,w\,x\,y} \pcomp \alpha\,w\,(x \otimes y)\,z \pcomp \ap{w \otimes \blank}{\alpha\,x\,y\,z}}$;
-    \item  $\hexagon : \dfun{x y z : A}{\alpha\,x\,y\,z \pcomp \beta\,x\,(y \otimes z) \pcomp \alpha\,y\,z\,x = \ap{\blank \otimes z}{\beta\,x\,y} \pcomp \alpha\,y\,x\,z \pcomp \ap{y \otimes \blank}{\beta\,x\,z}}$;
-    \item  $\beta^2 : \dfun{x, y : A}{\beta\,x\,y \pcomp \beta\,y\,x = \refl}$. %β² : (X Y : El) → β X Y ∙ β Y X ≡ refl
+      %\item  a family $\triangle\,x\,y : {(\alpha\,x\,\mathbb{I}\,y)\inv \pcomp \ap{\blank \otimes y}{\rho\,x} = \ap{x \otimes \blank}{\Lambda\,y} }$;
+    \item  for each $x, y : A$, a 2-cell $\triangle\,x\,y : \tikztri
+      {x \otimes (\mathbb{I} \otimes y)}
+      {(x \otimes \mathbb{I}) \otimes y}
+      {x \otimes y}
+      {(\alpha\,x\,\mathbb{I}\,y)\inv}
+      {\ap{\blank \otimes y}{\rho\,x}}
+      {\ap{x \otimes \blank}{\Lambda\,y}}$;
+      %\item  $\pentagon : \dfun{w, x, y, z : A}{\alpha\, (w \otimes x)\,y\,z \pcomp \alpha\,w\,x\,(y \otimes z) = \ap{\blank \otimes z}{\alpha\,w\,x\,y} \pcomp \alpha\,w\,(x \otimes y)\,z \pcomp \ap{w \otimes \blank}{\alpha\,x\,y\,z}}$;
+    \item  for each $x, y, z : A$, a 2-cell \[ \pentagon\,x\,y\,z : \tikzpent
+        {((w \otimes x) \otimes y) \otimes z}
+        {(w \otimes x) \otimes (y \otimes z)}
+        {w \otimes (x \otimes (y \otimes z))}
+        {w \otimes ((x \otimes y) \otimes z)}
+        {(w \otimes (x \otimes y)) \otimes z}
+        {\alpha\, (w \otimes x)\,y\,z}
+        {\alpha\,w\,x\,(y \otimes z)}
+        {\ap{\blank \otimes z}{\alpha\,w\,x\,y}}
+        {\alpha\,w\,(x \otimes y)\,z}
+        {\ap{w \otimes \blank}{\alpha\,x\,y\,z}}
+      \]
+      %\item  for each $x, y, z : A$, a 2-cell $\pentagon\,x\,y\,z : \dfun{w, x, y, z : A}{\alpha\, (w \otimes x)\,y\,z \pcomp \alpha\,w\,x\,(y \otimes z) = \ap{\blank \otimes z}{\alpha\,w\,x\,y} \pcomp \alpha\,w\,(x \otimes y)\,z \pcomp \ap{w \otimes \blank}{\alpha\,x\,y\,z}}$;
+    \item  for each $x, y, z : A$, a 2-cell $\hexagon\,x\,y\, z : \tikzhex
+      {\phantom{foo}}
+      {(x \otimes y) \otimes z}
+      {x \otimes (y \otimes z)}
+      {(y \otimes z) \otimes x}
+      {y \otimes (z \otimes x)}
+      {y \otimes (x \otimes z)}
+      {(y \otimes x) \otimes z}
+      {\alpha\,x\,y\,z}
+      {\beta\,x\,(y \otimes z)}
+      {\alpha\,y\,z\,x}
+      {\ap{y \otimes \blank}{\beta\,x\,z}}
+      {\alpha\,y\,x\,z}
+      {\ap{\blank \otimes z}{\beta\,x\,y}}$;
+      % \item  $\hexagon : \dfun{x y z : A}{\alpha\,x\,y\,z \pcomp \beta\,x\,(y \otimes z) \pcomp \alpha\,y\,z\,x = \ap{\blank \otimes z}{\beta\,x\,y} \pcomp \alpha\,y\,x\,z \pcomp \ap{y \otimes \blank}{\beta\,x\,z}}$;
+    \item for each $x, y : A$, a 2-cell $\beta^2\,x\,y : \tikztriIIO
+      {x \otimes y}
+      {y \otimes x}
+      {\beta\,x\,y}
+      {\beta\,y\,x}
+      $.
+      %\item  $\beta^2 : \dfun{x, y : A}{\beta\,x\,y \pcomp \beta\,y\,x = \refl}$.
   \end{itemize}
 \end{definition}
 % agda: En.SMG.SMG*, En.SMG.SMG*Sq
@@ -37,12 +77,18 @@ Note that since $A$ is assumed to be a groupoid in the definition, the coherence
 Their types are exactly what one would expect from MacLane's axiomatisation of symmetric monoidal categories~\cite{MacLane1963} with natural isomorphisms $\alpha$, $\Lambda$, $\rho$ and $\beta$ satisfying the triangle $\triangle$, pentagon $\pentagon$, hexagon $\hexagon$ coherences and the inverse law $\beta^2$.
 %
 However in cubical type theory we found it convenient to instead phrase these coherences in terms of pastings of squares: for example, a triangle such as
+$\triangle\,x\,y\,z$ can equivalently be formulated as a square with one degenerate side
 \[
-  \triangle\,x\,y\,z : (\alpha\,x\,\mathbb{I}\,y)\inv \pcomp \ap{\blank \otimes y}{\rho\,x} = \ap{x \otimes \blank}{\Lambda\,y}
+  \tikzsqIOII
+  {x \otimes (\mathbb{I} \otimes y)}
+  {(x \otimes \mathbb{I}) \otimes y}
+  {x \otimes y}
+  {(\alpha\,x\,\mathbb{I}\,y)\inv}
+  {\ap{\blank \otimes y}{\rho\,x}}
+  {\ap{x \otimes \blank}{\Lambda\,y}}
 \]
-can equivalently be formulated as a square with one degenerate side as follows:
-\todo{diagram}. %FNF: Or do it the other way round, ie Definition using squares, explaining link with Mac Lane afterwards?
-\todo{explain the rest of the squares}
+and a hexagon such as $\hexagon\,x\,y\, z$ can be formulated as two squares sharing an edge in the middle:
+\todo{diagram}.
 
 \begin{definition}[Symmetric monoidal functor]
   \label{def:smg-fun}
