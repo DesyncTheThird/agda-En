@@ -221,6 +221,11 @@ module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
       (λ i → isPropΠ3 λ _ _ _ → isGroupoid→isPropHexagon D.isGpd)
       (h .-σ) (k .-σ) i
 
+  YBActHomSq→Path : (h : YBActHom C* D* f) (k : YBActHom C* D* g) (θ : (w : C) → f w ≡ g w)
+    → YBActHomSq h k θ → Path (Σ (C → D) (YBActHom C* D*)) (f , h) (g , k)
+  YBActHomSq→Path h k θ H i .fst w = θ w i
+  YBActHomSq→Path h k θ H i .snd = YBActHomSq→PathP {h = h} {k} {θ} H i
+
 
 module _ {ℓA ℓC ℓX} {A : Type ℓA} {C : Type ℓC} (X : Type ℓX) (isGpdX : isGroupoid X) (C* : YBAct A C) where
 

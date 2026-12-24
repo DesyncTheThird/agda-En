@@ -40,6 +40,17 @@ module Free {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
   open Universal SL.Hom (λ _ → nil) univ public
 
 module _ {ℓA ℓB ℓC} {A : Type ℓA} {B : Type ℓB} {C : Type ℓC}
+  {B* : YBAct A B} {C* : YBAct A C} {f : B → C} where
+
+  private
+    module FB = Free B*
+    module FC = Free C*
+
+  -▸*-YBActHomSq : (h : YBActHom B* C* f) (w : B)
+    → YBActHomSq (compYBActHom (FB.▸*-hom w) h) (FC.▸*-hom (f w)) (λ xs → -▸* h xs w)
+  -▸*-YBActHomSq h w x xs = flipSquare (□≡ (lUnit _) refl refl (sym (-▸*-cons h x xs w)) (△∙→△₀₁₂₂ refl))
+
+module _ {ℓA ℓB ℓC} {A : Type ℓA} {B : Type ℓB} {C : Type ℓC}
   {B* : YBAct A B} {C* : YBAct A C} {f g : B → C} where
 
   private
@@ -55,12 +66,9 @@ module _ {ℓA ℓB ℓC} {A : Type ℓA} {B : Type ℓB} {C : Type ℓC}
     → Square (θ (xs B.▸* w)) (ap (xs C.▸*_) (θ w)) (-▸* h xs w) (-▸* k xs w)
   -▸*-sq h k θ H xs w = flipSquare (FC.2-Hom-□ YBActHomSq YBActHomSq→PathP
     {h₀ = compYBActHom (FB.▸*-hom w) h} {FC.▸*-hom (f w)} {compYBActHom (FB.▸*-hom w) k} {FC.▸*-hom (g w)}
-    (-▸*-cell h) (-▸*-cell k) θ-cell ▸*-cell
+    (-▸*-YBActHomSq h w) (-▸*-YBActHomSq k w) θ-cell ▸*-cell
     (λ _ → □≡ (sym (-▸*-nil h w)) refl (sym (-▸*-nil k w)) refl (λ i j → θ w i)) xs)
     where
-      -▸*-cell : {φ : B → C} (h : YBActHom B* C* φ)
-        → YBActHomSq (compYBActHom (FB.▸*-hom w) h) (FC.▸*-hom (φ w)) (λ xs → -▸* h xs w)
-      -▸*-cell h x xs = flipSquare (□≡ (lUnit _) refl refl (sym (-▸*-cons h x xs w)) (△∙→△₀₁₂₂ refl))
       θ-cell : YBActHomSq (compYBActHom (FB.▸*-hom w) h) (compYBActHom (FB.▸*-hom w) k) (λ xs → θ (xs B.▸* w))
       θ-cell x xs = flipSquare (□≡ (lUnit _) refl (lUnit _) refl (flipSquare (H x (xs B.▸* w))))
       ▸*-cell : YBActHomSq (FC.▸*-hom (f w)) (FC.▸*-hom (g w)) (λ xs → ap (xs C.▸*_) (θ w))
