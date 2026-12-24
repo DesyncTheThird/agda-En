@@ -55,7 +55,7 @@
 
 \begin{definition}[Wormholes]
   \label{def:wormhole}
-  Given two $n$-polygons $P$ and $Q$ of the same shape, a \emph{wormhole} $W$ from $P$ to $Q$ is a collection of $n$ morphisms $W_i:P_i\to Q_i$ from corresponding vertices of $P$ to $Q$ such that each of the induced squares commute. We may \emph{slide} a filler for $P$ along a wormhole to obtain a filler for $Q$. 
+  Given two $n$-polygons $P$ and $Q$ of the same shape, a \emph{wormhole} $W$ from $P$ to $Q$ is a collection of $n$ paths $W_i:P_i=Q_i$ from corresponding vertices of $P$ to $Q$ such that each of the induced squares commute. We may \emph{slide} a filler for $P$ along a wormhole to obtain a filler for $Q$.
 \end{definition}
 % agda: En.Prelude.Slide
 
@@ -66,7 +66,6 @@
     \item Sliding is unique: given a wormhole $W$ from a polygon $P$ to $Q$ and a filler for $P$, there is a unique filler for $Q$ compatible with $W$.
     \item Sliding is symmetric: given a wormhole from $P$ to $Q$, we may always construct a wormhole from $Q$ to $P$ such that sliding along one then the other is the identity, obtained by reversing the wormhole pointwise.
     \item Sliding composes: given a wormhole from $P$ to $Q$ and a wormhole $Q$ to $R$, there is a wormhole from $P$ to $R$, obtained by composing the wormhole pointwise.
-    \item
   \end{itemize}
 \end{lemmarep}
 % agda: En.Prelude.Slide

@@ -20,7 +20,7 @@
     \item a family of 2-paths $\tikzsqOOII{[a] \otimes [b]}{[b] \otimes [a]}{\sigma_{a,b}}{\sigma_{b,a}\inv}$
     \item a family of 2-paths
       \[
-        \tikzhex{foo}{[a]\otimes[b]\otimes[c]}{[a]\otimes[c]\otimes[b]}{[c]\otimes[a]\otimes[b]}{[c]\otimes[b]\otimes[a]}{[b]\otimes[c]\otimes[a]}{[b]\otimes[a]\otimes[c]}{}{}{}{}{}{}
+        \tikzhex{\term{yb}}{[a]\otimes[b]\otimes[c]}{[a]\otimes[c]\otimes[b]}{[c]\otimes[a]\otimes[b]}{[c]\otimes[b]\otimes[a]}{[b]\otimes[c]\otimes[a]}{[b]\otimes[a]\otimes[c]}{}{}{}{}{}{}
       \]
   \end{itemize}
 \end{definition}
@@ -63,32 +63,45 @@ We will frequently refer to an action only by its underlying map.
 \end{definition}
 % agda: En.YB.Base.YBActHom
 
-% \begin{definition}[$\YBAct(A,C)$$]
-%   For any type $A$ and groupoid $C$, there is a $(2,1)$-category $\YBAct(A,C)$ of Yang--Baxter actions of $A$ on $C$.
+\begin{definition}[$\int\YBAct(A,\blank)$$]
+  For any type $A$, there is a displayed 2-category $\int\YBAct(A,\blank)$ whose objects are dependent pairs $(C,\btr^C)$; morphisms $(C,\btr^C)$ to $(D,\btr^D)$ are action homomorphisms $\btr^C$ to $\btr^D$; and the 2-morphisms are the evident induced squares.
+\end{definition}
+
+\begin{definition}[$\int\YBAct(A,\blank)$$]
+  Given a type $A$, we define the \emph{symmetric writer functor} $\SW_A:\Gpd\to\int\YBAct(A,\blank)$ by $\SW_A(X)=\SList(A)\times X$.
+\end{definition}
+% \begin{definition}[Universal Property]
+%   For any groupoid $C$, there is a Yang--Baxter action $\blank\btr^S\blank:A\times(\SList(A)\times C)\to\SList(A)\times C$ of $A$ on $\SList(A)\times C$ given by $(a,xs,w)\mapsto (a\cons xs, w)$. We write $\eta_C:C\to\SList(A)\times C$ for the map $c\mapsto(\nil,c)$.
 % \end{definition}
 
 \begin{propositionrep}
   \label{prop:ybact-monadic}
-  For any type $A$, $\YBAct(A,\blank)$ is $2$-monadic over $\Gpd$.
+  For any type $A$, there is a $2$-adjunction
+  % https://q.uiver.app/#q=WzAsMixbMCwwLCJcXGludFxcWUJBY3QoQSxcXGJsYW5rKSJdLFswLDIsIlxcR3BkIl0sWzAsMSwiXFxwaV8xIl0sWzEsMCwiXFxTV19BIiwwLHsiY3VydmUiOi00fV0sWzMsMiwiIiwwLHsibGV2ZWwiOjEsInN0eWxlIjp7Im5hbWUiOiJhZGp1bmN0aW9uIn19XV0=
+  \[\begin{tikzcd}[ampersand replacement=\&,cramped]
+    {\int\YBAct(A,\blank)} \\
+    \\
+    \Gpd
+    \arrow[""{name=0, anchor=center, inner sep=0}, "{\pi_1}", from=1-1, to=3-1]
+    \arrow[""{name=1, anchor=center, inner sep=0}, "{\SW_A}", curve={height=-24pt}, from=3-1, to=1-1]
+    \arrow["\dashv"{anchor=center, rotate=1}, draw=none, from=1, to=0]
+  \end{tikzcd}\]
+  That is, the map $(\blank)\circ\eta_X:\YBActHom(\SW_A(X),\btr^Y)\to(X\to Y)$ is an equivalence.
 \end{propositionrep}
 \begin{proof}
   \todo{...}
 \end{proof}
 
-\begin{definition}[Universal Property]
-  For any groupoid $C$, there is a Yang--Baxter action $\blank\btr^S\blank:A\times(\SList(A)\times C)\to\SList(A)\times C$ of $A$ on $\SList(A)\times C$ given by $(a,xs,w)\mapsto (a\cons xs, w)$. We write $\eta_C:C\to\SList(A)\times C$ for the map $c\mapsto(\nil,c)$.
-\end{definition}
-
-\begin{theoremrep}
-  \label{thm:slist-ybequiv}
-  For any groupoids $C, D$ and Yang--Baxter action $\blank\btr^D\blank$ of $A$ on $D$, the map $(\blank)\circ\eta_C:\YBActHom\bigl((C,\blank\btr^S\blank),(D,\blank\btr^D\blank)\bigr)\to(C\to D)$ is an equivalence.
-\end{theoremrep}
+% \begin{theoremrep}
+%   \label{thm:slist-ybequiv}
+%   For any groupoids $C, D$ and Yang--Baxter action $\blank\btr^D\blank$ of $A$ on $D$, the map $(\blank)\circ\eta_C:\YBActHom\bigl((C,\blank\btr^S\blank),(D,\blank\btr^D\blank)\bigr)\to(C\to D)$ is an equivalence.
+% \end{theoremrep}
 
 We write $(-)^\sharp$ for the inverse map of this equivalence.
 
 \begin{theoremrep}
   \label{thm:slist-yblift}
-  Every Yang--Baxter action $\blank\btr\blank:A\times C\to C$ lifts to a Yang--Baxter action $\blank\btr^\ast\blank:\SList(A)\times C\to C$.
+  There is a $2$-functor $(\blank)^\ast:\int\YBAct(A,\blank)\to\int\YBAct(\SList(A),\blank)$. That is, every Yang--Baxter action $\blank\btr\blank:A\times C\to C$ lifts to a Yang--Baxter action $\blank\btr^\ast\blank:\SList(A)\times C\to C$.
 \end{theoremrep}
 \begin{proofsketch}
   By extending $1_C:C\to C$ by \cref{thm:slist-ybequiv}.
@@ -189,7 +202,7 @@ The hexagon $\term{XXZ}$ is literally the hexagon of \cref{def:ybact-hom} for $a
 
 \begin{corollaryrep}
   \label{thm:slist-wxzsys}
-  For any type $A$, there is a WXZ system on $\bigl(A,SList(A),\SList(A)\bigr)$ given by:
+  For any type $A$, there is a WXZ system on $\bigl(A,\SList(A),\SList(A)\bigr)$ given by:
   \begin{itemize}
     \item $(\blank\cons\blank:A\times\SList(A)\to\SList(A),\swap,\hexagon)$;
     \item $(\blank\append\blank:\SList(A)\times\SList(A)\to\SList(A),\beta,\hexagon)$;
