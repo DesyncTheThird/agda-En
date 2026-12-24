@@ -9,7 +9,6 @@ open import Cubical.HITs.GroupoidQuotients as GQ using ( _//_ ; [_] ; squash// )
 open import Cubical.Algebra.Group.Morphisms
 open import Cubical.Algebra.Group.Properties using ( module GroupTheory )
 open import En.SList.Base
-open import En.SList.1Cells using ( swap-nat )
 open import En.Sn.Base hiding ( nil ; _::_ ; [_] )
 open import En.Sn.Properties
 open import En.Sn.Permutation
@@ -77,7 +76,7 @@ module _ {A : Type ℓ} where
   swapAt-comm {suc zero} (zero , _) (suc (suc l) , ()) ψ u
   swapAt-comm {suc (suc n)} (zero , φ₁) (suc (suc l) , φ₂) ψ u =
     swap x y xs ∙ ap (λ zs → y :: x :: zs) (swapAt (l , φ₂) v)
-      ≡⟨ swap-nat x y (swapAt (l , φ₂) v) ⟩
+      ≡⟨ homotopyNatural (swap x y) (swapAt (l , φ₂) v) ⟩
     ap (λ zs → x :: y :: zs) (swapAt (l , φ₂) v) ∙ swap x y ys
       ≡⟨ rUnit _ ⟩
     (ap (λ zs → x :: y :: zs) (swapAt (l , φ₂) v) ∙ swap x y ys) ∙ sym (relabel u (funExt c))
@@ -122,7 +121,7 @@ module _ {A : Type ℓ} where
   swapAt-braid {suc zero} (zero , _) (suc zero , ()) δ u
   swapAt-braid {suc (suc n)} (zero , φ₁) (suc zero , φ₂) δ u =
     ap (x ::_) (swap y z xs) ∙ swap x z (y :: xs) ∙ ap (z ::_) (swap x y xs)
-      ≡⟨ sym (Hexagon→compPath (⬡₌ x y z xs) (⬡₁ x y z xs) (⬡₂ x y z xs)) ⟩
+      ≡⟨ sym (⬡→⬡∙ (hexagon (⬡₌ x y z xs) (⬡₁ x y z xs) (⬡₂ x y z xs))) ⟩
     swap x y (z :: xs) ∙ ap (y ::_) (swap x z xs) ∙ swap y z (x :: xs)
       ≡⟨ rUnit _ ⟩
     (swap x y (z :: xs) ∙ ap (y ::_) (swap x z xs) ∙ swap y z (x :: xs)) ∙ sym (relabel u (funExt c))
