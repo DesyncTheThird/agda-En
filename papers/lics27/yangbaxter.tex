@@ -67,12 +67,19 @@ We will frequently refer to an action only by its underlying map.
   For any type $A$, there is a displayed 2-category $\int\YBAct(A,\blank)$ whose objects are dependent pairs $(C,\btr^C)$; morphisms $(C,\btr^C)$ to $(D,\btr^D)$ are action homomorphisms $\btr^C$ to $\btr^D$; and the 2-morphisms are the evident induced squares.
 \end{definition}
 
+\begin{propositionrep}
+  \label{prop:yb-prod}
+  Given a Yang--Baxter action of $A$ on $C$, there is a Yang--Baxter action of $A$ on $C\times X$ for any groupoid $X$.
+\end{propositionrep}
+
+\begin{propositionrep}
+  \label{prop:yb-slist}
+  There is a Yang--Baxter action of $A$ on $\SList(A)$ given by $\blank\cons\blank$ and the $\SList$ coherences.
+\end{propositionrep}
+
 \begin{definition}[$\int\YBAct(A,\blank)$$]
-  Given a type $A$, we define the \emph{symmetric writer functor} $\SW_A:\Gpd\to\int\YBAct(A,\blank)$ by $\SW_A(X)=\SList(A)\times X$.
+  Given a type $A$, we define the \emph{symmetric writer functor} $\SW_A:\Gpd\to\int\YBAct(A,\blank)$ by $\SW_A(X)=\SList(A)\times X$. The Yang--Baxter structure on $\SW_A(X)$ is given by the two previous propositions.
 \end{definition}
-% \begin{definition}[Universal Property]
-%   For any groupoid $C$, there is a Yang--Baxter action $\blank\btr^S\blank:A\times(\SList(A)\times C)\to\SList(A)\times C$ of $A$ on $\SList(A)\times C$ given by $(a,xs,w)\mapsto (a\cons xs, w)$. We write $\eta_C:C\to\SList(A)\times C$ for the map $c\mapsto(\nil,c)$.
-% \end{definition}
 
 \begin{propositionrep}
   \label{prop:ybact-monadic}
@@ -91,11 +98,6 @@ We will frequently refer to an action only by its underlying map.
 \begin{proof}
   \todo{...}
 \end{proof}
-
-% \begin{theoremrep}
-%   \label{thm:slist-ybequiv}
-%   For any groupoids $C, D$ and Yang--Baxter action $\blank\btr^D\blank$ of $A$ on $D$, the map $(\blank)\circ\eta_C:\YBActHom\bigl((C,\blank\btr^S\blank),(D,\blank\btr^D\blank)\bigr)\to(C\to D)$ is an equivalence.
-% \end{theoremrep}
 
 We write $(-)^\sharp$ for the inverse map of this equivalence.
 
@@ -130,7 +132,7 @@ The placement of the operators $\blank\btr\blank$ and $\blank\wtr\blank$ can alw
 
 \begin{propositionrep}
   \label{thm:yb-wxz}
-  Every Yang--Baxter action $\blank\btr\blank:A\to C\to C$ induces a WXZ system on $(A,A,C)$.
+  Every Yang--Baxter action $\blank\btr\blank:A\times C\to C$ induces a WXZ system on $(A,A,C)$.
 \end{propositionrep}
 \begin{proof}
   \todo{...}
@@ -200,17 +202,18 @@ The hexagon $\term{XXZ}$ is literally the hexagon of \cref{def:ybact-hom} for $a
 \end{theoremrep}
 % agda: En.YB.Sys.WXZ.X▸*
 
-\begin{corollaryrep}
-  \label{thm:slist-wxzsys}
-  For any type $A$, there is a WXZ system on $\bigl(A,\SList(A),\SList(A)\bigr)$ given by:
-  \begin{itemize}
-    \item $(\blank\cons\blank:A\times\SList(A)\to\SList(A),\swap,\hexagon)$;
-    \item $(\blank\append\blank:\SList(A)\times\SList(A)\to\SList(A),\beta,\hexagon)$;
-    \item $\sigma_{\btr(a,b,c)}:$;
-    \item
-  \end{itemize}
 
-\end{corollaryrep}
+\begin{theoremrep}
+  \label{thm:slist-wxzsys}
+  For any type $A$, there is a WXZ system on $\bigl(A,\SList(A),\SList(A)\bigr)$.
+\end{theoremrep}
+\begin{proof}
+  By \cref{prop:yb-slist}, there is a Yang--Baxter action of $A$ on $\SList(A)$, which by \cref{thm:yb-wxz} gives a WXZ system on $\bigl(A,A,\SList(A)\bigr)$, and by the above theorem lifts to a WXZ system on $\bigl(A,\SList(A),\SList(A)\bigr)$.
+\end{proof}
+
+
+
+
 
 \newpage
 
