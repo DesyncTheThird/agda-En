@@ -23,6 +23,9 @@ module Universal {ℓA ℓF ℓY ℓH} {A : Type ℓA} {F : Type ℓF} {Y : Type
   ♭-path : {g h : Hom*} → g ♭ ≡ h ♭ → g ≡ h
   ♭-path = isEquiv→inj univ
 
+  ♭-path-sec : {g h : Hom*} (p : g ♭ ≡ h ♭) → ap _♭ (♭-path {g} {h} p) ≡ p
+  ♭-path-sec = isEquiv→inj-sec univ
+
   ♭-□ : {g₀ g₁ g₂ g₃ : Hom*} {p : g₀ ≡ g₁} {q : g₂ ≡ g₃} {r : g₀ ≡ g₂} {s : g₁ ≡ g₃}
     → Square (ap _♭ p) (ap _♭ q) (ap _♭ r) (ap _♭ s) → Square p q r s
   ♭-□ = isEquiv→□-inj univ

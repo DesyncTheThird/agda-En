@@ -1,6 +1,7 @@
 module En.Prelude.Square where
 
 open import En.Prelude.Slide public
+open import En.Prelude.Ap using ( ap₂ )
 
 private
   variable
@@ -118,6 +119,13 @@ module _ where
 □-ap : ∀ {ℓ'} {B : Type ℓ'} {a b c d : A} {p : a ≡ b} {q : b ≡ c} {r : d ≡ c} {s : a ≡ d}
   (f : A → B) → Square p r s q → Square (ap f p) (ap f r) (ap f s) (ap f q)
 □-ap f S i j = f (S i j)
+
+□-ap₂ : ∀ {ℓ' ℓ''} {B : Type ℓ'} {C : Type ℓ''}
+  {a b c d : A} {p : a ≡ b} {q : b ≡ c} {r : d ≡ c} {s : a ≡ d}
+  {a' b' c' d' : B} {p' : a' ≡ b'} {q' : b' ≡ c'} {r' : d' ≡ c'} {s' : a' ≡ d'}
+  (f : A → B → C) → Square p r s q → Square p' r' s' q'
+  → Square (ap₂ f p p') (ap₂ f r r') (ap₂ f s s') (ap₂ f q q')
+□-ap₂ f S S' i j = f (S i j) (S' i j)
 
 forceSquare : {a b c : A} {p : a ≡ b} {q : c ≡ a}
   → Square p q (q ⁻¹) (p ⁻¹) → Square refl q ((q ∙ p) ⁻¹) (p ⁻¹)

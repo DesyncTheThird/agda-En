@@ -18,6 +18,9 @@ module _ where
   isEquiv→inj : {f : A → B} → isEquiv f → {x y : A} → f x ≡ f y → x ≡ y
   isEquiv→inj e {x} {y} = invIsEq (isEquiv→isEmbedding e x y)
 
+  isEquiv→inj-sec : {f : A → B} (e : isEquiv f) {x y : A} (p : f x ≡ f y) → ap f (isEquiv→inj e p) ≡ p
+  isEquiv→inj-sec e {x} {y} = secIsEq (isEquiv→isEmbedding e x y)
+
   isEquiv→□-inj : {f : A → B} → isEquiv f → {a b c d : A} {p : a ≡ b} {q : c ≡ d} {r : a ≡ c} {s : b ≡ d}
     → Square (ap f p) (ap f q) (ap f r) (ap f s) → Square p q r s
   isEquiv→□-inj {f = f} e {p = p} {q} {r} {s} S =

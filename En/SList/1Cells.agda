@@ -30,6 +30,11 @@ opaque
   ++-α : (xs ys zs : SList A) → (xs ++ ys) ++ zs ≡ xs ++ (ys ++ zs)
   ++-α = ▸*-++
 
+opaque
+  unfolding ++-α
+  ++-α-[-] : (x : A) (xs ys : SList A) → ++-α (x :: nil) xs ys ≡ refl
+  ++-α-[-] x xs ys = refl
+
 ++-:: : (x : A) (xs ys : SList A) → (x :: xs) ++ ys ≡ xs ++ (x :: ys)
 ++-:: = σ▸*
 
