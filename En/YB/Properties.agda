@@ -38,6 +38,13 @@ module _ {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
   idYBActHom .-▸ x w = refl
   idYBActHom .-σ x y w = ⬡refl (C.σ x y w)
 
+module _ {ℓ ℓ' ℓ'' ℓ'''} {A : Type ℓ} {A' : Type ℓ'} {C : Type ℓ''} {D : Type ℓ'''}
+  (f : A' → A) {C* : YBAct A C} {D* : YBAct A D} {g : C → D} where
+
+  restrictYBActHom : YBActHom C* D* g → YBActHom (restrictYBAct f C*) (restrictYBAct f D*) g
+  restrictYBActHom h .-▸ x = h .-▸ (f x)
+  restrictYBActHom h .-σ x y = h .-σ (f x) (f y)
+
 module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {C : Type ℓ'} {D : Type ℓ''}
   {C* : YBAct A C} {D* : YBAct A D} {f : C → D} where
 
