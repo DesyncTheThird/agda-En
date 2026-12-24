@@ -63,7 +63,7 @@ We will frequently refer to an action only by its underlying map.
 \end{definition}
 % agda: En.YB.Base.YBActHom
 
-\begin{definition}[$\int\YBAct(A,\blank)$$]
+\begin{definition}[$\int\YBAct(A,\blank)$]
   For any type $A$, there is a displayed 2-category $\int\YBAct(A,\blank)$ whose objects are dependent pairs $(C,\btr^C)$; morphisms $(C,\btr^C)$ to $(D,\btr^D)$ are action homomorphisms $\btr^C$ to $\btr^D$; and the 2-morphisms are the evident induced squares.
 \end{definition}
 
@@ -77,7 +77,7 @@ We will frequently refer to an action only by its underlying map.
   There is a Yang--Baxter action of $A$ on $\SList(A)$ given by $\blank\cons\blank$ and the $\SList$ coherences.
 \end{propositionrep}
 
-\begin{definition}[$\int\YBAct(A,\blank)$$]
+\begin{definition}[$\SW$]
   Given a type $A$, we define the \emph{symmetric writer functor} $\SW_A:\Gpd\to\int\YBAct(A,\blank)$ by $\SW_A(X)=\SList(A)\times X$. The Yang--Baxter structure on $\SW_A(X)$ is given by the two previous propositions.
 \end{definition}
 
@@ -166,7 +166,6 @@ The placement of the operators $\blank\btr\blank$ and $\blank\wtr\blank$ can alw
 \end{proof}
 % agda: En.YB.Sys.restrictWXZ
 
-\newpage
 
 Just as a single action lifts to lists (\cref{thm:slist-yblift}), the paths $X$ of a WXZ system lift too.
 The idea is that $X$ and $\term{XXZ}$ say nothing more than that every $a\btr\blank$ is a homomorphism of the action $\wtr$ -- and homomorphisms lift along lists.
@@ -214,8 +213,6 @@ The hexagon $\term{XXZ}$ is literally the hexagon of \cref{def:ybact-hom} for $a
 
 
 
-
-\newpage
 
 \begin{theoremrep}
   \label{thm:slist-initial}
