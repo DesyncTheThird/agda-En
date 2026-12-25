@@ -24,13 +24,13 @@ record Action (G : Group ℓ) (Y : Type ℓ') : Type (ℓ-max ℓ ℓ') where
   ▹InvR : (y : Y) (g : ⟨ G ⟩) → (y ▹ g) ▹ g ⁻¹ᵍ ≡ y
   ▹InvR y g =
     (y ▹ g) ▹ g ⁻¹ᵍ
-      ≡⟨ sym (▹Assoc y g (g ⁻¹ᵍ)) ⟩
+      ≡⟨ sym (▹Assoc y g (g ⁻¹ᵍ)) ⟩∙∙
     y ▹ (g · g ⁻¹ᵍ)
-      ≡⟨ ap (y ▹_) (·InvR g) ⟩
+      ≡⟨ ap (y ▹_) (·InvR g) ⟩∙∙
     y ▹ 1g
-      ≡⟨ ▹IdR y ⟩
+      ≡⟨ ▹IdR y ⟩∙∙
     y
-      ∎
+      ∎∙∙
 
 open Action public using ( ▹Assoc ; ▹IdR ; ▹InvR )
 
