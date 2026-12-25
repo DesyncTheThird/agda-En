@@ -42,6 +42,8 @@
   \mathcode`\:=\string"8000
 }
 % tex-fmt: on
+% fix for : looping inside tikz
+\gdef\tikz@nonactivecolon{\ifmmode\colon\else\string:\fi}
 \makeatother
 
 %% parentheses
