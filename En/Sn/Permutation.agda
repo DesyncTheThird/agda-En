@@ -4,6 +4,7 @@ open import En.Prelude hiding ( _·_ )
 open FN hiding ( fzero ; fsuc )
 open FS using ( fzero ; fsuc )
 open import Cubical.Data.Sum as ⊎ using ( _⊎_ ; inl ; inr )
+open import Cubical.Data.Empty as ⊥
 open import Cubical.Functions.Involution
 open import Cubical.Algebra.Group
 open import Cubical.Algebra.Group.Morphisms
@@ -46,18 +47,30 @@ private
 τ≃Cancel k = equivEq (funExt (τInvol k))
 
 τComm : (k l : Fin n) → suc (k .fst) <ᵗ l .fst → (x : FS.Fin (suc n)) → τ {n} k (τ {n} l x) ≡ τ {n} l (τ {n} k x)
-τComm = sorry
-  -- TODO: far transpositions commute (τComm)
-  --  by recursion on k, l and x, since suc k <ᵗ l computes
+τComm {suc (suc n)} (zero , p) (suc (suc l) , q) r fzero = refl
+τComm {suc (suc n)} (zero , p) (suc (suc l) , q) r (fsuc fzero) = refl
+τComm {suc (suc n)} (zero , p) (suc (suc l) , q) r (fsuc (fsuc x)) = refl
+τComm {suc (suc n)} (suc k , p) (suc l , q) r fzero = refl
+τComm {suc (suc n)} (suc k , p) (suc l , q) r (fsuc x) = ap fsuc (τComm (k , p) (l , q) r x)
 
 τ≃Comm : (k l : Fin n) → suc (k .fst) <ᵗ l .fst → τ≃ {n} l ∙ₑ τ≃ {n} k ≡ τ≃ {n} k ∙ₑ τ≃ {n} l
 τ≃Comm k l p = equivEq (funExt (τComm k l p))
 
 τBraid : (k l : Fin n) → suc (k .fst) ≡ l .fst
   → (x : FS.Fin (suc n)) → τ {n} l (τ {n} k (τ {n} l x)) ≡ τ {n} k (τ {n} l (τ {n} k x))
-τBraid = sorry
-  -- TODO: adjacent transpositions braid (τBraid)
-  --  by recursion on k and l, mismatched cases by snotz and znots, recursing on injSuc
+τBraid {suc n} (zero , p) (zero , q) r fzero = refl
+τBraid {suc n} (zero , p) (zero , q) r (fsuc fzero) = refl
+τBraid {suc n} (zero , p) (zero , q) r (fsuc (fsuc x)) = refl
+τBraid {suc (suc n)} (zero , p) (suc zero , q) r (inl x) = refl
+τBraid {suc (suc n)} (zero , p) (suc (suc l) , q) r (inl x) = ⊥.rec (znots (injSuc r))
+τBraid {suc (suc n)} (zero , p) (suc zero , q) r (fsuc (inl x)) = refl
+τBraid {suc (suc n)} (zero , p) (suc (suc l) , q) r (fsuc (inl x)) = ⊥.rec (znots (injSuc r))
+τBraid {suc (suc n)} (zero , p) (suc zero , q) r (fsuc (fsuc (inl x))) = refl
+τBraid {suc (suc n)} (zero , p) (suc zero , q) r (fsuc (fsuc (fsuc x))) = refl
+τBraid {suc (suc n)} (zero , p) (suc (suc l) , q) r (fsuc (fsuc x)) = ⊥.rec (znots (injSuc r))
+τBraid {suc n} (suc k , p) (zero , q) r x = ⊥.rec (znots (sym r))
+τBraid {suc n} (suc k , p) (suc l , q) r (inl x) = refl
+τBraid {suc n} (suc k , p) (suc l , q) r (fsuc x) = ap fsuc (τBraid (k , p) (l , q) (injSuc r) x)
 
 τ≃Braid : (k l : Fin n) → suc (k .fst) ≡ l .fst
   → τ≃ {n} l ∙ₑ τ≃ {n} k ∙ₑ τ≃ {n} l ≡ τ≃ {n} k ∙ₑ τ≃ {n} l ∙ₑ τ≃ {n} k
