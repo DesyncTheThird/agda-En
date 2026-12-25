@@ -181,31 +181,35 @@ Unfolding the definition, we see that for a free symmetric monoidal groupoid $F$
   The universal property of $G$ gives for $\eta_F : X \to F$ a symmetric monoidal functor $f : \SMGHom(G, F)$ with $f \circ \eta_G = \eta_F$, and similarly the universal property of $F$ gives $g : \SMGHom(F, G)$ with $g \circ \eta_F = \eta_G$. Hence $(g \circ f) \circ \eta_G = g \circ (f \circ \eta_G) = g \circ \eta_F = \eta_G$, so by the universal property of $\eta_G$, we must have $g \circ f = \idfunc$ since also $\idfunc \circ \eta_G = \eta_G$. Similarly $f \circ g = \idfunc$.
 \end{proof}
 
-In particular, we are justified in talking about \emph{the} free symmetric monoidal groupoid, if it exists. We next show that it indeed does exist, by constructing it as a higher inductive type.
+In particular, we are justified in talking about \emph{the} free symmetric monoidal groupoid, if it exists. We next show that it indeed does exist, by noting that all operations and axioms of \cref{def:smg} are strictly positive in $A$, and hence the initial symmetric monoidal groupoid can be constructed as a higher inductive type.
 
-\begin{definition}[$\FSMG$]
+\begin{definition}[$\FSMG(X)$]
   \label{def:fsmg}
-  \todo{the hit with a constructor per smg operation and axiom}
+  Given a type $X$, the higher inductive type $\FSMG(X)$ is defined by one constructor for each piece of data in \cref{def:smg}, together with a constructor $\eta : X \to \FSMG(X)$ and a constructor $\term{squash} : \isGpd{\FSMG(X)}$ truncating it to a 1-groupoid.
 \end{definition}
 % agda: En.FSMG.Base.FSMG
 
-Using the elimination principle of the higher inductive type $\FSMG(A)$, we prove:
+Using the elimination principle of the higher inductive type $\FSMG(X)$, we prove:
 
 \begin{proposition}
   \label{prop:fsmg-free}
-  $\FSMG(A)$ is the free symmetric monoidal groupoid on $A$.
+  $\FSMG(X)$ is the free symmetric monoidal groupoid on $X$.
 \end{proposition}
 % agda: En.FSMG.Properties.isFreeFSMG
 
+\todo{More bridging narrative here.}
+
 \begin{definition}[Bags]
   \label{def:bag}
-  \todo{$\Bag(A) \defeq \dsum{X : \UFin}{(\El(X) \to A)}$, with $\eta$, $\mathbb{I}$, $\otimes$ by disjoint union}
+  Let $X$ be a type. A \emph{bag with elements from $X$} is given by a finite type $A$ together with a function from $A$ into $X$, i.e., we define $\Bag(X) \defeq \dsum{A : \UFin}{(\El(A) \to X)}$.
 \end{definition}
 % agda: En.Bag.Base.Bag, En.UFin.Base, En.Univ.Fam
 
+The type $\Bag(X)$ comes with a natural monoidal structure with $A \otimes B$ given by disjoint union, and $\mathbb{I}$ given by the empty type. It also naturally supports an inclusion $\eta : X \to \Bag(X)$ with $\eta(x)$ given by the singleton type and the function $\star \mapsto x$. These operations satisfy the axioms and coherences for a symmetric monoidal groupoid, with the proviso that the type $\Bag(X)$ is a groupoid if and only if $X$ is:
+
 \begin{proposition}
   \label{prop:bag-smg}
-  \todo{$\Bag(A)$ is an smg for a groupoid $A$}
+  For every groupoid $X$, $\Bag(X)$ is a symmetric monoidal groupoid.
 \end{proposition}
 % agda: En.Bag.Properties
 
