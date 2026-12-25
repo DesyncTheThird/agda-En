@@ -32,6 +32,11 @@
   \type{Sym{\ifstrempty{#1}{}{_{#1}}}}
 }
 
+% SG
+\NewDocumentCommand{\SG}{O{}}{
+  \mathfrak{S}{\ifstrempty{#1}{}{_{#1}}}
+}
+
 % universes
 \newcommand{\UU}{\mathcal{U}}
 \NewDocumentCommand{\UFin}{O{}}{

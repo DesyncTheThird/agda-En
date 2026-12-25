@@ -64,41 +64,34 @@
 
 
 
+
+
+
+\subsection{Symmetric Groups}
+
 \begin{definition}
-  The type \emph{$\Sym{n}$} is the higher inductive type with the following constructors:
+  The type \emph{$\Sym[n]$} is the higher inductive type with the following constructors:
   \begin{itemize}
-    \item $\nil:\Sym{n}$;
-    \item $\blank\cons\blank:\Fin{n}\to\Sym{n}\to\Sym{n}$;
-    \item for $\term{k}:\Fin{n}$ and $\sigma:\Sym{n}$, a path $\term{cancel}_{\term{k},\sigma}:\term{k}\cons\term{k}\cons\sigma=\sigma$;
-    \item for $\term{k},\term{l}:\Fin{n}$ with $S\term{k}<\term{l}$ and $\sigma:\Sym{n}$, a path $\term{comm}_{\term{k},\term{l},\sigma}:\term{l}\cons\term{k}\cons\sigma=\term{k}\cons\term{l}\cons\sigma$;
-    \item for $\term{k},\term{l}:\Fin{n}$ with $S\term{k}=\term{l}$ and $\sigma:\Sym{n}$, a path $\term{braid}_{\term{k},\term{l},\sigma}:\term{l}\cons\term{k}\cons\term{l}\cons\sigma=\term{k}\cons\term{l}\cons\term{k}\cons\sigma$;
+    \item $\nil:\Sym[n]$;
+    \item $\blank\cons\blank:\Fin[n]\to\Sym[n]\to\Sym[n]$;
+    \item for $\term{k}:\Fin[n]$ and $\sigma:\Sym[n]$, a path $\term{cancel}_{\term{k},\sigma}:\term{k}\cons\term{k}\cons\sigma=\sigma$;
+    \item for $\term{k},\term{l}:\Fin[n]$ with $S\term{k}<\term{l}$ and $\sigma:\Sym[n]$, a path $\term{comm}_{\term{k},\term{l},\sigma}:\term{l}\cons\term{k}\cons\sigma=\term{k}\cons\term{l}\cons\sigma$;
+    \item for $\term{k},\term{l}:\Fin[n]$ with $S\term{k}=\term{l}$ and $\sigma:\Sym[n]$, a path $\term{braid}_{\term{k},\term{l},\sigma}:\term{l}\cons\term{k}\cons\term{l}\cons\sigma=\term{k}\cons\term{l}\cons\term{k}\cons\sigma$;
     \item a $\term{squash}$ constructor truncating to a set.
   \end{itemize}
 \end{definition}
 
 \begin{proposition}
-  The type $\Sym{n}$ is a group for all $\term{n}:\Nat$. 
+  The type $\Sym[n]$ is a group for all $\term{n}:\Nat$. 
 \end{proposition}
 
-In particular, $\Sym{n}$ gives a Coxeter presentation of the symmetric group on $n+1$ points.
+In particular, $\Sym[n]$ gives a Coxeter presentation of the symmetric group on $n+1$ points. The fix this indexing, we define the type $\SG[n]$ by setting $\SG[0]$ to be the trivial group and $\SG[n+1]$ to be $\Sym[n]$.
 
- 
+\begin{theorem}
+  There is a group homomorphism $\varphi_n:\SG_n\to S_n$, where $S_n=\Aut(\Fin[n])$ is the standard symmetric group.
+\end{theorem}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+We obtain an action of $\SG[n]$ on $\Fin[n]$ by restricting the standard endomorphism action of $S_n$ on $\Fin[n]$ along the homomorphism $\varphi$ in the above theorem.
 
 
 
