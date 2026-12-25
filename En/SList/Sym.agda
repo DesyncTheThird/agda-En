@@ -33,7 +33,7 @@ module _ {A : Type ℓ} where
   relabel v = ap (λ g → FinVec→SList (v ∘ g))
 
   relabel-uniq : {m : ℕ} {g h : FS.Fin m → FS.Fin m} (v : FS.Fin m → A) (e e' : g ≡ h) → relabel v e ≡ relabel v e'
-  relabel-uniq v e e' = ap (relabel v) (isSetΠ (λ _ → FS.isSetFin) _ _ e e')
+  relabel-uniq {g = g} {h} v e e' = ap (relabel v) (isSetΠ (λ _ → FS.isSetFin) g h e e')
 
   -- generators act by swaps
 
@@ -78,7 +78,7 @@ module _ {A : Type ℓ} where
     swap x y xs ∙ ap (λ zs → y :: x :: zs) (swapAt (l , φ₂) v)
       ≡⟨ homotopyNatural (swap x y) (swapAt (l , φ₂) v) ⟩
     ap (λ zs → x :: y :: zs) (swapAt (l , φ₂) v) ∙ swap x y ys
-      ≡⟨ rUnit _ ⟩
+      ≡⟨ rUnit ((λ i → x :: y :: swapAt (l , φ₂) v i) ∙ swap x y ys) ⟩
     (ap (λ zs → x :: y :: zs) (swapAt (l , φ₂) v) ∙ swap x y ys) ∙ sym (relabel u (funExt c))
       ≡⟨ ap₂ _∙_ refl (ap sym (relabel-uniq u (funExt c) (funExt (τComm (zero , φ₁) (suc (suc l) , φ₂) ψ)))) ⟩
     (ap (λ zs → x :: y :: zs) (swapAt (l , φ₂) v) ∙ swap x y ys) ∙ sym (relabel u (funExt (τComm (zero , φ₁) (suc (suc l) , φ₂) ψ)))
@@ -100,7 +100,11 @@ module _ {A : Type ℓ} where
     ap (x ::_) (swapAt (k , φ₁) v ∙ swapAt (l , φ₂) (v ∘ τ (k , φ₁)))
       ≡⟨ ap (ap (x ::_)) (swapAt-comm (k , φ₁) (l , φ₂) ψ v) ⟩
     ap (x ::_) ((swapAt (l , φ₂) v ∙ swapAt (k , φ₁) (v ∘ τ (l , φ₂))) ∙ sym (relabel v (funExt (τComm (k , φ₁) (l , φ₂) ψ))))
-      ≡⟨ ap-∙ (x ::_) _ _ ∙ ap₂ _∙_ (ap-∙ (x ::_) _ _) refl ⟩
+      ≡⟨ ap-∙ (x ::_) (λ i →
+                          (swapAt (l , φ₂) v ∙ swapAt (k , φ₁) (λ x₁ → v (τ (l , φ₂) x₁))) i) (λ i →
+                                                                                                  (v ∘ funExt (τComm (k , φ₁) (l , φ₂) ψ) (~ i)) fzero ::
+                                                                                                  FinVec→SList
+                                                                                                  (λ x₁ → (v ∘ funExt (τComm (k , φ₁) (l , φ₂) ψ) (~ i)) (fsuc x₁))) ∙ ap₂ _∙_ (ap-∙ (x ::_) (λ i → swapAt (l , φ₂) v i) λ i → swapAt (k , φ₁) (λ x₁ → v (τ (l , φ₂) x₁)) i) refl ⟩
     (ap (x ::_) (swapAt (l , φ₂) v) ∙ ap (x ::_) (swapAt (k , φ₁) (v ∘ τ (l , φ₂)))) ∙ sym (relabel u (funExt c))
       ≡⟨ ap₂ _∙_ refl (ap sym (relabel-uniq u (funExt c) (funExt (τComm (suc k , φ₁) (suc l , φ₂) ψ)))) ⟩
     (ap (x ::_) (swapAt (l , φ₂) v) ∙ ap (x ::_) (swapAt (k , φ₁) (v ∘ τ (l , φ₂)))) ∙ sym (relabel u (funExt (τComm (suc k , φ₁) (suc l , φ₂) ψ)))
@@ -123,7 +127,8 @@ module _ {A : Type ℓ} where
     ap (x ::_) (swap y z xs) ∙ swap x z (y :: xs) ∙ ap (z ::_) (swap x y xs)
       ≡⟨ sym (⬡→⬡∙ (hexagon (⬡₌ x y z xs) (⬡₁ x y z xs) (⬡₂ x y z xs))) ⟩
     swap x y (z :: xs) ∙ ap (y ::_) (swap x z xs) ∙ swap y z (x :: xs)
-      ≡⟨ rUnit _ ⟩
+      ≡⟨ rUnit (swap x y (z :: xs) ∙
+                 (λ i → y :: swap x z xs i) ∙ swap y z (x :: xs)) ⟩
     (swap x y (z :: xs) ∙ ap (y ::_) (swap x z xs) ∙ swap y z (x :: xs)) ∙ sym (relabel u (funExt c))
       ≡⟨ ap₂ _∙_ refl (ap sym (relabel-uniq u (funExt c) (funExt (τBraid (zero , φ₁) (suc zero , φ₂) δ)))) ⟩
     (swap x y (z :: xs) ∙ ap (y ::_) (swap x z xs) ∙ swap y z (x :: xs)) ∙ sym (relabel u (funExt (τBraid (zero , φ₁) (suc zero , φ₂) δ)))
@@ -141,11 +146,28 @@ module _ {A : Type ℓ} where
   swapAt-braid {suc n} (suc k , _) (zero , _) δ = ⊥.rec (snotz δ)
   swapAt-braid {suc n} (suc k , φ₁) (suc l , φ₂) δ u =
     ap (x ::_) (swapAt (l , φ₂) v) ∙ ap (x ::_) (swapAt (k , φ₁) (v ∘ τ (l , φ₂))) ∙ ap (x ::_) (swapAt (l , φ₂) (v ∘ τ (l , φ₂) ∘ τ (k , φ₁)))
-      ≡⟨ sym (ap-∙ (x ::_) _ _ ∙ ap₂ _∙_ refl (ap-∙ (x ::_) _ _)) ⟩
+      ≡⟨ sym (ap-∙ (x ::_) (λ i → swapAt (l , φ₂) v i) (λ i →
+                                                           ((λ i₁ → swapAt (k , φ₁) (λ x₁ → v (τ (l , φ₂) x₁)) i₁) ∙
+                                                            (λ i₁ →
+                                                               swapAt (l , φ₂) (λ x₁ → v (τ (l , φ₂) (τ (k , φ₁) x₁))) i₁))
+                                                           i) ∙ ap₂ _∙_ refl (ap-∙ (x ::_) (λ i → swapAt (k , φ₁) (λ x₁ → v (τ (l , φ₂) x₁)) i) λ i → swapAt (l , φ₂) (λ x₁ → v (τ (l , φ₂) (τ (k , φ₁) x₁))) i)) ⟩
     ap (x ::_) (swapAt (l , φ₂) v ∙ swapAt (k , φ₁) (v ∘ τ (l , φ₂)) ∙ swapAt (l , φ₂) (v ∘ τ (l , φ₂) ∘ τ (k , φ₁)))
       ≡⟨ ap (ap (x ::_)) (swapAt-braid (k , φ₁) (l , φ₂) (injSuc δ) v) ⟩
     ap (x ::_) ((swapAt (k , φ₁) v ∙ swapAt (l , φ₂) (v ∘ τ (k , φ₁)) ∙ swapAt (k , φ₁) (v ∘ τ (k , φ₁) ∘ τ (l , φ₂))) ∙ sym (relabel v (funExt (τBraid (k , φ₁) (l , φ₂) (injSuc δ)))))
-      ≡⟨ ap-∙ (x ::_) _ _ ∙ ap₂ _∙_ (ap-∙ (x ::_) _ _ ∙ ap₂ _∙_ refl (ap-∙ (x ::_) _ _)) refl ⟩
+      ≡⟨ ap-∙ (x ::_) (λ i →
+                          (swapAt (k , φ₁) v ∙
+                           swapAt (l , φ₂) (λ x₁ → v (τ (k , φ₁) x₁)) ∙
+                           swapAt (k , φ₁) (λ x₁ → v (τ (k , φ₁) (τ (l , φ₂) x₁))))
+                          i) (λ i →
+                                 (v ∘ funExt (τBraid (k , φ₁) (l , φ₂) (injSuc δ)) (~ i)) fzero ::
+                                 FinVec→SList
+                                 (λ x₁ →
+                                    (v ∘ funExt (τBraid (k , φ₁) (l , φ₂) (injSuc δ)) (~ i))
+                                    (fsuc x₁))) ∙ ap₂ _∙_ (ap-∙ (x ::_) (λ i → swapAt (k , φ₁) v i) (λ i →
+                                                                                                        ((λ i₁ → swapAt (l , φ₂) (λ x₁ → v (τ (k , φ₁) x₁)) i₁) ∙
+                                                                                                         (λ i₁ →
+                                                                                                            swapAt (k , φ₁) (λ x₁ → v (τ (k , φ₁) (τ (l , φ₂) x₁))) i₁))
+                                                                                                        i) ∙ ap₂ _∙_ refl (ap-∙ (x ::_) (λ i → swapAt (l , φ₂) (λ x₁ → v (τ (k , φ₁) x₁)) i) λ i → swapAt (k , φ₁) (λ x₁ → v (τ (k , φ₁) (τ (l , φ₂) x₁))) i)) refl ⟩
     (ap (x ::_) (swapAt (k , φ₁) v) ∙ ap (x ::_) (swapAt (l , φ₂) (v ∘ τ (k , φ₁))) ∙ ap (x ::_) (swapAt (k , φ₁) (v ∘ τ (k , φ₁) ∘ τ (l , φ₂)))) ∙ sym (relabel u (funExt c))
       ≡⟨ ap₂ _∙_ refl (ap sym (relabel-uniq u (funExt c) (funExt (τBraid (suc k , φ₁) (suc l , φ₂) δ)))) ⟩
     (ap (x ::_) (swapAt (k , φ₁) v) ∙ ap (x ::_) (swapAt (l , φ₂) (v ∘ τ (k , φ₁))) ∙ ap (x ::_) (swapAt (k , φ₁) (v ∘ τ (k , φ₁) ∘ τ (l , φ₂)))) ∙ sym (relabel u (funExt (τBraid (suc k , φ₁) (suc l , φ₂) δ)))
@@ -171,7 +193,7 @@ module _ {A : Type ℓ} where
     → PathP (λ i → x ≡ relabel v e i) p q
     → p ≡ q ∙ sym (relabel v e')
   PathP→relabel v e e' {q = q} P =
-    PathP→compPathR P ∙ sym (lUnit _) ∙ ap (λ r → q ∙ sym r) (relabel-uniq v e e')
+    PathP→compPathR P ∙ sym (lUnit (q ∙ (λ i → relabel v e (~ i)))) ∙ ap (λ r → q ∙ sym r) (relabel-uniq v e e')
 
   -- swaps are natural in relabellings
 
@@ -189,7 +211,7 @@ module _ {A : Type ℓ} where
       cancel*
       comm*
       braid*
-      (λ σ → isSetΠ λ v → is-groupoid _ _)
+      (λ σ → isSetΠ λ v → is-groupoid (FinVec→SList v) (FinVec→SList (λ x → v (–> (Sym→Aut σ) x))))
     where
       P : Sym n → Type ℓ
       P σ = (v : FS.Fin (suc n) → A) → FinVec→SList v ≡ FinVec→SList (v ∘ –> (Sym→Aut σ))
@@ -207,7 +229,7 @@ module _ {A : Type ℓ} where
           pq : (f v ∙ swapAt k (v ∘ ρ)) ∙ swapAt k (v ∘ ρ ∘ τ k) ≡ f v ∙ sym (relabel v e')
           pq =
             (f v ∙ swapAt k (v ∘ ρ)) ∙ swapAt k (v ∘ ρ ∘ τ k)
-              ≡⟨ sym (assoc _ _ _) ⟩
+              ≡⟨ sym (assoc (λ i₁ → f v i₁) (λ i₁ → swapAt k (λ x → v (ρ x)) i₁) λ i₁ → swapAt k (λ x → v (ρ (τ k x))) i₁) ⟩
             f v ∙ (swapAt k (v ∘ ρ) ∙ swapAt k (v ∘ ρ ∘ τ k))
               ≡⟨ ap (f v ∙_) (swapAt-cancel k (v ∘ ρ)) ⟩
             f v ∙ sym (relabel v e')
@@ -229,11 +251,18 @@ module _ {A : Type ℓ} where
              ≡ ((f v ∙ swapAt l (v ∘ ρ)) ∙ swapAt k (v ∘ ρ ∘ τ l)) ∙ s
           pq =
             (f v ∙ swapAt k (v ∘ ρ)) ∙ swapAt l (v ∘ ρ ∘ τ k)
-              ≡⟨ sym (assoc _ _ _) ⟩
+              ≡⟨ sym (assoc (λ i₁ → f v i₁) (λ i₁ → swapAt k (λ x → v (ρ x)) i₁) λ i₁ → swapAt l (λ x → v (ρ (τ k x))) i₁) ⟩
             f v ∙ (swapAt k (v ∘ ρ) ∙ swapAt l (v ∘ ρ ∘ τ k))
               ≡⟨ ap (f v ∙_) (swapAt-comm k l ψ (v ∘ ρ)) ⟩
             f v ∙ ((swapAt l (v ∘ ρ) ∙ swapAt k (v ∘ ρ ∘ τ l)) ∙ s)
-              ≡⟨ assoc _ _ _ ∙ ap (_∙ s) (assoc _ _ _) ⟩
+              ≡⟨ assoc (λ i₁ → f v i₁) (λ i₁ →
+                                           hcomp
+                                           (doubleComp-faces
+                                            (λ _ → v (ρ fzero) :: FinVec→SList (λ x → v (ρ (fsuc x))))
+                                            (λ i₂ → swapAt k (λ x → v (ρ (τ l x))) i₂) i₁)
+                                           (swapAt l (λ x → v (ρ x)) i₁)) (λ i₁ →
+                                                                              (v ∘ e' (~ i₁)) fzero ::
+                                                                              FinVec→SList (λ x → (v ∘ e' (~ i₁)) (fsuc x))) ∙ ap (_∙ s) (assoc (λ i₁ → f v i₁) (λ i₁ → swapAt l (λ x → v (ρ x)) i₁) λ i₁ → swapAt k (λ x → v (ρ (τ l x))) i₁) ⟩
             ((f v ∙ swapAt l (v ∘ ρ)) ∙ swapAt k (v ∘ ρ ∘ τ l)) ∙ s
               ∎
 
@@ -253,11 +282,36 @@ module _ {A : Type ℓ} where
              ≡ (((f v ∙ swapAt k (v ∘ ρ)) ∙ swapAt l (v ∘ ρ ∘ τ k)) ∙ swapAt k (v ∘ ρ ∘ τ k ∘ τ l)) ∙ s
           pq =
             ((f v ∙ swapAt l (v ∘ ρ)) ∙ swapAt k (v ∘ ρ ∘ τ l)) ∙ swapAt l (v ∘ ρ ∘ τ l ∘ τ k)
-              ≡⟨ sym (assoc _ _ _) ∙ sym (assoc _ _ _) ⟩
+              ≡⟨ sym (assoc (λ i₁ → (f v ∙ swapAt l (λ x → v (ρ x))) i₁) (λ i₁ → swapAt k (λ x → v (ρ (τ l x))) i₁) λ i₁ → swapAt l (λ x → v (ρ (τ l (τ k x)))) i₁) ∙ sym (assoc (λ i₁ → f v i₁) (λ i₁ → swapAt l (λ x → v (ρ x)) i₁) λ i₁ →
+                                                                                                                                                                                                                                         hcomp
+                                                                                                                                                                                                                                         (doubleComp-faces (λ _ → FinVec→SList (λ x → v (ρ (τ l x))))
+                                                                                                                                                                                                                                          (swapAt l (λ x → v (ρ (τ l (τ k x))))) i₁)
+                                                                                                                                                                                                                                         (swapAt k (λ x → v (ρ (τ l x))) i₁)) ⟩
             f v ∙ (swapAt l (v ∘ ρ) ∙ swapAt k (v ∘ ρ ∘ τ l) ∙ swapAt l (v ∘ ρ ∘ τ l ∘ τ k))
               ≡⟨ ap (f v ∙_) (swapAt-braid k l δ (v ∘ ρ)) ⟩
             f v ∙ ((swapAt k (v ∘ ρ) ∙ swapAt l (v ∘ ρ ∘ τ k) ∙ swapAt k (v ∘ ρ ∘ τ k ∘ τ l)) ∙ s)
-              ≡⟨ assoc _ _ _ ∙ ap (_∙ s) (assoc _ _ _ ∙ assoc _ _ _) ⟩
+              ≡⟨ assoc (λ i₁ → f v i₁) (λ i₁ →
+                                           hcomp
+                                           (doubleComp-faces
+                                            (λ _ → v (ρ fzero) :: FinVec→SList (λ x → v (ρ (fsuc x))))
+                                            (λ i₂ →
+                                               hcomp
+                                               (doubleComp-faces
+                                                (λ _ →
+                                                   v (ρ (τ k fzero)) :: FinVec→SList (λ x → v (ρ (τ k (fsuc x)))))
+                                                (λ i₃ → swapAt k (λ x → v (ρ (τ k (τ l x)))) i₃) i₂)
+                                               (swapAt l (λ x → v (ρ (τ k x))) i₂))
+                                            i₁)
+                                           (swapAt k (λ x → v (ρ x)) i₁)) (λ i₁ →
+                                                                              (v ∘ e' (~ i₁)) fzero ::
+                                                                              FinVec→SList (λ x → (v ∘ e' (~ i₁)) (fsuc x))) ∙ ap (_∙ s) (assoc (λ i₁ → f v i₁) (λ i₁ → swapAt k (λ x → v (ρ x)) i₁) (λ i₁ →
+                                                                                                                                                                                                         hcomp
+                                                                                                                                                                                                         (doubleComp-faces
+                                                                                                                                                                                                          (λ _ →
+                                                                                                                                                                                                             v (ρ (τ k fzero)) :: FinVec→SList (λ x → v (ρ (τ k (fsuc x)))))
+                                                                                                                                                                                                          (λ i₂ → swapAt k (λ x → v (ρ (τ k (τ l x)))) i₂) i₁)
+                                                                                                                                                                                                         (swapAt l (λ x → v (ρ (τ k x))) i₁)) ∙ assoc (λ i₁ →
+                                                                                                                                                                                                                                                          ((λ i₂ → f v i₂) ∙ (λ i₂ → swapAt k (λ x → v (ρ x)) i₂)) i₁) (λ i₁ → swapAt l (λ x → v (ρ (τ k x))) i₁) λ i₁ → swapAt k (λ x → v (ρ (τ k (τ l x)))) i₁) ⟩
             (((f v ∙ swapAt k (v ∘ ρ)) ∙ swapAt l (v ∘ ρ ∘ τ k)) ∙ swapAt k (v ∘ ρ ∘ τ k ∘ τ l)) ∙ s
               ∎
 
@@ -279,11 +333,13 @@ module _ {A : Type ℓ} where
       nil* : P Sym.nil
       nil* v =
         permute (Sym.nil ++ ρ) v
-          ≡⟨ rUnit _ ⟩
+          ≡⟨ rUnit (permute (Sym.nil ++ ρ) v) ⟩
         permute ρ v ∙ refl
-          ≡⟨ ap (permute ρ v ∙_) (ap sym (relabel-uniq v refl (e Sym.nil)) ∙ lUnit _) ⟩
+          ≡⟨ ap (permute ρ v ∙_) (ap sym (relabel-uniq v refl (e Sym.nil)) ∙ lUnit λ i → relabel v (e Sym.nil) (~ i)) ⟩
         permute ρ v ∙ (permute Sym.nil (v ∘ perm) ∙ sym (relabel v (e Sym.nil)))
-          ≡⟨ assoc _ _ _ ⟩
+          ≡⟨ assoc (λ i → permute ρ v i) (λ i → permute Sym.nil (λ x → v (perm x)) i) (λ i →
+                                                                                          (v ∘ e Sym.nil (~ i)) fzero ::
+                                                                                          FinVec→SList (λ x → (v ∘ e Sym.nil (~ i)) (fsuc x))) ⟩
         (permute ρ v ∙ permute Sym.nil (v ∘ perm)) ∙ sym (relabel v (e Sym.nil))
           ∎
       _::*_ : (k : Fin n) {σ : Sym n} → P σ → P (k Sym.:: σ)
@@ -291,11 +347,13 @@ module _ {A : Type ℓ} where
         permute (σ ++ ρ) v ∙ swapAt k (v ∘ –> (Sym→Aut (σ ++ ρ)))
           ≡⟨ ap (_∙ swapAt k (v ∘ –> (Sym→Aut (σ ++ ρ)))) (ih v) ⟩
         ((permute ρ v ∙ permute σ (v ∘ perm)) ∙ s) ∙ swapAt k (v ∘ –> (Sym→Aut (σ ++ ρ)))
-          ≡⟨ sym (assoc _ _ _) ⟩
+          ≡⟨ sym (assoc (λ i → (permute ρ v ∙ permute σ (λ x → v (perm x))) i) (λ i →
+                                                                                   (v ∘ e σ (~ i)) fzero ::
+                                                                                   FinVec→SList (λ x → (v ∘ e σ (~ i)) (fsuc x))) λ i → swapAt k (λ x → v (–> (Sym→Aut (σ ++ ρ)) x)) i) ⟩
         (permute ρ v ∙ permute σ (v ∘ perm)) ∙ (s ∙ swapAt k (v ∘ –> (Sym→Aut (σ ++ ρ))))
           ≡⟨ ap ((permute ρ v ∙ permute σ (v ∘ perm)) ∙_) (swapAt-relabel k v (e σ)) ⟩
         (permute ρ v ∙ permute σ (v ∘ perm)) ∙ (w ∙ t)
-          ≡⟨ assoc _ w t ∙ ap (_∙ t) (sym (assoc (permute ρ v) (permute σ (v ∘ perm)) w)) ⟩
+          ≡⟨ assoc (λ i → (permute ρ v ∙ permute σ (λ x → v (perm x))) i) w t ∙ ap (_∙ t) (sym (assoc (permute ρ v) (permute σ (v ∘ perm)) w)) ⟩
         (permute ρ v ∙ (permute σ (v ∘ perm) ∙ w)) ∙ t
           ≡⟨ refl ⟩
         (permute ρ v ∙ permute (k Sym.:: σ) (v ∘ perm)) ∙ t
@@ -310,7 +368,8 @@ module _ {A : Type ℓ} where
           w : FinVec→SList (v ∘ perm ∘ –> (Sym→Aut σ)) ≡ FinVec→SList (v ∘ perm ∘ –> (Sym→Aut σ) ∘ τ k)
           w = swapAt k (v ∘ perm ∘ –> (Sym→Aut σ))
       f : (σ : Sym n) → P σ
-      f = SymElimProp.elim P nil* _::*_ (λ σ → isPropΠ λ v → is-groupoid _ _ _ _)
+      f = SymElimProp.elim P nil* _::*_ (λ σ → isPropΠ λ v → is-groupoid (FinVec→SList v) (FinVec→SList (v ∘ –> (Sym→Aut (σ ++ ρ)))) (permute (σ ++ ρ) v) ((permute ρ v ∙ permute σ (λ x → v (perm x))) ∙
+                                                                                                                                                            (λ i → relabel v (e σ) (~ i))))
 
   -- vectors up to the coxeter group as lists
 
@@ -338,7 +397,7 @@ module _ {A : Type ℓ} where
       q = SymG.invDistr σ σ'
       e₁ = ap (λ τ → –> (Sym→Aut τ)) q
       e₂ = ap –> (IsGroupHom.pres· (Sym→AutHom .snd) (rev σ') (rev σ))
-      E = ▹Assoc (preCompAction (𝔖Action (suc n)) (FS.Fin (suc n))) (idfun _) σ σ'
+      E = ▹Assoc (preCompAction (𝔖Action (suc n)) (FS.Fin (suc n))) (idfun (FS.Fin (suc n))) σ σ'
       R = relabel u E
       P = permute (rev σ) u ∙ permute (rev σ') (u ∘ –> (Sym→Aut (rev σ)))
       T = compPathP' {B = B} {p = e₁} {q = e₂} (λ i → permute (q i) u) (permute-++ (rev σ') (rev σ) u)
@@ -351,7 +410,7 @@ module _ {A : Type ℓ} where
         refl
         (FinVecRel→Path m {v} {w} s)
   FinVecRel→Path-comp zero _ _ = refl
-  FinVecRel→Path-comp (suc n) {u} {v} {w} (σ , l) (σ' , l') = compPath→Square (sym (lUnit _) ∙ γ)
+  FinVecRel→Path-comp (suc n) {u} {v} {w} (σ , l) (σ' , l') = compPath→Square (sym (lUnit (p₀ ∙ (λ i → F ((α ∙ β ∙ l' ∙ (λ _ → w)) i)))) ∙ γ)
     where
       F : (FS.Fin (suc n) → A) → SList A
       F = FinVec→SList
