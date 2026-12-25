@@ -4,12 +4,10 @@
 \label{sec:vec-sym}
 
 \begin{definition}
-  A (\emph{right}) \emph{group action} of a group $(G,\cdot,1)$ on a type $A$ consists of the following data:
-  \begin{itemize}
-    \item an operation $\blank\btr\blank:A\times G\toGS G$;
-    \item for $a:A$, $g,h:G$, a 1-path $y\btr(g\cdot h)=(y\btr g)\cdot h$;
-    \item for $a:A$, a 1-path $a\btr 1=a$.
-  \end{itemize}
+  We define the type of \emph{vectors} as:
+  \[
+    \Vect(A)=\dsum*{\term{n}:\mathbb{N}}{A^{\Fin[n]}}
+  \]
 \end{definition}
 
 
@@ -17,5 +15,75 @@
 
 
 \begin{definition}
-  The type $\term{Vec}$ of \emph{vectors}
+  A (\emph{right}) \emph{group action} of a group $(G,\cdot,1)$ on a type $A$ consists of the following data:
+  \begin{itemize}
+    \item an operation $\blank\btl\blank:A\times G\to G$;
+    \item for $a:A$, $g,h:G$, a 1-path $y\btl(g\cdot h)=(y\btl g)\cdot h$;
+    \item for $a:A$, a 1-path $a\btl 1=a$.
+  \end{itemize}
 \end{definition}
+
+\begin{definition}
+    Given an action of $G$ on a type $A$, we define the \emph{action relation} $\xi(a,b)$ by
+    \[\dsum*{g:G}{a\btl g=b}\]
+\end{definition}
+
+\begin{propositionrep}
+    The action relation $\xi$ is transitive.
+\end{propositionrep}
+
+\begin{definition}
+  The \emph{restriction} of an action $\btl$ of a group $G$ on $X$ along a homomorphism $f:H\to G$ is the action $\btl\upharpoonright_f$ of $H$ on $X$ given by the composition of $\btl$ with $f$.
+\end{definition}
+
+\begin{definition}
+  The \emph{action groupoid} of $G$ on $A$ is the groupoid quotient $G\gquot \xi$. The set of \emph{orbits} is the set truncation of the action groupoid.
+\end{definition}
+
+\begin{definition}
+  \hfill
+  \begin{itemize}
+    \item The set of \emph{orbits} is the set truncation of the action groupoid.
+    \item The \emph{transversal} of some $a_0:A$ is the type $\dsum*{c:A\to G}{\dfun{a:A}{a_0\btl c(a) = a}}$
+    \item If $A$ is a set, the \emph{stabiliser} of $A$ in $G$ is the subgroup of $G$ that fixes every element of $A$.
+  \end{itemize}
+\end{definition}
+
+\begin{definition}
+  Given an action $\btl$ of a group $G$ on $X$, and a type $A$, the \emph{precomposition action} of $\phi$ on $A^X$ is defined by $x\mapsto f(x\btl g^{-1})$.
+\end{definition}
+
+\begin{definition}
+  Given an action $\phi$ of a group $G$ on $X$, and a type $A$, the \emph{wreath groupoid} $A\wr\phi$ is the groupoid quotient of $A^X$ by the precomposition action of $\phi$. 
+\end{definition}
+
+\begin{propositionrep}
+    Given groups $G$ and $H$, an equivalence $f:G\eqv H$, and an action $\phi$ of $H$ on $A$,
+   \[A\wr\phi\eqv A\wr\phi\upharpoonright_f\] 
+\end{propositionrep}
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
