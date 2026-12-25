@@ -1,6 +1,6 @@
 % !TeX root = lics27-fsmg.tex
 
-\section{\texorpdfstring{$\term{Vec}\gquot\term{Sym}$}{Vec//Sym}}
+\section{\texorpdfstring{$\term{Vec}\gquot\SG$}{Vec//SG}}
 \label{sec:vec-sym}
 
 \begin{definition}
@@ -57,6 +57,9 @@
   Given an action $\phi$ of a group $G$ on $X$, and a type $A$, the \emph{wreath groupoid} $A\wr\phi$ is the groupoid quotient of $A^X$ by the precomposition action of $\phi$. 
 \end{definition}
 
+
+
+
 \begin{propositionrep}
     Given groups $G$ and $H$, an equivalence $f:G\eqv H$, and an action $\phi$ of $H$ on $A$,
    \[A\wr\phi\eqv A\wr\phi\upharpoonright_f\] 
@@ -87,14 +90,49 @@
 
 In particular, $\Sym[n]$ gives a Coxeter presentation of the symmetric group on $n+1$ points. The fix this indexing, we define the type $\SG[n]$ by setting $\SG[0]$ to be the trivial group and $\SG[n+1]$ to be $\Sym[n]$.
 
-\begin{theorem}
-  There is a group homomorphism $\varphi_n:\SG_n\to S_n$, where $S_n=\Aut(\Fin[n])$ is the standard symmetric group.
-\end{theorem}
+\begin{definition}
+  We define the \emph{transposition map} $\tau_{\term{n},\term{k}}:\Fin_{S\term{n}}\to\Fin_{S\term{n}}$ for $\term{k}<\term{n}$ to be the permutation on $\Fin_{S\term{n}}$ that transposes $\term{k}$ and $S\term{k}$.
+\end{definition}
 
-We obtain an action of $\SG[n]$ on $\Fin[n]$ by restricting the standard endomorphism action of $S_n$ on $\Fin[n]$ along the homomorphism $\varphi$ in the above theorem.
+\begin{proposition}
+  For any $\term{n},\term{k}$:
+  \begin{itemize}
+    \item $\tau_{\term{n},\term{k}}$ is an involution; 
+    \item $\tau_{\term{n},\term{k}}$ is an equivalence; 
+  \end{itemize}
+  For any $\term{n}$, the family of automorphisms $\dsum*{(\term{k}:\Nat)}{\tau_{\term{n},\term{k}}}$ is a model of the Coxeter relations.
+\end{proposition}
+
+
+
+
+
+\begin{theoremrep}
+  There is a group homomorphism $\varphi_{\term{n}}:\SG_{\term{n}}\to S_{\term{n}}$, where $S_{\term{n}}=\Aut(\Fin[n])$ is the standard symmetric group.
+\end{theoremrep}
+\begin{proofsketch}
+  Since $S_{\term{n}}$ is a model of the Coxeter relations, 
+    
+  Concretely, this map is given on generators by:
+  \begin{align*}
+    \varphi_{\term{n}}:\SG_{\term{n}}&\to S_{\term{n}}\\
+    \term{nil}&\mapsto\term{id}\\
+    \term{k}\cons\sigma&\mapsto \tau_{\term{n},\term{k}}\append\varphi_{\term{n}}(\sigma)  
+  \end{align*}
+\end{proofsketch}
+
+We hence obtain an action $\SGAct$ of $\SG[n]$ on $\Fin[n]$ by restricting the standard endomorphism action of $S_n$ on $\Fin[n]$ along the homomorphism $\varphi$ in the above theorem.
+
+
+\begin{definition}
+  The type $\Vect\gquot\SG$ on a type $A$ is the family of wreath groupoids $\dsum*{\term{n}:\Nat}{A\wr\SGAct}$.
+\end{definition}
 
 
 
 
 
 
+
+
+ 
