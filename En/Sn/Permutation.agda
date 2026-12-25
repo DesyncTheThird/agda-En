@@ -61,13 +61,11 @@ private
 τBraid {suc n} (zero , p) (zero , q) r fzero = refl
 τBraid {suc n} (zero , p) (zero , q) r (fsuc fzero) = refl
 τBraid {suc n} (zero , p) (zero , q) r (fsuc (fsuc x)) = refl
-τBraid {suc (suc n)} (zero , p) (suc zero , q) r (inl x) = refl
-τBraid {suc (suc n)} (zero , p) (suc (suc l) , q) r (inl x) = ⊥.rec (znots (injSuc r))
-τBraid {suc (suc n)} (zero , p) (suc zero , q) r (fsuc (inl x)) = refl
-τBraid {suc (suc n)} (zero , p) (suc (suc l) , q) r (fsuc (inl x)) = ⊥.rec (znots (injSuc r))
-τBraid {suc (suc n)} (zero , p) (suc zero , q) r (fsuc (fsuc (inl x))) = refl
+τBraid {suc (suc n)} (zero , p) (suc zero , q) r fzero = refl
+τBraid {suc (suc n)} (zero , p) (suc zero , q) r (fsuc fzero) = refl
+τBraid {suc (suc n)} (zero , p) (suc zero , q) r (fsuc (fsuc fzero)) = refl
 τBraid {suc (suc n)} (zero , p) (suc zero , q) r (fsuc (fsuc (fsuc x))) = refl
-τBraid {suc (suc n)} (zero , p) (suc (suc l) , q) r (fsuc (fsuc x)) = ⊥.rec (znots (injSuc r))
+τBraid {suc (suc n)} (zero , p) (suc (suc l) , q) r x = ⊥.rec (znots (injSuc r))
 τBraid {suc n} (suc k , p) (zero , q) r x = ⊥.rec (znots (sym r))
 τBraid {suc n} (suc k , p) (suc l , q) r (inl x) = refl
 τBraid {suc n} (suc k , p) (suc l , q) r (fsuc x) = ap fsuc (τBraid (k , p) (l , q) (injSuc r) x)
