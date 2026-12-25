@@ -85,13 +85,14 @@ We will frequently refer to an action only by its underlying map.
   \label{prop:ybact-monadic}
   For any type $A$, there is a $2$-adjunction
   % https://q.uiver.app/#q=WzAsMixbMCwwLCJcXGludFxcWUJBY3QoQSxcXGJsYW5rKSJdLFswLDIsIlxcR3BkIl0sWzAsMSwiXFxwaV8xIl0sWzEsMCwiXFxTV19BIiwwLHsiY3VydmUiOi00fV0sWzMsMiwiIiwwLHsibGV2ZWwiOjEsInN0eWxlIjp7Im5hbWUiOiJhZGp1bmN0aW9uIn19XV0=
-  \[\begin{tikzcd}[ampersand replacement=\&,cramped]
-    {\int\YBAct(A,\blank)} \\
-    \\
-    \Gpd
-    \arrow[""{name=0, anchor=center, inner sep=0}, "{\pi_1}", from=1-1, to=3-1]
-    \arrow[""{name=1, anchor=center, inner sep=0}, "{\SW_A}", curve={height=-24pt}, from=3-1, to=1-1]
-    \arrow["\dashv"{anchor=center, rotate=1}, draw=none, from=1, to=0]
+  \[
+    \begin{tikzcd}[ampersand replacement=\&,cramped]
+      {\int\YBAct(A,\blank)} \\
+      \\
+      \Gpd
+      \arrow[""{name=0, anchor=center, inner sep=0}, "{\pi_1}", from=1-1, to=3-1]
+      \arrow[""{name=1, anchor=center, inner sep=0}, "{\SW_A}", curve={height=-24pt}, from=3-1, to=1-1]
+      \arrow["\dashv"{anchor=center, rotate=1}, draw=none, from=1, to=0]
   \end{tikzcd}\]
   That is, the map $(\blank)\circ\eta_X:\YBActHom(\SW_A(X),\btr^Y)\to(X\to Y)$ is an equivalence.
 \end{propositionrep}
@@ -106,7 +107,7 @@ We write $(-)^\sharp$ for the inverse map of this equivalence.
   There is a $2$-functor $(\blank)^\ast:\int\YBAct(A,\blank)\to\int\YBAct(\SList(A),\blank)$. That is, every Yang--Baxter action $\blank\btr\blank:A\times C\to C$ lifts to a Yang--Baxter action $\blank\btr^\ast\blank:\SList(A)\times C\to C$.
 \end{theoremrep}
 \begin{proofsketch}
-  By extending $1_C:C\to C$ by \cref{thm:slist-ybequiv}.
+  By extending $1_C:C\to C$ by \cref{prop:ybact-monadic}.
 \end{proofsketch}
 % agda: En.YB.Free
 
@@ -166,7 +167,6 @@ The placement of the operators $\blank\btr\blank$ and $\blank\wtr\blank$ can alw
 \end{proof}
 % agda: En.YB.Sys.restrictWXZ
 
-
 Just as a single action lifts to lists (\cref{thm:slist-yblift}), the paths $X$ of a WXZ system lift too.
 The idea is that $X$ and $\term{XXZ}$ say nothing more than that every $a\btr\blank$ is a homomorphism of the action $\wtr$ -- and homomorphisms lift along lists.
 
@@ -189,18 +189,16 @@ The hexagon $\term{XXZ}$ is literally the hexagon of \cref{def:ybact-hom} for $a
 % agda: En.YB.Properties.-▸*
 \todo{draw the swap square}
 
-
 \begin{theoremrep}
   Given a WXZ system on $(A,B,C)$, we write $X^\ast_{a,\mathit{bs},c}:a\btr\mathit{bs}\wtr^\ast c=\mathit{bs}\wtr^\ast a\btr c$ for the lift of the homomorphism $a\btr\blank$ of \cref{prop:wxz-hom}.
 
   This lift induces a WXZ structure on $(A,\SList(B),C)$:
   \[
-      \tikzhex{\term{WX^\ast X^\ast}}{aa'\bs c}{a'a\bs c}{a'\bs ac}{\bs a'ac}{\bs aa'c}{a\bs a'c}{W_{a,a',\bs c}}{a'X^\ast_{a,\bs,c}}{X^\ast_{a',bs,ac}}{\bs W_{a,a',c}}{X^\ast_{a,\bs,a'\btr c}}{aX^\ast_{a',\bs,c}}
+    \tikzhex{\term{WX^\ast X^\ast}}{aa'\bs c}{a'a\bs c}{a'\bs ac}{\bs a'ac}{\bs aa'c}{a\bs a'c}{W_{a,a',\bs c}}{a'X^\ast_{a,\bs,c}}{X^\ast_{a',bs,ac}}{\bs W_{a,a',c}}{X^\ast_{a,\bs,a'\btr c}}{aX^\ast_{a',\bs,c}}
   \]
   \todo{the hexagon $\term{WXX}^\ast$, extending $\term{WXX}$ along $\mathit{bs}$ by induction, one wormhole per cons}
 \end{theoremrep}
 % agda: En.YB.Sys.WXZ.X▸*
-
 
 \begin{theoremrep}
   \label{thm:slist-wxzsys}
@@ -209,10 +207,6 @@ The hexagon $\term{XXZ}$ is literally the hexagon of \cref{def:ybact-hom} for $a
 \begin{proof}
   By \cref{prop:yb-slist}, there is a Yang--Baxter action of $A$ on $\SList(A)$, which by \cref{thm:yb-wxz} gives a WXZ system on $\bigl(A,A,\SList(A)\bigr)$, and by the above theorem lifts to a WXZ system on $\bigl(A,\SList(A),\SList(A)\bigr)$.
 \end{proof}
-
-
-
-
 
 \begin{theoremrep}
   \label{thm:slist-initial}

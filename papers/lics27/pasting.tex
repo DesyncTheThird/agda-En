@@ -18,20 +18,21 @@
   \label{def:polygon}
   An \emph{$n$-polygon} (\emph{of shape $m,k$}) is a 2-cell bounded by a pair of paths of lengths $m$ and $k$ with the same endpoints, with $n=m+k$. We number the vertices and edges of a polygon in clockwise order such that both paths start at vertex $0$ and end at vertex $m$:
   % https://q.uiver.app/#q=WzAsOCxbMCwyLCIwIl0sWzEsMSwiMSJdLFszLDAsIjIiXSxbNSwxLCJuLTEiXSxbNiwyLCJuIl0sWzUsMywibisxIl0sWzEsMywibitrLTEiXSxbMyw0LCJuK2stMiJdLFswLDEsImVfMCJdLFsxLDIsImVfMSJdLFsyLDMsIlxcY2RvdHMiLDMseyJzdHlsZSI6eyJib2R5Ijp7Im5hbWUiOiJub25lIn0sImhlYWQiOnsibmFtZSI6Im5vbmUifX19XSxbNSw3LCJcXGNkb3RzIiwzLHsic3R5bGUiOnsiYm9keSI6eyJuYW1lIjoibm9uZSJ9LCJoZWFkIjp7Im5hbWUiOiJub25lIn19fV0sWzYsNywiZV97bitrLTJ9IiwyXSxbMCw2LCJlX3tuK2stMX0iLDJdLFs1LDQsImVfbiIsMl0sWzMsNCwiZV97bi0xfSJdXQ==
-  \[\begin{tikzcd}[ampersand replacement=\&,cramped,sep=1em]
-    \&\&\& 2 \&\&\& \\
-    \& 1 \&\&\&\& {n-1} \\
-    0 \&\&\&\&\&\& n \\
-    \& {n+k-1} \&\&\&\& {n+1} \\
-    \&\&\& {n+k-2}
-    \arrow["\cdots"{marking, allow upside down}, draw=none, from=1-4, to=2-6]
-    \arrow["{e_1}", from=2-2, to=1-4]
-    \arrow["{e_{m-1}}", from=2-6, to=3-7]
-    \arrow["{e_0}", from=3-1, to=2-2]
-    \arrow["{e_{m+k-1}}"', from=3-1, to=4-2]
-    \arrow["{e_{m+k-2}}"', from=4-2, to=5-4]
-    \arrow["{e_m}"', from=4-6, to=3-7]
-    \arrow["\cdots"{marking, allow upside down}, draw=none, from=4-6, to=5-4]
+  \[
+    \begin{tikzcd}[ampersand replacement=\&,cramped,sep=1em]
+      \&\&\& 2 \&\&\& \\
+      \& 1 \&\&\&\& {n-1} \\
+      0 \&\&\&\&\&\& n \\
+      \& {n+k-1} \&\&\&\& {n+1} \\
+      \&\&\& {n+k-2}
+      \arrow["\cdots"{marking, allow upside down}, draw=none, from=1-4, to=2-6]
+      \arrow["{e_1}", from=2-2, to=1-4]
+      \arrow["{e_{m-1}}", from=2-6, to=3-7]
+      \arrow["{e_0}", from=3-1, to=2-2]
+      \arrow["{e_{m+k-1}}"', from=3-1, to=4-2]
+      \arrow["{e_{m+k-2}}"', from=4-2, to=5-4]
+      \arrow["{e_m}"', from=4-6, to=3-7]
+      \arrow["\cdots"{marking, allow upside down}, draw=none, from=4-6, to=5-4]
   \end{tikzcd}\]
   The \emph{standard shape} of an $n$-polygon is $k=m$ when $n$ is even, or $k=m+1$ when $n$ is odd.
 \end{definition}
@@ -41,11 +42,9 @@
   Given an $n$-polygon, we may interpret $P$ as a $k$-polygon by inserting $\term{refl}$ paths to add edges, or combine paths with composition to remove edges. A \emph{$k$-view} of an $n$-polygon is a cyclically weakly monotone sequence of $k$ numbers from $[n]$, interpreted as labelling the target polygon vertices in cyclic order.
 \end{definition}
 
-
 \begin{definition}[Reflexive Polygon]
   A polygon of shape $(n,n)$ is \emph{reflexive} if its two bounding paths are the same path.
 \end{definition}
-
 
 \begin{proposition}
   \label{prop:fillers}
