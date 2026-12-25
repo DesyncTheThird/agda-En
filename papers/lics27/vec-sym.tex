@@ -64,6 +64,24 @@
 
 
 
+\begin{definition}
+  The type \emph{$\Sym{n}$} is the higher inductive type with the following constructors:
+  \begin{itemize}
+    \item $\nil:\Sym{n}$;
+    \item $\blank\cons\blank:\Fin{n}\to\Sym{n}\to\Sym{n}$;
+    \item for $\term{k}:\Fin{n}$ and $\sigma:\Sym{n}$, a path $\term{cancel}_{\term{k},\sigma}:\term{k}\cons\term{k}\cons\sigma=\sigma$;
+    \item for $\term{k},\term{l}:\Fin{n}$ with $S\term{k}<\term{l}$ and $\sigma:\Sym{n}$, a path $\term{comm}_{\term{k},\term{l},\sigma}:\term{l}\cons\term{k}\cons\sigma=\term{k}\cons\term{l}\cons\sigma$;
+    \item for $\term{k},\term{l}:\Fin{n}$ with $S\term{k}=\term{l}$ and $\sigma:\Sym{n}$, a path $\term{braid}_{\term{k},\term{l},\sigma}:\term{l}\cons\term{k}\cons\term{l}\cons\sigma=\term{k}\cons\term{l}\cons\term{k}\cons\sigma$;
+    \item a $\term{squash}$ constructor truncating to a set.
+  \end{itemize}
+\end{definition}
+
+\begin{proposition}
+  The type $\Sym{n}$ is a group for all $\term{n}:\Nat$. 
+\end{proposition}
+
+In particular, $\Sym{n}$ gives a Coxeter presentation of the symmetric group on $n+1$ points.
+
  
 
 
