@@ -15,78 +15,78 @@ open import Cubical.Algebra.SymmetricGroup
 record Action (G : Group ℓ) (Y : Type ℓ') : Type (ℓ-max ℓ ℓ') where
   constructor action
   open GroupNotation G
-  infixl 20 _▹_
+  infixl 20 _◂_
   field
-    _▹_ : Y → ⟨ G ⟩ → Y
-    ▹Assoc : (y : Y) (g h : ⟨ G ⟩) → y ▹ (g · h) ≡ (y ▹ g) ▹ h
-    ▹IdR : (y : Y) → y ▹ 1g ≡ y
+    _◂_ : Y → ⟨ G ⟩ → Y
+    ◂Assoc : (y : Y) (g h : ⟨ G ⟩) → y ◂ (g · h) ≡ (y ◂ g) ◂ h
+    ◂IdR : (y : Y) → y ◂ 1g ≡ y
 
-  ▹InvR : (y : Y) (g : ⟨ G ⟩) → (y ▹ g) ▹ g ⁻¹ᵍ ≡ y
-  ▹InvR y g =
-    (y ▹ g) ▹ g ⁻¹ᵍ
-      ≡⟨ sym (▹Assoc y g (g ⁻¹ᵍ)) ⟩∙∙
-    y ▹ (g · g ⁻¹ᵍ)
-      ≡⟨ ap (y ▹_) (·InvR g) ⟩∙∙
-    y ▹ 1g
-      ≡⟨ ▹IdR y ⟩∙∙
+  ◂InvR : (y : Y) (g : ⟨ G ⟩) → (y ◂ g) ◂ g ⁻¹ᵍ ≡ y
+  ◂InvR y g =
+    (y ◂ g) ◂ g ⁻¹ᵍ
+      ≡⟨ sym (◂Assoc y g (g ⁻¹ᵍ)) ⟩∙∙
+    y ◂ (g · g ⁻¹ᵍ)
+      ≡⟨ ap (y ◂_) (·InvR g) ⟩∙∙
+    y ◂ 1g
+      ≡⟨ ◂IdR y ⟩∙∙
     y
       ∎∙∙
 
-open Action public using ( ▹Assoc ; ▹IdR ; ▹InvR )
+open Action public using ( ◂Assoc ; ◂IdR ; ◂InvR )
 
-infixl 20 _▹⟨_⟩_
+infixl 20 _◂⟨_⟩_
 
-_▹⟨_⟩_ : {G : Group ℓ} {Y : Type ℓ'} → Y → Action G Y → ⟨ G ⟩ → Y
-y ▹⟨ φ ⟩ g = Action._▹_ φ y g
+_◂⟨_⟩_ : {G : Group ℓ} {Y : Type ℓ'} → Y → Action G Y → ⟨ G ⟩ → Y
+y ◂⟨ φ ⟩ g = Action._◂_ φ y g
 
 -- canonical action of an automorphism group, and restriction
 
 module _ where
 
-  open Action using ( _▹_ )
+  open Action using ( _◂_ )
 
   autAction : (X : Type ℓ) (isSetX : isSet X) → Action (SymGroup X isSetX) X
-  autAction X isSetX ._▹_ x e = –> e x
-  autAction X isSetX .▹Assoc x e f = refl
-  autAction X isSetX .▹IdR x = refl
+  autAction X isSetX ._◂_ x e = –> e x
+  autAction X isSetX .◂Assoc x e f = refl
+  autAction X isSetX .◂IdR x = refl
 
   restrictAction : {G : Group ℓ} {H : Group ℓ''} {Y : Type ℓ'} → GroupHom H G → Action G Y → Action H Y
-  restrictAction ψ φ ._▹_ y h = y ▹⟨ φ ⟩ ψ .fst h
-  restrictAction ψ φ .▹Assoc y g h = ap (y ▹⟨ φ ⟩_) (IsGroupHom.pres· (ψ .snd) g h) ∙ ▹Assoc φ y _ _
-  restrictAction ψ φ .▹IdR y = ap (y ▹⟨ φ ⟩_) (IsGroupHom.pres1 (ψ .snd)) ∙ ▹IdR φ y
+  restrictAction ψ φ ._◂_ y h = y ◂⟨ φ ⟩ ψ .fst h
+  restrictAction ψ φ .◂Assoc y g h = ap (y ◂⟨ φ ⟩_) (IsGroupHom.pres· (ψ .snd) g h) ∙ ◂Assoc φ y _ _
+  restrictAction ψ φ .◂IdR y = ap (y ◂⟨ φ ⟩_) (IsGroupHom.pres1 (ψ .snd)) ∙ ◂IdR φ y
 
 -- actions on functions, by precomposition
 
 module _ {G : Group ℓ} where
 
   open GroupNotation G
-  open Action using ( _▹_ )
+  open Action using ( _◂_ )
 
   preCompAction : {X : Type ℓ'} → Action G X → (A : Type ℓ'') → Action G (X → A)
-  preCompAction φ A ._▹_ v g x = v (x ▹⟨ φ ⟩ g ⁻¹ᵍ)
-  preCompAction φ A .▹Assoc v g h = funExt λ x →
-    ap v (ap (x ▹⟨ φ ⟩_) (GroupTheory.invDistr G g h) ∙ ▹Assoc φ x _ _)
-  preCompAction φ A .▹IdR v = funExt λ x →
-    ap v (ap (x ▹⟨ φ ⟩_) (GroupTheory.inv1g G) ∙ ▹IdR φ x)
+  preCompAction φ A ._◂_ v g x = v (x ◂⟨ φ ⟩ g ⁻¹ᵍ)
+  preCompAction φ A .◂Assoc v g h = funExt λ x →
+    ap v (ap (x ◂⟨ φ ⟩_) (GroupTheory.invDistr G g h) ∙ ◂Assoc φ x _ _)
+  preCompAction φ A .◂IdR v = funExt λ x →
+    ap v (ap (x ◂⟨ φ ⟩_) (GroupTheory.inv1g G) ∙ ◂IdR φ x)
 
 module _ {G : Group ℓ} {Y : Type ℓ'} (φ : Action G Y) where
 
   open GroupStr (G .snd)
-  open Action φ using ( _▹_ )
+  open Action φ using ( _◂_ )
 
   -- action groupoid
 
   ActionRel : Y → Y → Type (ℓ-max ℓ ℓ')
-  ActionRel x y = Σ[ g ∈ ⟨ G ⟩ ] x ▹ g ≡ y
+  ActionRel x y = Σ[ g ∈ ⟨ G ⟩ ] x ◂ g ≡ y
 
   isTransActionRel : BinaryRelation.isTrans ActionRel
   isTransActionRel x y z (g , p) (h , q) =
     g · h ,
-      (x ▹ (g · h)
-        ≡⟨ ▹Assoc φ x g h ⟩
-      (x ▹ g) ▹ h
-        ≡⟨ ap (_▹ h) p ⟩
-      y ▹ h
+      (x ◂ (g · h)
+        ≡⟨ ◂Assoc φ x g h ⟩
+      (x ◂ g) ◂ h
+        ≡⟨ ap (_◂ h) p ⟩
+      y ◂ h
         ≡⟨ q ⟩
       z
         ∎)
@@ -126,7 +126,7 @@ module _ {G : Group ℓ} {Y : Type ℓ'} (φ : Action G Y) where
 
   -- transversal of the orbit of x₀
   Transversal : Y → Type (ℓ-max ℓ ℓ')
-  Transversal x₀ = Σ[ c ∈ (Y → ⟨ G ⟩) ] ((y : Y) → x₀ ▹ c y ≡ y)
+  Transversal x₀ = Σ[ c ∈ (Y → ⟨ G ⟩) ] ((y : Y) → x₀ ◂ c y ≡ y)
 
 -- transversals compose with homomorphisms
 
@@ -139,22 +139,22 @@ compTransversal ψ φ (c , c-path) = ψ .fst ∘ c , c-path
 module _ {G : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (φ : Action G X) where
 
   open GroupNotation G
-  open Action φ using ( _▹_ )
+  open Action φ using ( _◂_ )
   open isSubgroup
 
   Stabiliser : X → Subgroup G
-  Stabiliser x .fst g = (x ▹ g ≡ x) , isSetX _ _
-  Stabiliser x .snd .id-closed = ▹IdR φ x
+  Stabiliser x .fst g = (x ◂ g ≡ x) , isSetX _ _
+  Stabiliser x .snd .id-closed = ◂IdR φ x
   Stabiliser x .snd .op-closed {g} {h} p q =
-    x ▹ (g · h)
-      ≡⟨ ▹Assoc φ x g h ⟩
-    (x ▹ g) ▹ h
-      ≡⟨ ap (_▹ h) p ⟩
-    x ▹ h
+    x ◂ (g · h)
+      ≡⟨ ◂Assoc φ x g h ⟩
+    (x ◂ g) ◂ h
+      ≡⟨ ap (_◂ h) p ⟩
+    x ◂ h
       ≡⟨ q ⟩
     x
       ∎
-  Stabiliser x .snd .inv-closed {g} p = sym (ap (_▹ g ⁻¹ᵍ) p) ∙ ▹InvR φ x g
+  Stabiliser x .snd .inv-closed {g} p = sym (ap (_◂ g ⁻¹ᵍ) p) ∙ ◂InvR φ x g
 
 -- wreath product groupoids
 
