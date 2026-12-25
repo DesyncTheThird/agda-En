@@ -3,7 +3,7 @@
 \section{Groupoid Quotients}
 \label{sec:groupoid-quotients}
 
-\begin{definition}
+\begin{definition}[Groupoid Quotient \agdamod{En.GroupoidQuotients}]
   Given a type $A$ and a transitive type-valued relation $R$ on $A$, the \emph{groupoid quotient} $A\gquot R$ of $A$ by $R$ is the higher inductive type with constructors:
   \begin{itemize}
     \item $[\blank]:A\to A\gquot R$;
@@ -13,7 +13,7 @@
   \end{itemize}
 \end{definition}
 
-\begin{propositionrep}
+\begin{propositionrep}[\alink{En.GroupoidQuotients.Properties}{KernelPair.effective}]
   Groupoid quotients are effective. That is, the following square is a homotopy pullback:
   % https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXHN1bV97KGEsYjpBKX1SKGEsYikiXSxbMiwwLCJBIl0sWzAsMiwiQSJdLFsyLDIsIkFcXGdxdW90IFIiXSxbMCwxLCJcXHBpXzEiXSxbMCwyLCJcXHBpXzIiLDJdLFswLDMsIiIsMix7InN0eWxlIjp7Im5hbWUiOiJjb3JuZXIifX1dLFsxLDMsInEiXSxbMiwzLCJxIiwyXV0=
   \[
