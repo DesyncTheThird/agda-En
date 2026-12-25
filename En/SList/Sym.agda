@@ -320,10 +320,10 @@ module _ {A : Type ℓ} where
 
   -- permute respects the associator of the action
 
-  permute-▹Assoc : {n : ℕ} (σ σ' : Sym n) (u : FS.Fin (suc n) → A)
-    → permute (rev (σ ++ σ')) u ∙ ap FinVec→SList (▹Assoc (preCompAction (𝔖Action (suc n)) A) u σ σ')
+  permute-◂Assoc : {n : ℕ} (σ σ' : Sym n) (u : FS.Fin (suc n) → A)
+    → permute (rev (σ ++ σ')) u ∙ ap FinVec→SList (◂Assoc (preCompAction (𝔖Action (suc n)) A) u σ σ')
     ≡ permute (rev σ) u ∙ permute (rev σ') (u ∘ –> (Sym→Aut (rev σ)))
-  permute-▹Assoc {n} σ σ' u =
+  permute-◂Assoc {n} σ σ' u =
     permute (rev (σ ++ σ')) u ∙ R
       ≡⟨ ap (_∙ R) (PathP→relabel u (e₁ ∙ e₂) E T) ⟩
     (P ∙ sym R) ∙ R
@@ -338,7 +338,7 @@ module _ {A : Type ℓ} where
       q = SymG.invDistr σ σ'
       e₁ = ap (λ τ → –> (Sym→Aut τ)) q
       e₂ = ap –> (IsGroupHom.pres· (Sym→AutHom .snd) (rev σ') (rev σ))
-      E = ▹Assoc (preCompAction (𝔖Action (suc n)) (FS.Fin (suc n))) (idfun _) σ σ'
+      E = ◂Assoc (preCompAction (𝔖Action (suc n)) (FS.Fin (suc n))) (idfun _) σ σ'
       R = relabel u E
       P = permute (rev σ) u ∙ permute (rev σ') (u ∘ –> (Sym→Aut (rev σ)))
       T = compPathP' {B = B} {p = e₁} {q = e₂} (λ i → permute (q i) u) (permute-++ (rev σ') (rev σ) u)
@@ -355,7 +355,7 @@ module _ {A : Type ℓ} where
     where
       F : (FS.Fin (suc n) → A) → SList A
       F = FinVec→SList
-      α = ▹Assoc (preCompAction (𝔖Action (suc n)) A) u σ σ'
+      α = ◂Assoc (preCompAction (𝔖Action (suc n)) A) u σ σ'
       β = ap (_∘ –> (Sym→Aut (rev σ'))) l
       p₀ = permute (rev (σ ++ σ')) u
       p₁ = permute (rev σ) u
@@ -367,7 +367,7 @@ module _ {A : Type ℓ} where
         p₀ ∙ ap F (α ∙ β ∙ l')
           ≡⟨ ap (p₀ ∙_) (ap-∙ F α (β ∙ l') ∙ ap (ap F α ∙_) (ap-∙ F β l')) ⟩
         p₀ ∙ ap F α ∙ ap F β ∙ ap F l'
-          ≡⟨ assoc p₀ (ap F α) (ap F β ∙ ap F l') ∙ ap (_∙ (ap F β ∙ ap F l')) (permute-▹Assoc σ σ' u) ⟩
+          ≡⟨ assoc p₀ (ap F α) (ap F β ∙ ap F l') ∙ ap (_∙ (ap F β ∙ ap F l')) (permute-◂Assoc σ σ' u) ⟩
         (p₁ ∙ p₂) ∙ ap F β ∙ ap F l'
           ≡⟨ sym (assoc p₁ p₂ (ap F β ∙ ap F l')) ∙ ap (p₁ ∙_) (assoc p₂ (ap F β) (ap F l')) ⟩
         p₁ ∙ (p₂ ∙ ap F β) ∙ ap F l'

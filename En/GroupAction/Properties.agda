@@ -14,7 +14,7 @@ open import En.GroupAction.Base
 module _ {G : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (φ : Action G X) (x₀ : X) (t : Transversal φ x₀) where
 
   open GroupNotation G
-  open Action φ using ( _▹_ )
+  open Action φ using ( _◂_ )
 
   private
     c = t .fst
@@ -24,20 +24,20 @@ module _ {G : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (φ : Action G X) (x�
   orbitStabiliser = isoToEquiv (iso G→X×Stab X×Stab→G X×Stab→G→X×Stab G→X×Stab→G)
     where
       orbitMap : ⟨ G ⟩ → X
-      orbitMap g = x₀ ▹ g
+      orbitMap g = x₀ ◂ g
 
       stabPart : ⟨ G ⟩ → ⟨ Subgroup→Group G (Stabiliser isSetX φ x₀) ⟩
       stabPart g = g · c y ⁻¹ᵍ , fixes
         where
           y = orbitMap g
-          fixes : x₀ ▹ (g · c y ⁻¹ᵍ) ≡ x₀
+          fixes : x₀ ◂ (g · c y ⁻¹ᵍ) ≡ x₀
           fixes =
-            x₀ ▹ (g · c y ⁻¹ᵍ)
-              ≡⟨ ▹Assoc φ x₀ g (c y ⁻¹ᵍ) ⟩
-            y ▹ c y ⁻¹ᵍ
-              ≡⟨ ap (_▹ c y ⁻¹ᵍ) (sym (c-path y)) ⟩
-            (x₀ ▹ c y) ▹ c y ⁻¹ᵍ
-              ≡⟨ ▹InvR φ x₀ (c y) ⟩
+            x₀ ◂ (g · c y ⁻¹ᵍ)
+              ≡⟨ ◂Assoc φ x₀ g (c y ⁻¹ᵍ) ⟩
+            y ◂ c y ⁻¹ᵍ
+              ≡⟨ ap (_◂ c y ⁻¹ᵍ) (sym (c-path y)) ⟩
+            (x₀ ◂ c y) ◂ c y ⁻¹ᵍ
+              ≡⟨ ◂InvR φ x₀ (c y) ⟩
             x₀
               ∎
 
@@ -50,19 +50,19 @@ module _ {G : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (φ : Action G X) (x�
       X×Stab→G→X×Stab : (u : X × ⟨ Subgroup→Group G (Stabiliser isSetX φ x₀) ⟩) → G→X×Stab (X×Stab→G u) ≡ u
       X×Stab→G→X×Stab (y , s , p) = ≡-× q (Σ≡Prop (λ _ → isSetX _ _) r)
         where
-          q : x₀ ▹ (s · c y) ≡ y
+          q : x₀ ◂ (s · c y) ≡ y
           q =
-            x₀ ▹ (s · c y)
-              ≡⟨ ▹Assoc φ x₀ s (c y) ⟩
-            (x₀ ▹ s) ▹ c y
-              ≡⟨ ap (_▹ c y) p ⟩
-            x₀ ▹ c y
+            x₀ ◂ (s · c y)
+              ≡⟨ ◂Assoc φ x₀ s (c y) ⟩
+            (x₀ ◂ s) ◂ c y
+              ≡⟨ ap (_◂ c y) p ⟩
+            x₀ ◂ c y
               ≡⟨ c-path y ⟩
             y
               ∎
-          r : (s · c y) · c (x₀ ▹ (s · c y)) ⁻¹ᵍ ≡ s
+          r : (s · c y) · c (x₀ ◂ (s · c y)) ⁻¹ᵍ ≡ s
           r =
-            (s · c y) · c (x₀ ▹ (s · c y)) ⁻¹ᵍ
+            (s · c y) · c (x₀ ◂ (s · c y)) ⁻¹ᵍ
               ≡⟨ ap (λ z → (s · c y) · c z ⁻¹ᵍ) q ⟩
             (s · c y) · c y ⁻¹ᵍ
               ≡⟨ sym (·Assoc s (c y) (c y ⁻¹ᵍ)) ⟩
@@ -122,7 +122,7 @@ module _ {G H : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (ψ : GroupHom G H)
       ≡⟨ sym (pres· g (c y G.⁻¹ᵍ)) ⟩
     ψ .fst (g G.· c y G.⁻¹ᵍ)
       ∎))
-    where y = x₀ ▹⟨ φG ⟩ g
+    where y = x₀ ◂⟨ φG ⟩ g
 
   -- equivalences on stabilisers lift to equivalences
 
@@ -152,7 +152,7 @@ module _ {G H : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (ψ : GroupHom G H)
 -- change of group
 
 module _ {G H : Group ℓ} {Y : Type ℓ'} (ψ : GroupEquiv G H) (φG : Action G Y) (φH : Action H Y)
-  (h : (y : Y) (g : ⟨ G ⟩) → y ▹⟨ φG ⟩ g ≡ y ▹⟨ φH ⟩ –>ᵍ ψ g)
+  (h : (y : Y) (g : ⟨ G ⟩) → y ◂⟨ φG ⟩ g ≡ y ◂⟨ φH ⟩ –>ᵍ ψ g)
   where
 
   ActionRel≃ : {x y : Y} → ActionRel φG x y ≃ ActionRel φH x y
@@ -172,4 +172,4 @@ module _ {G H : Group ℓ} {X : Type ℓ'} (ψ : GroupEquiv G H) (φ : Action H 
   WreathGroupoid≃ : A ≀ restrictAction (GroupEquiv→GroupHom ψ) φ ≃ A ≀ φ
   WreathGroupoid≃ =
     ActionGroupoid≃ ψ (preCompAction (restrictAction (GroupEquiv→GroupHom ψ) φ) A) (preCompAction φ A)
-      λ v g → funExt λ x → ap v (ap (x ▹⟨ φ ⟩_) (IsGroupHom.presinv (ψ .snd) g))
+      λ v g → funExt λ x → ap v (ap (x ◂⟨ φ ⟩_) (IsGroupHom.presinv (ψ .snd) g))
