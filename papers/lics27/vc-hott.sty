@@ -36,7 +36,14 @@
 \NewDocumentCommand{\SG}{O{}}{
   \mathfrak{S}{\ifstrempty{#1}{}{_{#1}}}
 }
-\newcommand{\SGAct}{\mathfrak{S}\term{Act}}
+\newcommand{\SGAction}{\Psi}
+\newcommand{\AutAction}{\Lambda}
+
+\newcommand{\quotient}[2]{\raisebox{0.1em}{$#1$}\big/\raisebox{-0.1em}{$#2$}}
+\newcommand{\gquotient}[2]{\raisebox{0.25em}{$#1$}\kern -0.15em\big/\kern -0.4em\big/\kern -0.2em\raisebox{-0.25em}{$#2$}}
+
+\newcommand{\VecSG}{\gquotient{\Vect}{\SG}}
+\newcommand{\VecAut}{\gquotient{\Vect}{\Aut}}
 
 % universes
 \newcommand{\UU}{\mathcal{U}}

@@ -1,68 +1,68 @@
 % !TeX root = lics27-fsmg.tex
 
-\section{\texorpdfstring{$\term{Vec}\gquot\SG$}{Vec//SG}}
+\section{\texorpdfstring{$\VecSG$}{Vec//SG}}
 \label{sec:vec-sym}
 
+% \begin{definition}
+%   We define the type of \emph{vectors} as:
+%   \[
+%     \Vect(A)=\dsum*{\term{n}:\mathbb{N}}{A^{\Fin[n]}}
+%   \]
+% \end{definition}
+
+
+
+
+
 \begin{definition}
-  We define the type of \emph{vectors} as:
-  \[
-    \Vect(A)=\dsum*{\term{n}:\mathbb{N}}{A^{\Fin[n]}}
-  \]
+	A (\emph{right}) \emph{group action} of a group $(G,\cdot,1)$ on a type $A$ consists of the following data:
+	\begin{itemize}
+		\item an operation $\blank\btl\blank:A\times G\to G$;
+		\item for $a:A$, $g,h:G$, a 1-path $y\btl(g\cdot h)=(y\btl g)\cdot h$;
+		\item for $a:A$, a 1-path $a\btl 1=a$.
+	\end{itemize}
 \end{definition}
 
-
-
-
-
 \begin{definition}
-  A (\emph{right}) \emph{group action} of a group $(G,\cdot,1)$ on a type $A$ consists of the following data:
-  \begin{itemize}
-    \item an operation $\blank\btl\blank:A\times G\to G$;
-    \item for $a:A$, $g,h:G$, a 1-path $y\btl(g\cdot h)=(y\btl g)\cdot h$;
-    \item for $a:A$, a 1-path $a\btl 1=a$.
-  \end{itemize}
-\end{definition}
-
-\begin{definition}
-    Given an action of $G$ on a type $A$, we define the \emph{action relation} $\xi(a,b)$ by
-    \[\dsum*{g:G}{a\btl g=b}\]
+	Given an action of $G$ on a type $A$, we define the \emph{action relation} $\xi(a,b)$ by
+	\[\dsum*{g:G}{a\btl g=b}\]
 \end{definition}
 
 \begin{propositionrep}
-    The action relation $\xi$ is transitive.
+	The action relation $\xi$ is transitive.
 \end{propositionrep}
 
 \begin{definition}
-  The \emph{restriction} of an action $\btl$ of a group $G$ on $X$ along a homomorphism $f:H\to G$ is the action $\btl\upharpoonright_f$ of $H$ on $X$ given by the composition of $\btl$ with $f$.
+	The \emph{restriction} of an action $\btl$ of a group $G$ on $X$ along a homomorphism $f:H\to G$ is the action $\btl\upharpoonright_f$ of $H$ on $X$ given by the composition of $\btl$ with $f$.
 \end{definition}
 
 \begin{definition}
-  The \emph{action groupoid} of $G$ on $A$ is the groupoid quotient $G\gquot \xi$. The set of \emph{orbits} is the set truncation of the action groupoid.
+	The \emph{action groupoid} of $G$ on $A$ is the groupoid quotient $G\gquot\xi$. The set of \emph{orbits} is the set truncation of the action groupoid.
 \end{definition}
 
 \begin{definition}
-  \hfill
-  \begin{itemize}
-    \item The set of \emph{orbits} is the set truncation of the action groupoid.
-    \item The \emph{transversal} of some $a_0:A$ is the type $\dsum*{c:A\to G}{\dfun{a:A}{a_0\btl c(a) = a}}$
-    \item If $A$ is a set, the \emph{stabiliser} of $A$ in $G$ is the subgroup of $G$ that fixes every element of $A$.
-  \end{itemize}
+	\hfill
+	\begin{itemize}
+		\item The set of \emph{orbits} is the set truncation of the action groupoid.
+		\item The \emph{transversal} of some $a_0:A$ is the type $\dsum*{c:A\to G}{\dfun{a:A}{a_0\btl c(a) = a}}$
+		\item If $A$ is a set, the \emph{stabiliser} of $A$ in $G$ is the subgroup of $G$ that fixes every element of $A$.
+	\end{itemize}
 \end{definition}
 
 \begin{definition}
-  Given an action $\btl$ of a group $G$ on $X$, and a type $A$, the \emph{precomposition action} of $\phi$ on $A^X$ is defined by $x\mapsto f(x\btl g^{-1})$.
+	Given an action $\btl$ of a group $G$ on $X$, and a type $A$, the \emph{precomposition action} of $\phi$ on $A^X$ is defined by $x\mapsto f(x\btl g^{-1})$.
 \end{definition}
 
 \begin{definition}
-  Given an action $\phi$ of a group $G$ on $X$, and a type $A$, the \emph{wreath groupoid} $A\wr\phi$ is the groupoid quotient of $A^X$ by the precomposition action of $\phi$. 
+	Given an action $\phi$ of a group $G$ on $X$, and a type $A$, the \emph{wreath groupoid} $A\wr\phi$ is the groupoid quotient of $A^X$ by the precomposition action of $\phi$.
 \end{definition}
 
 
 
 
 \begin{propositionrep}
-    Given groups $G$ and $H$, an equivalence $f:G\eqv H$, and an action $\phi$ of $H$ on $A$,
-   \[A\wr\phi\eqv A\wr\phi\upharpoonright_f\] 
+	Given groups $G$ and $H$, an equivalence $f:G\eqv H$, and an action $\phi$ of $H$ on $A$,
+	\[A\wr\phi\eqv A\wr\phi\upharpoonright_f\]
 \end{propositionrep}
 
 
@@ -73,34 +73,34 @@
 \subsection{Symmetric Groups}
 
 \begin{definition}
-  The type \emph{$\Sym[n]$} is the higher inductive type with the following constructors:
-  \begin{itemize}
-    \item $\nil:\Sym[n]$;
-    \item $\blank\cons\blank:\Fin[n]\to\Sym[n]\to\Sym[n]$;
-    \item for $\term{k}:\Fin[n]$ and $\sigma:\Sym[n]$, a path $\term{cancel}_{\term{k},\sigma}:\term{k}\cons\term{k}\cons\sigma=\sigma$;
-    \item for $\term{k},\term{l}:\Fin[n]$ with $S\term{k}<\term{l}$ and $\sigma:\Sym[n]$, a path $\term{comm}_{\term{k},\term{l},\sigma}:\term{l}\cons\term{k}\cons\sigma=\term{k}\cons\term{l}\cons\sigma$;
-    \item for $\term{k},\term{l}:\Fin[n]$ with $S\term{k}=\term{l}$ and $\sigma:\Sym[n]$, a path $\term{braid}_{\term{k},\term{l},\sigma}:\term{l}\cons\term{k}\cons\term{l}\cons\sigma=\term{k}\cons\term{l}\cons\term{k}\cons\sigma$;
-    \item a $\term{squash}$ constructor truncating to a set.
-  \end{itemize}
+	The type \emph{$\Sym[n]$} is the higher inductive type with the following constructors:
+	\begin{itemize}
+		\item $\nil:\Sym[n]$;
+		\item $\blank\cons\blank:\Fin[n]\to\Sym[n]\to\Sym[n]$;
+		\item for $\term{k}:\Fin[n]$ and $\sigma:\Sym[n]$, a path $\term{cancel}_{\term{k},\sigma}:\term{k}\cons\term{k}\cons\sigma=\sigma$;
+		\item for $\term{k},\term{l}:\Fin[n]$ with $S\term{k}<\term{l}$ and $\sigma:\Sym[n]$, a path $\term{comm}_{\term{k},\term{l},\sigma}:\term{l}\cons\term{k}\cons\sigma=\term{k}\cons\term{l}\cons\sigma$;
+		\item for $\term{k},\term{l}:\Fin[n]$ with $S\term{k}=\term{l}$ and $\sigma:\Sym[n]$, a path $\term{braid}_{\term{k},\term{l},\sigma}:\term{l}\cons\term{k}\cons\term{l}\cons\sigma=\term{k}\cons\term{l}\cons\term{k}\cons\sigma$;
+		\item a $\term{squash}$ constructor truncating to a set.
+	\end{itemize}
 \end{definition}
 
 \begin{proposition}
-  The type $\Sym[n]$ is a group for all $\term{n}:\Nat$. 
+	The type $\Sym[n]$ is a group for all $\term{n}:\Nat$.
 \end{proposition}
 
 In particular, $\Sym[n]$ gives a Coxeter presentation of the symmetric group on $n+1$ points. The fix this indexing, we define the type $\SG[n]$ by setting $\SG[0]$ to be the trivial group and $\SG[n+1]$ to be $\Sym[n]$.
 
 \begin{definition}
-  We define the \emph{transposition map} $\tau_{\term{n},\term{k}}:\Fin_{S\term{n}}\to\Fin_{S\term{n}}$ for $\term{k}<\term{n}$ to be the permutation on $\Fin_{S\term{n}}$ that transposes $\term{k}$ and $S\term{k}$.
+	We define the \emph{transposition map} $\tau_{\term{n},\term{k}}:\Fin_{S\term{n}}\to\Fin_{S\term{n}}$ for $\term{k}<\term{n}$ to be the permutation on $\Fin_{S\term{n}}$ that transposes $\term{k}$ and $S\term{k}$.
 \end{definition}
 
 \begin{proposition}
-  For any $\term{n},\term{k}$:
-  \begin{itemize}
-    \item $\tau_{\term{n},\term{k}}$ is an involution; 
-    \item $\tau_{\term{n},\term{k}}$ is an equivalence; 
-  \end{itemize}
-  For any $\term{n}$, the family of automorphisms $\dsum*{(\term{k}:\Nat)}{\tau_{\term{n},\term{k}}}$ is a model of the Coxeter relations.
+	For any $\term{n},\term{k}$:
+	\begin{itemize}
+		\item $\tau_{\term{n},\term{k}}$ is an involution;
+		\item $\tau_{\term{n},\term{k}}$ is an equivalence;
+	\end{itemize}
+	For any $\term{n}$, the family of automorphisms $\dsum*{(\term{k}:\Nat)}{\tau_{\term{n},\term{k}}}$ is a model of the Coxeter relations.
 \end{proposition}
 
 
@@ -108,31 +108,40 @@ In particular, $\Sym[n]$ gives a Coxeter presentation of the symmetric group on 
 
 
 \begin{theoremrep}
-  There is a group homomorphism $\varphi_{\term{n}}:\SG_{\term{n}}\to S_{\term{n}}$, where $S_{\term{n}}=\Aut(\Fin[n])$ is the standard symmetric group.
+	There is a group homomorphism $\varphi_{\term{n}}:\SG_{\term{n}}\to S_{\term{n}}$, where $S_{\term{n}}=\Aut(\Fin[n])$ is the standard symmetric group.
 \end{theoremrep}
 \begin{proofsketch}
-  Since $S_{\term{n}}$ is a model of the Coxeter relations, 
-    
-  Concretely, this map is given on generators by:
-  \begin{align*}
-    \varphi_{\term{n}}:\SG_{\term{n}}&\to S_{\term{n}}\\
-    \term{nil}&\mapsto\term{id}\\
-    \term{k}\cons\sigma&\mapsto \tau_{\term{n},\term{k}}\append\varphi_{\term{n}}(\sigma)  
-  \end{align*}
+	Since $S_{\term{n}}$ is a model of the Coxeter relations,
+
+	Concretely, this map is given on generators by:
+	\begin{align*}
+		\varphi_{\term{n}}:\SG_{\term{n}} & \to S_{\term{n}}                                                  \\
+		\term{nil}                        & \mapsto\term{id}                                                  \\
+		\term{k}\cons\sigma               & \mapsto \tau_{\term{n},\term{k}}\append\varphi_{\term{n}}(\sigma)
+	\end{align*}
 \end{proofsketch}
 
-We hence obtain an action $\SGAct$ of $\SG[n]$ on $\Fin[n]$ by restricting the standard endomorphism action of $S_n$ on $\Fin[n]$ along the homomorphism $\varphi$ in the above theorem.
-
-
 \begin{definition}
-  The type $\Vect\gquot\SG$ on a type $A$ is the family of wreath groupoids $\dsum*{\term{n}:\Nat}{A\wr\SGAct}$.
+  Given a set $X$, the \emph{automorphism action} $\AutAction_{X}$ of $\Aut[X]$ on $X$ is given by application. 
 \end{definition}
 
+We hence obtain an action $\SGAction$ of $\SG[n]$ on $\Fin[n]$ by restricting $\AutAction_{\Fin[n]}$ along the homomorphism $\varphi$ in the above theorem.
+
+\begin{definition}
+	Given a type $A$, we define the type $\VecSG(A)$ to be the family of wreath groupoids $\dsum*{\term{n}:\Nat}{A\wr\SGAction}$.
+\end{definition}
+
+\begin{proposition}
+	For any type $A$, $A$ has a Yang--Baxter action on $\VecSG(A)$. This induces a map $\SList(A)\to\VecSG(A)$.
+\end{proposition}
+
+\begin{proposition}
+	There is a map $\VecSG(A)\to\SList(A)$.
+\end{proposition}
+
+\begin{proposition}
+	The previous two maps form an isomorphism and hence an equivalence.
+\end{proposition}
 
 
 
-
-
-
-
- 
