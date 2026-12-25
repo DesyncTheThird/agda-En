@@ -7,9 +7,9 @@
   Given a type $A$ and a transitive type-valued relation $R$ on $A$, the \emph{groupoid quotient} $A\gquot R$ of $A$ by $R$ is the higher inductive type with constructors:
   \begin{itemize}
     \item $[\blank]:A\to A\gquot R$;
-    \item For $r:R(a,b)$, a path $\term{eq}_{a,b}(r):[a]=[b]$;
-    \item For $r:R(a,b)$ and $s:R(b,c)$, a 2-path $\tikztri{[a]}{[b]}{[c]}{\term{eq}(r)}{\term{eq}(s)}{\term{eq}(s\circ r)}$
-    \item A $\term{squash}$ constructor truncating to a $1$-groupoid.
+    \item for $r:R(a,b)$, a path $\term{eq}_{a,b}(r):[a]=[b]$;
+    \item for $r:R(a,b)$ and $s:R(b,c)$, a 2-path $\tikztri{[a]}{[b]}{[c]}{\term{eq}(r)}{\term{eq}(s)}{\term{eq}(s\circ r)}$
+    \item a $\term{squash}$ constructor truncating to a $1$-groupoid.
   \end{itemize}
 \end{definition}
 
