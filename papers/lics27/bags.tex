@@ -2,3 +2,30 @@
 
 \section{Bags}
 \label{sec:bags}
+
+\begin{definition}
+  The type $\Bag(A)$ of \emph{bags} on a type $A$ is the family given by the subuniverse
+  \begin{equation*}
+    P(X)\defeq\term{isFin}(X)=\dsum*{\term{n}:\Nat}{\Trunc{X=\Fin[n]}}
+  \end{equation*}
+\end{definition}
+
+\begin{proposition}
+  For any $1$-groupoid $A$, $\Bag(A)$ is a symmetric monoidal groupoid.
+\end{proposition}
+
+
+\begin{proposition}
+  $\Bag$ commutes with $n$-truncation for $n\ge1$:
+  \begin{equation*}
+    \Trunc[n]{\Bag(A)}\eqv\Bag\bigl(\Trunc[n]{A}\bigr)
+  \end{equation*}
+\end{proposition}
+\begin{proofsketch}
+  By \cref{lem:family-truncation}.
+\end{proofsketch}
+
+
+\begin{theorem}
+  For any $1$-groupoid $A$, $\Bag(A)$ is the free symmetric monoidal groupoid on $A$.
+\end{theorem}

@@ -1,14 +1,16 @@
 % !TeX root = lics27-fsmg.tex
 
 \section{\texorpdfstring{$\term{Vec}\gquot\Aut$}{Vec//Aut}}
-\label{sec:vec--aut}
+\label{sec:vec-aut}
 
 \begin{definition}
   Given a type $A$, we define the type $\VecAut(A)$ to be the family of wreath groupoids $\dsum*{\term{n}:\Nat}{A\wr\AutAction_{\Fin[n]}}$.
 \end{definition}
 
 
-\todo{rewriting(?) proof for Aut = SG}
+\begin{theorem}
+  For any $\term{n}:\Nat$, $\Aut(\Fin[n])\eqv\SG[n]$
+\end{theorem}
 
 
 \begin{proposition}

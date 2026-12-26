@@ -2,3 +2,52 @@
 
 \section{PList}
 \label{sec:plist}
+
+\begin{definition}
+  We define the type of \emph{vectors} as:
+  \[
+    \Vect(A)=\dsum*{\term{n}:\mathbb{N}}{A^{\Fin[n]}}
+  \]
+\end{definition}
+
+\begin{definition}
+  The type of \emph{permutation lists} $\PList(A)$ on a type $A$ is the groupoid quotient
+  \begin{equation*}
+    \gquotient{\Vect(A)}{\approx}
+  \end{equation*}
+  where $\approx:\Vect A\to\Vect A\to\Type$ is the type-valued relation defined by 
+  \begin{equation*}
+    (\xs\approx\ys)\defeq\term{Cover}\bigl(\iota(\xs),\iota(\ys)\bigr)
+  \end{equation*}
+  and $\iota:\Vect(A)\to\Bag(A)$ is the obvious inclusion.
+\end{definition}
+
+\begin{proposition}
+  For any $1$-groupoid $A$,  
+  \begin{equation*}
+    \PList(A)\eqv\Bag(A)
+  \end{equation*}
+\end{proposition}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
