@@ -138,3 +138,45 @@ private
   lehmerDigit : (e : Aut (Fin n)) (i : Fin n) → digit (–> lehmerEquiv e) i ≡ smallerLeft e i
   lehmerDigit = sorry
     -- TODO: lehmer digits count smaller values (lehmerDigit)
+
+
+
+
+
+
+
+private module _ where
+  opaque
+    unfolding splitLastEquiv
+    open import En.Sn.Permutation
+    open import En.Sn.Base
+
+    exampleCode' : LehmerCode 3
+    exampleCode' = 1 ∷ 1 ∷ 0 ∷ []
+
+    example' : FS.Fin 3 ≃ FS.Fin 3
+    example' = <– lehmerEquiv exampleCode'
+
+    _ : (–> example') fzero ≡ fzero
+    _ = refl
+
+    _ : (–> example') (fsuc fzero) ≡ fsuc (fsuc fzero)
+    _ = refl
+
+    _ : (–> example') (fsuc (fsuc fzero)) ≡ (fsuc fzero)
+    _ = refl
+
+private module _ where
+  opaque
+    exampleCode : LehmerCode 3
+    exampleCode = (1 , _) ∷ (1 , _) ∷ (0 , _) ∷ []
+
+    example : FN.Fin 3 ≃ FN.Fin 3
+    example = LC.decode exampleCode
+
+    _ : fst (equivFun example (0 , _)) ≡ 1
+    _ = refl
+    _ : fst (equivFun example (1 , _)) ≡ 2
+    _ = refl
+    _ : fst (equivFun example (2 , _)) ≡ 0
+    _ = refl
