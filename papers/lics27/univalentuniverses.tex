@@ -33,14 +33,15 @@
 \end{definition}
 
 \begin{proposition}
-  Given two families $(X,\phi,f),(Y,\psi,g):\term{Fam}(P,A)$, the path space $(X,\phi,f)=(Y,\psi,g)$ is equivalent to the type:
+  Given two families $\mathcal{X}\defeq(X,\phi,f)$ and $\mathcal{Y}\defeq(Y,\psi,g)$, the path space $\mathcal{X}=\mathcal{Y}$ is equivalent to the following type:
   \begin{equation*}
-    \type{Cover}\bigl((X,\phi,f),(Y,\psi,g)\bigr)\defeq(\term{e}:X\eqv Y)\times\bigl(\term{label}:(x:X)\to f(x)=g(e(x))\bigr)
+    \type{Cover}\bigl(\mathcal{X},\mathcal{Y}\bigr)\defeq(\term{e}:X\eqv Y)\times\bigl(\term{label}:(x:X)\to f(x)=g(e(x))\bigr)
   \end{equation*}
 \end{proposition}
 
 \begin{lemma}
-  If the labelling function commutes with truncation, then the family commutes with truncation. That is, for any homotopy level $n$,
+  \label{lem:family-truncation}
+  If the labelling function commutes with truncation, then the family commutes with truncation. That is, for any homotopy level $n\ge-1$,
   \begin{equation*}
     \Trunc[n]{\type{Fam}(P,A)}\eqv\type{Fam}\bigl(P,\Trunc[n]{A}\bigr)
   \end{equation*}
