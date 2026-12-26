@@ -1,7 +1,7 @@
 module En.GroupoidQuotients.Properties where
 
 open import En.Prelude
-open import Cubical.Foundations.Equiv.Properties using ( compl≡Equiv )
+open import Cubical.Foundations.Equiv.Properties using ( compl≡Equiv; equivAdjointEquiv)
 open import Cubical.Functions.Embedding
 open import Cubical.Functions.Surjection
 open import Cubical.Functions.FunExtEquiv
@@ -116,6 +116,23 @@ module _ {A : Type ℓA} {R S : A → A → Type ℓR}
   where
 
   //-cong : A // isTransR ≃ A // isTransS
-  //-cong = sorry
-    -- TODO: functoriality of groupoid quotients (//-cong)
-    --  groupoid quotients are functorial in relations; by GQ.rec both ways
+  //-cong = isoEquiv f g (s , r)
+   where
+    f : A // isTransR → A // isTransS
+    f = GQ.rec isTransR squash// [_] (λ r → eq// (–> e r))
+               (λ r r' → tpt (λ - → Square (eq// (–> e r)) (eq// -) refl (eq// (–> e r'))) (e-trans r r' ⁻¹) (comp// (–> e r) (–> e r')))
+
+    g : A // isTransS → A // isTransR
+    g = GQ.rec isTransS squash// [_] (λ s → eq// (<– e s))
+               (λ s s' → tpt (λ - → Square (eq// (<– e s)) (eq// -) refl (eq// (<– e s'))) (p s s') (comp// (<– e s) (<– e s')))
+     where
+      p : ∀ {a b c}(s : S a b)(s' : S b c) → isTransR a b c (<– e s) (<– e s') ≡ <– e (isTransS a b c s s')
+      p {a} {b} {c} s s' = <– (equivAdjointEquiv e) (e-trans (<– e s) (<– e s')) ∙ ap₂ (λ -₁ -₂ → <– e (isTransS a b c -₁ -₂)) (secEq e s) (secEq e s')
+
+    s : (x : A // isTransS) → f (g x) ≡ x
+    s = GQ.elimSet isTransS (λ x → squash// (f (g x)) x) (λ a → refl)
+                   (λ s → compPath→Square (rUnit _ ⁻¹ ∙ ap eq// (secEq e s) ∙ lUnit _))
+
+    r : (y : A // isTransR) → g (f y) ≡ y
+    r = GQ.elimSet isTransR (λ x → squash// (g (f x)) x) (λ a → refl)
+                   (λ s → compPath→Square (rUnit _ ⁻¹ ∙ ap eq// (retEq e s) ∙ lUnit _))
