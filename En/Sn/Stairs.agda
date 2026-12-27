@@ -2,7 +2,7 @@ module En.Sn.Stairs where
 
 open import En.Prelude
 open import Cubical.Data.Sum using (inl ; inr)
-open import Cubical.HITs.PropositionalTruncation as PT using ( ∥_∥₁ )
+open import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Algebra.Group.Morphisms
 open import En.GroupAction.Base using ( ◂Assoc )
 open import En.Sn.Base
@@ -147,12 +147,12 @@ walk-fsuc m o =
 ↙-↗ fzero (fsuc o) = sym (++-unit-r (0 ↗ fsuc o))
 ↙-↗ (fsuc m) fzero = ++-unit-r (fsuc m ↙ 0)
 ↙-↗ {suc n} (fsuc m) (fsuc o) =
-    (rev (↑ (enum m)) ++ [ 0 ]) ++ 0 :: ↑ (enum o)
-  ≡⟨ sym (++-assoc (rev (↑ (enum m))) [ 0 ] (0 :: ↑ (enum o))) ⟩
-    rev (↑ (enum m)) ++ 0 :: 0 :: ↑ (enum o)
-  ≡⟨ ap (rev (↑ (enum m)) ++_) (cancel 0 (↑ (enum o))) ⟩
-    rev (↑ (enum m)) ++ ↑ (enum o)
-  ≡⟨ ap (_++ ↑ (enum o)) (sym (↑-rev (enum m))) ⟩
+    (rev (↑ (0 ↗ m)) ++ [ 0 ]) ++ 0 :: ↑ (0 ↗ o)
+  ≡⟨ sym (++-assoc (rev (↑ (0 ↗ m))) [ 0 ] (0 :: ↑ (0 ↗ o))) ⟩
+    rev (↑ (0 ↗ m)) ++ 0 :: 0 :: ↑ (0 ↗ o)
+  ≡⟨ ap (rev (↑ (0 ↗ m)) ++_) (cancel 0 (↑ (0 ↗ o))) ⟩
+    rev (↑ (0 ↗ m)) ++ ↑ (0 ↗ o)
+  ≡⟨ ap (_++ ↑ (0 ↗ o)) (sym (↑-rev (0 ↗ m))) ⟩
     ↑ (m ↙ 0) ++ ↑ (0 ↗ o)
   ≡⟨ sym (↑-++ (m ↙ 0) (0 ↗ o)) ⟩
     ↑ (m ↙ 0 ++ 0 ↗ o)
@@ -220,13 +220,13 @@ residual {suc n} (suc k , ϕ) (fsuc m) = ↑ (residual (k , ϕ) m)
 ↗-snoc {suc n} (zero , ϕ) (fsuc (fsuc m)) =
     0 ↗ fsuc (fsuc m) ::ʳ (zero , ϕ)
   ≡⟨ refl ⟩
-    0 :: 1 :: ↑ (↑ (enum m)) ++ [ 0 ]
-  ≡⟨ ap (λ σ → 0 :: 1 :: σ) (sym (fzero-comm-↑↑ (enum m) nil)) ⟩
-    0 :: 1 :: 0 :: (↑ (↑ (enum m)) ++ nil)
-  ≡⟨ ap (λ σ → 0 :: 1 :: 0 :: σ) (++-unit-r (↑ (↑ (enum m)))) ⟩
-    0 :: 1 :: 0 :: ↑ (↑ (enum m))
-  ≡⟨ sym (braid 0 1 refl (↑ (↑ (enum m)))) ⟩
-    1 :: 0 :: 1 :: ↑ (↑ (enum m))
+    0 :: 1 :: ↑ (↑ (0 ↗ m)) ++ [ 0 ]
+  ≡⟨ ap (λ σ → 0 :: 1 :: σ) (sym (fzero-comm-↑↑ (0 ↗ m) nil)) ⟩
+    0 :: 1 :: 0 :: (↑ (↑ (0 ↗ m)) ++ nil)
+  ≡⟨ ap (λ σ → 0 :: 1 :: 0 :: σ) (++-unit-r (↑ (↑ (0 ↗ m)))) ⟩
+    0 :: 1 :: 0 :: ↑ (↑ (0 ↗ m))
+  ≡⟨ sym (braid 0 1 refl (↑ (↑ (0 ↗ m)))) ⟩
+    1 :: 0 :: 1 :: ↑ (↑ (0 ↗ m))
   ≡⟨ refl ⟩
     ↑ (residual (zero , ϕ) (fsuc (fsuc m))) ++ 0 ↗ τ (zero , ϕ) (fsuc (fsuc m))
   ∎
@@ -234,15 +234,15 @@ residual {suc n} (suc k , ϕ) (fsuc m) = ↑ (residual (k , ϕ) m)
 ↗-snoc {suc n} (suc k , ϕ) (fsuc m) =
     0 ↗ fsuc m ::ʳ (suc k , ϕ)
   ≡⟨ refl ⟩
-    0 :: ↑ (enum m) ++ [ (suc k , ϕ) ]
-  ≡⟨ ap (0 ::_) (sym (↑-++ (enum m) [ (k , ϕ) ])) ⟩
-    0 :: ↑ (enum m ++ [ (k , ϕ) ])
+    0 :: ↑ (0 ↗ m) ++ [ (suc k , ϕ) ]
+  ≡⟨ ap (0 ::_) (sym (↑-++ (0 ↗ m) [ (k , ϕ) ])) ⟩
+    0 :: ↑ (0 ↗ m ++ [ (k , ϕ) ])
   ≡⟨ ap (λ σ → 0 :: ↑ σ) (↗-snoc (k , ϕ) m) ⟩
-    0 :: ↑ (↑ (residual (k , ϕ) m) ++ enum (τ (k , ϕ) m))
-  ≡⟨ ap (0 ::_) (↑-++ (↑ (residual (k , ϕ) m)) (enum (τ (k , ϕ) m))) ⟩
-    0 :: ↑ (↑ (residual (k , ϕ) m)) ++ ↑ (enum (τ (k , ϕ) m))
-  ≡⟨ fzero-comm-↑↑ (residual (k , ϕ) m) (↑ (enum (τ (k , ϕ) m))) ⟩
-    ↑ (↑ (residual (k , ϕ) m)) ++ 0 :: ↑ (enum (τ (k , ϕ) m))
+    0 :: ↑ (↑ (residual (k , ϕ) m) ++ 0 ↗ τ (k , ϕ) m)
+  ≡⟨ ap (0 ::_) (↑-++ (↑ (residual (k , ϕ) m)) (0 ↗ τ (k , ϕ) m)) ⟩
+    0 :: ↑ (↑ (residual (k , ϕ) m)) ++ ↑ (0 ↗ τ (k , ϕ) m)
+  ≡⟨ fzero-comm-↑↑ (residual (k , ϕ) m) (↑ (0 ↗ τ (k , ϕ) m)) ⟩
+    ↑ (↑ (residual (k , ϕ) m)) ++ 0 :: ↑ (0 ↗ τ (k , ϕ) m)
   ≡⟨ refl ⟩
     ↑ (residual (suc k , ϕ) (fsuc m)) ++ 0 ↗ τ (suc k , ϕ) (fsuc m)
   ∎
@@ -285,6 +285,39 @@ private
   _ : σ210 ≡ ↑ ρ10 ++ 0 ↗ (σ210 ! 0)
   _ = refl
 
-factorise : (σ : Sym (suc n)) (m : FS.Fin (suc (suc n)))
-  → ∥ Σ[ ρ ∈ Sym n ] fzero ↗ m ++ σ ≡ ↑ ρ ++ fzero ↗ (σ ! m) ∥₁
-factorise = sorry -- TODO
+-- factorise
+
+Factor : Sym (suc n) → FS.Fin (suc (suc n)) → Type
+Factor {n} σ m = Σ[ ρ ∈ Sym n ] 0 ↗ m ++ σ ≡ ↑ ρ ++ 0 ↗ (σ ! m)
+
+factor-nil : (m : FS.Fin (suc (suc n))) → Factor nil m
+factor-nil m = nil , ++-unit-r (0 ↗ m)
+
+factor-cons : (k : Fin (suc n)) (m : FS.Fin (suc (suc n))) {σ : Sym (suc n)}
+  → Factor σ (τ k m) → Factor (k :: σ) m
+factor-cons k m {σ} (ρ , ϕ) = residual k m ++ ρ , (
+    0 ↗ m ++ k :: σ
+  ≡⟨ ++-assoc (0 ↗ m) [ k ] σ ⟩
+    (0 ↗ m ::ʳ k) ++ σ
+  ≡⟨ ap (_++ σ) (↗-snoc k m) ⟩
+    (↑ (residual k m) ++ 0 ↗ τ k m) ++ σ
+  ≡⟨ sym (++-assoc (↑ (residual k m)) (0 ↗ τ k m) σ) ⟩
+    ↑ (residual k m) ++ (0 ↗ τ k m ++ σ)
+  ≡⟨ ap (↑ (residual k m) ++_) ϕ ⟩
+    ↑ (residual k m) ++ (↑ ρ ++ 0 ↗ (σ ! τ k m))
+  ≡⟨ ++-assoc (↑ (residual k m)) (↑ ρ) (0 ↗ (σ ! τ k m)) ⟩
+    (↑ (residual k m) ++ ↑ ρ) ++ 0 ↗ (σ ! τ k m)
+  ≡⟨ ap (_++ 0 ↗ (σ ! τ k m)) (sym (↑-++ (residual k m) ρ)) ⟩
+    ↑ (residual k m ++ ρ) ++ 0 ↗ (k :: σ ! m)
+  ∎)
+
+private
+  _ : factor-cons 0 0 (factor-cons 1 1 (factor-cons 0 2 (factor-nil 2))) .fst ≡ ρ10
+  _ = refl
+
+factorise : (σ : Sym (suc n)) (m : FS.Fin (suc (suc n))) → ∥ Factor σ m ∥₁
+factorise =
+  SymElimProp.elim (λ σ → (m : FS.Fin _) → ∥ Factor σ m ∥₁)
+    (λ m → ∣ factor-nil m ∣₁)
+    (λ k H m → PT.map (factor-cons k m) (H (τ k m)))
+    (λ σ → isPropΠ (λ m → squash₁))

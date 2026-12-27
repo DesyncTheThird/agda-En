@@ -6,3 +6,4 @@ open import En.Sn.Presentation public renaming ( module Univ to SymUniv )
 open import En.Sn.Permutation public
 open import En.Sn.Delooping public renaming ( module Univ to BSymUniv )
 open import En.Sn.Concrete public
+open import En.Sn.Stairs public
