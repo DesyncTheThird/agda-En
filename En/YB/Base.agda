@@ -22,7 +22,7 @@ record YBOp {ℓ ℓ'} {El : Type ℓ} (M* : MG*Sq El) (A : Type ℓ') : Type (�
   field
     [_] : A → El
     σ : (x y : A) → [ x ] M.⊗ [ y ] ≡ [ y ] M.⊗ [ x ]
-    σ² : (x y : A) → σ x y ≡ sym (σ y x)
+    σ² : (x y : A) → σ y x ≡ sym (σ x y)
     yb : (x y z : A) (w : El)
       → Hexagon∙ (σ▸ M* (σ x y) ([ z ] M.⊗ w)) (ap ([ y ] M.⊗_) (σ▸ M* (σ x z) w)) (σ▸ M* (σ y z) ([ x ] M.⊗ w))
           (ap ([ z ] M.⊗_) (σ▸ M* (σ x y) w)) (σ▸ M* (σ x z) ([ y ] M.⊗ w)) (ap ([ x ] M.⊗_) (σ▸ M* (σ y z) w))
@@ -35,7 +35,7 @@ record YBAct {ℓ ℓ'} (A : Type ℓ) (C : Type ℓ') : Type (ℓ-max ℓ ℓ')
   field
     _▸_ : A → C → C
     σ : (x y : A) (w : C) → x ▸ y ▸ w ≡ y ▸ x ▸ w
-    σ² : (x y : A) (w : C) → σ x y w ≡ sym (σ y x w)
+    σ² : (x y : A) (w : C) → σ y x w ≡ sym (σ x y w)
     yb : (x y z : A) (w : C)
       → Hexagon (σ x y (z ▸ w)) (ap (y ▸_) (σ x z w)) (σ y z (x ▸ w))
           (ap (z ▸_) (σ x y w)) (σ x z (y ▸ w)) (ap (x ▸_) (σ y z w))

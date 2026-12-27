@@ -41,7 +41,7 @@ data FSMG {ℓ} (A : Type ℓ) : Type ℓ where
     --     → α (X) (Y) (Z) ∙ β (X) (Y ⊗ Z) ∙ α (Y) (Z) (X)
     --     ≡ ap (_⊗ Z) (β (X) (Y)) ∙ α (Y) (X) (Z) ∙ ap (Y ⊗_) (β (X) (Z))
 
-    β² : (X Y : FSMG A) → β X Y ≡ sym (β Y X)
+    β² : (X Y : FSMG A) → β Y X ≡ sym (β X Y)
 
     is-groupoid : isGroupoid (FSMG A)
 
@@ -84,7 +84,7 @@ module FSMG*Elim {ℓ ℓ'} (A : Type ℓ) {P : FSMG A → Type ℓ'}
     (⬡₂* : {X Y Z : FSMG A} (X* : P X) (Y* : P Y) (Z* : P Z)
         → SquareP (λ i j → P (⬡₂ X Y Z i j)) (apP (λ i a → a ⊗* Z*) (β* X* Y*)) (apP (λ i a → Y* ⊗* a) (symP (β* X* Z*))) (⬡₌* X* Y* Z*) (α* Y* X* Z*))
 
-    (β²* : {X Y : FSMG A} (X* : P X) (Y* : P Y) → SquareP (λ i j → P (β² X Y i j)) (β* X* Y*) (symP (β* Y* X*)) refl refl)
+    (β²* : {X Y : FSMG A} (X* : P X) (Y* : P Y) → SquareP (λ i j → P (β² X Y i j)) (β* Y* X*) (symP (β* X* Y*)) refl refl)
 
     (is-groupoid* : (X : FSMG A) → isGroupoid (P X))
 
@@ -136,7 +136,7 @@ module FSMG*Rec {ℓ ℓ'} (A : Type ℓ) {B : Type ℓ'}
     (⬡₂* : (X* Y* Z* : B)
         → Square (ap (_⊗* Z*) (β* X* Y*)) (ap (Y* ⊗*_) (sym (β* X* Z*))) (⬡₌* X* Y* Z*) (α* Y* X* Z*))
 
-    (β²* : (X* Y* : B) → Square (β* X* Y*) (sym (β* Y* X*)) refl refl)
+    (β²* : (X* Y* : B) → Square (β* Y* X*) (sym (β* X* Y*)) refl refl)
 
     (is-groupoid* : isGroupoid B)
 
@@ -229,8 +229,8 @@ module FSMG*Elim*Set {ℓ ℓ'} (A : Type ℓ) {P : FSMG A → Type ℓ'}
         i j
     elim (β² X Y i j) =
       isSet→SquareP (λ i j → is-set* (β² X Y i j))
-        (β* (elim X) (elim Y))
-        (symP (β* (elim Y) (elim X)))
+        (β* (elim Y) (elim X))
+        (symP (β* (elim X) (elim Y)))
         refl
         refl
         i j

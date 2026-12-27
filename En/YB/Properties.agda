@@ -25,7 +25,7 @@ module Properties {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) whe
   open YBAct C*
 
   σσ : (x y : A) (w : C) → σ x y w ∙ σ y x w ≡ refl
-  σσ x y w = ap (σ x y w ∙_) (σ² y x w) ∙ rCancel (σ x y w)
+  σσ x y w = ap (σ x y w ∙_) (σ² x y w) ∙ rCancel (σ x y w)
 
 open Properties public
 

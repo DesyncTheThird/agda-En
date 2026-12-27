@@ -14,8 +14,8 @@ module _ {ℓ} {El : Type ℓ} (B* : S.SMG*Sq El) where
   τ : (a V w : El) → a ⊗ (V ⊗ w) ≡ V ⊗ (a ⊗ w)
   τ a V w = sym (α a V w) ∙∙ ap (_⊗ w) (β a V) ∙∙ α V a w
 
-  τ² : (a b w : El) → τ a b w ≡ sym (τ b a w)
-  τ² a b w i = sym (α a b w) ∙∙ ap (_⊗ w) (β² a b i) ∙∙ α b a w
+  τ² : (a b w : El) → τ b a w ≡ sym (τ a b w)
+  τ² a b w i = sym (α b a w) ∙∙ ap (_⊗ w) (β² a b i) ∙∙ α a  b w
 
   private
     --         e₄ ──τxy(zw)───→ f₅

@@ -47,7 +47,7 @@ module _ {A : Type ℓ} where
   swapAt-cancel {zero} (_ , ())
   swapAt-cancel {suc n} (zero , φ) u =
     swap x y xs ∙ swap y x xs
-      ≡⟨ ap (_∙ swap y x xs) (swap² x y xs) ⟩
+      ≡⟨ ap (_∙ swap y x xs) (swap² y x xs) ⟩
     sym (swap y x xs) ∙ swap y x xs
       ≡⟨ lCancel (swap y x xs) ⟩
     sym (relabel u (funExt (τInvol (zero , φ))))
