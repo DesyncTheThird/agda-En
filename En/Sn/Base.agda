@@ -9,6 +9,7 @@ private
 
 infixr 30 _::_
 infixl 28 _::ʳ_
+infixr 30 _::≡_
 infixr 20 _++_
 
 -- Coxeter presentation of the symmetric group on suc n points
@@ -27,6 +28,9 @@ pattern [_⨾_⨾_] a b c = a :: b :: c :: nil
 pattern [_⨾_⨾_⨾_] a b c d = a :: b :: c :: d :: nil
 pattern [_⨾_⨾_⨾_⨾_] a b c d e = a :: b :: c :: d :: e :: nil
 pattern [_⨾_⨾_⨾_⨾_⨾_] a b c d e f = a :: b :: c :: d :: e :: f :: nil
+
+_::≡_ : {k l : Fin n} {σ ρ : Sym n} → k .fst ≡ l .fst → σ ≡ ρ → k :: σ ≡ l :: ρ
+_::≡_ {n} {k} {l} ϕ ψ i = Fin≡ {n} k l ϕ i :: ψ i
 
 module SymElimSet {ℓ} {n : ℕ} (P : Sym n → Type ℓ)
   (nil* : P nil)
