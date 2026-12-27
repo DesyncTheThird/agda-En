@@ -30,7 +30,7 @@ module CodeSMG {El : Type ℓ}
   (⬡ᶜ : (X Y Z : El)
     → αᶜ X Y Z ∙ᶜ (βᶜ X (Y ⊗ Z) ∙ᶜ αᶜ Y Z X)
     ≡ (βᶜ X Y ⊗ᶜ reflᶜ Z) ∙ᶜ (αᶜ Y X Z ∙ᶜ (reflᶜ Y ⊗ᶜ βᶜ X Z)))
-  (β²ᶜ : (X Y : El) → βᶜ X Y ∙ᶜ βᶜ Y X ≡ reflᶜ (X ⊗ Y))
+  (β²ᶜ : (X Y : El) → βᶜ Y X ∙ᶜ βᶜ X Y ≡ reflᶜ (Y ⊗ X))
   where
 
   private

@@ -89,7 +89,7 @@ record SMG*Sq {ℓ} (El : Type ℓ) : Type ℓ where
     ⬡₂ : (X Y Z : El)
         → Square (ap (_⊗ Z) (β X Y)) (ap (Y ⊗_) (sym (β X Z))) (⬡₌ X Y Z) (α Y X Z)
 
-    β² : (X Y : El) → β X Y ≡ sym (β Y X)
+    β² : (X Y : El) → β Y X ≡ sym (β X Y)
 
     is-groupoid : isGroupoid El
 
