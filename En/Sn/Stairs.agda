@@ -1,47 +1,92 @@
 module En.Sn.Stairs where
 
 open import En.Prelude
+open import Cubical.Data.Sum using (inl ; inr)
+open import Cubical.HITs.PropositionalTruncation as PT using ( ∥_∥₁ )
+open import En.GroupAction.Base using ( ◂Assoc )
 open import En.Sn.Base
+open import En.Sn.Properties
 open import En.Sn.Presentation
 open import En.Sn.Permutation
-open FN
-open import Cubical.Data.Nat.Order.Inductive using ( <ᵗsucm )
-open import Cubical.HITs.PropositionalTruncation as ST using ( ∥_∥₁ ; ∣_∣₁ ; squash₁ )
+open FN hiding ( fzero ; fsuc )
+open FS using ( fzero ; fsuc )
 
+private
+  variable
+    n : ℕ
 
+-- apply a word on a point
 
-open FS using (fzero ; fsuc ; finj)
+infixr 25 _!_
+_!_ : Sym n → FS.Fin (suc n) → FS.Fin (suc n)
+σ ! m = –> (Sym→Aut σ) m
 
-module _ (n : ℕ) where
+!-++ : (σ ρ : Sym n) (m : FS.Fin (suc n)) → (σ ++ ρ) ! m ≡ ρ ! σ ! m
+!-++ {n} σ ρ m = ◂Assoc (𝔖Action (suc n)) m σ ρ
 
-  enum : (k : FN.Fin n) → Sym n
-  enum (zero , ϕ) = nil
-  enum (suc k , ϕ) = enum (k , ψ) ++ [ k , ψ ] where ψ = <ᵗ-trans {k} {suc k} {n} (<ᵗsucm {k}) ϕ
+!-↑-fzero : (σ : Sym n) → ↑ σ ! fzero ≡ fzero
+!-↑-fzero =
+  SymElimProp.elim (λ σ → ↑ σ ! fzero ≡ fzero)
+    refl
+    (λ k {σ} ϕ → ϕ)
+    (λ σ → FS.isSetFin (↑ σ ! fzero) fzero)
 
+!-↑-fsuc : (σ : Sym n) (m : FS.Fin (suc n)) → ↑ σ ! fsuc m ≡ fsuc (σ ! m)
+!-↑-fsuc = sorry -- TODO: do more induction
 
+-- stairs from 0
 
-infix 4 _↗_
-_↗_ : {n : ℕ} (m : FS.Fin (suc n)) → (k : ℕ) → Sym ((suc n) + k)
-_↗_ {n} fzero k = enum ((suc n) + k) (k , <ᵗ-+ {k} {n})
-_↗_ {suc n} (FS.fsuc m) k = ↑ (_↗_ {n} m k)
+enum : FS.Fin (suc n) → Sym n
+enum fzero = nil
+enum {suc n} (fsuc m) = FN.fzero :: ↑ (enum m)
 
+!-enum : (m : FS.Fin (suc n)) → enum m ! fzero ≡ m
+!-enum fzero = refl
+!-enum {suc n} (fsuc m) = !-↑-fsuc (enum m) fzero ∙ ap fsuc (!-enum m)
 
-apZero : {n : ℕ} → (σ : Sym n) → FS.Fin (suc n)
-apZero σ = (–> (Sym→Aut σ)) FS.fzero
+-- climb up from m to o
 
-residue : {n : ℕ} → (m : FS.Fin (suc n)) → (k : sorry) → Sym sorry
-residue = sorry
+infix 40 _↗_ _↙_
+_↗_ : FS.Fin (suc n) → FS.Fin (suc n) → Sym n
+fzero ↗ m = enum m
+fsuc m ↗ fzero = nil
+_↗_ {suc n} (fsuc m) (fsuc o) = ↑ (m ↗ o)
 
-calc-ρ : {n : ℕ} → Sym (suc n) → ∥ Sym n ∥₁
-calc-ρ {n} σ = sorry
-  -- SymElimProp.elim
-  --   (λ _ → ∥ Sym n ∥₁)
-  --   ∣ nil ∣₁
-  --   (λ { (0 , ϕ)     ρ' → ρ'
-  --     ; (suc k , ϕ) ρ' → {!!}})
-  --   (λ _ → squash₁)
-  --   σ
+-- climb down from m to o
 
+_↙_ : FS.Fin (suc n) → FS.Fin (suc n) → Sym n
+m ↙ o = rev (o ↗ m)
 
-  -- factorise : {n : ℕ} → (σ : Sym (suc n)) → Σ (Sym n) λ ρ → σ ≡ ↑ ρ ++ sorry -- {!0 ↗ (apZero σ .fst)!}
-  -- factorise = sorry
+-- climb up or down
+
+walk : FS.Fin (suc n) → FS.Fin (suc n) → Sym n
+walk m o = m ↗ o ++ m ↙ o
+
+private
+  _ : _↗_ {3} 0 3 ≡ [ 0 ⨾ 1 ⨾ 2 ]
+  _ = refl
+
+  _ : _↙_ {3} 3 1 ≡ [ 2 ⨾ 1 ]
+  _ = refl
+
+  _ : walk {3} 1 3 ≡ [ 1 ⨾ 2 ]
+  _ = refl
+
+  _ : walk {3} 3 1 ≡ [ 2 ⨾ 1 ]
+  _ = refl
+
+  _ : _↗_ {3} 0 3 ! 0 ≡ 3
+  _ = refl
+
+!-walk : (m o : FS.Fin (suc n)) → walk m o ! m ≡ o
+!-walk = sorry -- TODO
+
+↗-refl : (m : FS.Fin (suc n)) → m ↗ m ≡ nil
+↗-refl fzero = refl
+↗-refl {suc n} (fsuc m) = ap ↑ (↗-refl m)
+
+walk-via-fzero : (m o : FS.Fin (suc n)) → m ↙ fzero ++ fzero ↗ o ≡ walk m o
+walk-via-fzero = sorry -- TODO
+
+residual : Fin (suc n) → FS.Fin (suc (suc n)) → Sym n
+residual = sorry -- TODO

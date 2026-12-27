@@ -34,6 +34,17 @@ open import Cubical.Data.Empty hiding ( elim ; rec ) public
 open import Cubical.Data.Nat.Order.Inductive public
 open import Cubical.Data.Nat.Order public
 open import Cubical.Relation.Binary public
+open import Cubical.Data.Nat.Literals using ( HasFromNat )
+
+-- literals for FS
+
+fromℕ≤ᵗFS : (m n : ℕ) → m ≤ᵗ n → FS.Fin (suc n)
+fromℕ≤ᵗFS zero n _ = FS.fzero
+fromℕ≤ᵗFS (suc m) (suc n) ϕ = FS.fsuc (fromℕ≤ᵗFS m n ϕ)
+
+instance
+  fromNatFS : {n : ℕ} → HasFromNat (FS.Fin (suc n))
+  fromNatFS {n} = record { Constraint = _≤ᵗ n ; fromNat = λ m ⦃ ϕ ⦄ → fromℕ≤ᵗFS m n ϕ }
 
 -- universe levels
 variable

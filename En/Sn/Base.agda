@@ -8,6 +8,7 @@ private
     n : ℕ
 
 infixr 30 _::_
+infixl 28 _::ʳ_
 infixr 20 _++_
 
 -- Coxeter presentation of the symmetric group on suc n points
@@ -20,7 +21,12 @@ data Sym (n : ℕ) : Type where
   braid : (k l : Fin n) → suc (k .fst) ≡ l .fst → (σ : Sym n) → l :: k :: l :: σ ≡ k :: l :: k :: σ
   trunc : isSet (Sym n)
 
-pattern [_] k = k :: nil
+pattern [_] a = a :: nil
+pattern [_⨾_] a b = a :: b :: nil
+pattern [_⨾_⨾_] a b c = a :: b :: c :: nil
+pattern [_⨾_⨾_⨾_] a b c d = a :: b :: c :: d :: nil
+pattern [_⨾_⨾_⨾_⨾_] a b c d e = a :: b :: c :: d :: e :: nil
+pattern [_⨾_⨾_⨾_⨾_⨾_] a b c d e f = a :: b :: c :: d :: e :: f :: nil
 
 module SymElimSet {ℓ} {n : ℕ} (P : Sym n → Type ℓ)
   (nil* : P nil)
@@ -72,3 +78,6 @@ _++_ : Sym n → Sym n → Sym n
     (λ k l p τ → braid k l p τ)
     (λ _ → trunc)
     σ
+
+_::ʳ_ : Sym n → Fin n → Sym n
+σ ::ʳ k = σ ++ [ k ]
