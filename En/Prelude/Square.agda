@@ -108,7 +108,7 @@ module _ where
   □∙→□-slide : (W : □Wormhole p q r s p' q' r' s') (S : Square∙ p q r s)
     → □∙→□ {p = p'} {q = q'} {r = r'} {s = s'} (□∙-slide W S)
     ≡ □-slide W (□∙→□ {p = p} {q = q} {r = r} {s = s} S)
-  □∙→□-slide W S = sorry -- TODO: □∙→□ is natural in the wormhole (□∙→□-slide)
+  □∙→□-slide W S = sym (□-slide-uniq W (λ i j k → □∙→□ (λ l m → □∙-slide-fill W S l m k) i j))
 
 □-inv : {a b c : A} (p : a ≡ b) (q : c ≡ a) → Square p q (q ⁻¹) (p ⁻¹)
 □-inv p q = compPath→Square (lCancel q ∙ sym (rCancel p))
