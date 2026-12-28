@@ -1,12 +1,12 @@
 module En.Equiv where
 
 open import En.Prelude
+open import En.Prelude.Base
 open import Cubical.Functions.Surjection
 open import En.Univ.Fam
 open import En.BAut
 open import En.UFin.Base
 open import En.UFin.Properties using ( UFin≃ΣBAut )
-open import En.HigherGroup
 open import En.SMG.Free
 open import En.FSMG.Base using ( FSMG )
 open import En.FSMG.Properties using ( isFreeFSMG )
@@ -14,7 +14,6 @@ open import En.SList.Base
 open import En.SList.Properties using ( isFreeSList )
 open import En.SList.Sym
 open import En.SList.Concrete
-open import En.Sn.Concrete
 open import En.PList.Base
 open import En.PList.Properties
 open import En.Bag.Base
@@ -27,13 +26,28 @@ FSMG≃SList = freeSMG≃ isFreeFSMG isFreeSList
 -- external proof using groupoid quotients
 
 module Abstract {A : Type ℓ} where
+  open import En.GroupAction
+  open import En.Sn.Completeness
+  open import En.Sn.Permutation
+  open import Cubical.Algebra.SymmetricGroup
 
   -- change of group from coxeter presentation to permutations
 
   Vec//𝔖≃Vec//Aut : Vec//𝔖 A ≃ Vec//Aut A
-  Vec//𝔖≃Vec//Aut = sorry
-    -- TODO: change of group 𝔖 to Aut (Vec//𝔖≃Vec//Aut)
-    --  WreathGroupoid≃ along 𝔖≃Aut, from completeness of the coxeter presentation
+  Vec//𝔖≃Vec//Aut =
+    let φ : {m : ℕ} → Action (FinSymGroup m) (FS.Fin m)
+        φ {m} = autAction (FS.Fin m) FS.isSetFin
+        e : {m : ℕ} → A ≀ restrictAction (𝔖→AutHom m) φ ≃ (A ≀ φ)
+        e {m} = WreathGroupoid≃ 𝔖≃Aut (action (λ x y → {!(–> y) x!}) {!!} {!!}) A
+
+    in
+      {!!}
+
+
+
+
+
+
 
   -- vectors up to automorphisms are lists up to permutation
 
@@ -78,6 +92,8 @@ module Abstract {A : Type ℓ} where
 -- internal proof using actions of concrete groups
 
 module Concrete {A : Type ℓ} where
+  open import En.Sn.Concrete
+  open import En.HigherGroup
 
   -- labellings of shapes of the automorphism groups
 

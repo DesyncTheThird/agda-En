@@ -160,8 +160,21 @@ module _ {G H : Group ℓ} {Y : Type ℓ'} (ψ : GroupEquiv G H) (φG : Action G
 
   ActionGroupoid≃ : ActionGroupoid φG ≃ ActionGroupoid φH
   ActionGroupoid≃ =
-    //-cong (isTransActionRel φG) (isTransActionRel φH) (λ {x} {y} → ActionRel≃ {x} {y})
-      (λ r s → sorry)
+    //-cong (isTransActionRel φG) (isTransActionRel φH) (λ {x} {y} → ActionRel≃ {x} {y}) ϕ
+    where ϕ : {a b c : Y} (r : ActionRel φG a b) → (s : ActionRel φG b c) → –> ActionRel≃ (isTransActionRel φG a b c r s) ≡ isTransActionRel φH a b c (–> ActionRel≃ r) (–> ActionRel≃ s)
+          ϕ {a} {b} {c} r s =
+            –> ActionRel≃ (isTransActionRel φG a b c r s)
+              ≡⟨ {!!} ⟩
+            isTransActionRel φH a b c (–> ActionRel≃ r) (–> ActionRel≃ s) ∎
+
+
+
+
+
+
+
+
+
       -- TODO: ActionRel≃ preserves composition (ActionGroupoid≃)
       --  from pres· of ψ and naturality of h
 
