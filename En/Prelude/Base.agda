@@ -68,6 +68,9 @@ _≅_ = Iso
 <– : ∀ {ℓ ℓ'} {A : Type ℓ} {B : Type ℓ'} → A ≃ B → B → A
 <– = invEq
 
+–>-∘ₑ : ∀ {ℓ ℓ' ℓ''} {A : Type ℓ} {B : Type ℓ'} {C : Type ℓ''} → (e₁ : A ≃ B) → (e₂ : B ≃ C) → (–> (e₁ ∙ₑ e₂)) ≡ (–> e₂) ∘ (–> e₁)
+–>-∘ₑ e₁ e₂ = refl
+
 -- inverse of an equivalence
 infix 40 _⁻¹ₑ
 _⁻¹ₑ : ∀ {ℓ ℓ'} {A : Type ℓ} {B : Type ℓ'} → A ≃ B → B ≃ A

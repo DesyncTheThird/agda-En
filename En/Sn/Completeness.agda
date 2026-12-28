@@ -5,6 +5,7 @@ open import Cubical.Data.Sum using ( isEmbedding-inr )
 open import Cubical.Data.Unit using ( Unit )
 open import Cubical.Functions.Embedding using ( isEmbedding→Inj )
 open import Cubical.HITs.PropositionalTruncation as PT
+open import Cubical.Functions.Embedding
 open import Cubical.Algebra.Group.Morphisms
 open import Cubical.Algebra.SymmetricGroup
 open import En.Prelude.Except
@@ -80,6 +81,13 @@ private
   _ : word (Sym→Aut {2} [ 1 ⨾ 0 ⨾ 1 ]) ≡ [ 1 ⨾ 0 ⨾ 1 ]
   _ = refl
 
+private
+  _ : _↗_ {9} 0 4 ! fsuc 5 ≡ 6
+  _ = refl
+
+  _ : punchIn {9} 4 5 ≡ 6
+  _ = refl
+
 !-↗-fsuc : (m : FS.Fin (suc n)) (o : FS.Fin n)
   → 0 ↗ m ! fsuc o ≡ punchIn m o
 !-↗-fsuc fzero o = refl
@@ -90,15 +98,35 @@ private
   fsuc (punchIn m o) ∎
 
 !-word : (e : Aut (FS.Fin (suc n))) (m : FS.Fin (suc n)) → word e ! m ≡ –> e m
-!-word {zero} e m = ap (λ e → –> e m) (isContrAutFin1 .snd e)
+!-word {zero} e m =
+  ap (λ e → –> e m) (isContrAutFin1 .snd e)
+
 !-word {suc n} e fzero =
-  (↑ (word (Aut↓ e)) ++ 0 ↗ (–> e 0)) ! 0 ≡⟨ !-++ (↑ (word (Aut↓ e))) (0 ↗ (–> e 0)) 0 ⟩
-  0 ↗ –> e 0 ! ↑ (word (Aut↓ e)) ! 0 ≡⟨ sorry ⟩
+  (↑ ρ ++ 0 ↗ (–> e 0)) ! 0 ≡⟨ !-++ (↑ ρ) (0 ↗ –> e 0) 0 ⟩
+  (0 ↗ (–> e 0)) ! ↑ ρ ! 0 ≡⟨ ap (0 ↗ –> e 0 !_) (!-↑-fzero ρ) ⟩
+  (0 ↗ (–> e 0)) ! 0 ≡⟨ !-enum (–> e 0) ⟩
   –> e 0 ∎
+  where ρ = word (Aut↓ e)
+
 !-word {suc n} e (fsuc m) =
-  (↑ (word (Aut↓ e)) ++ 0 ↗ (–> e 0)) ! fsuc m ≡⟨ sorry ⟩
-  punchIn (–> e 0) (–> (Aut↓ e) m) ≡⟨ sorry ⟩
+  (↑ ρ ++ 0 ↗ (–> e 0)) ! fsuc m ≡⟨ !-++ (↑ ρ) (0 ↗ –> e 0) (fsuc m) ⟩
+  (0 ↗ (–> e 0)) ! ↑ ρ ! fsuc m ≡⟨ ap ((0 ↗ (–> e 0)) !_) (!-↑-fsuc ρ m) ⟩
+  (0 ↗ (–> e 0)) ! fsuc (ρ ! m) ≡⟨ !-↗-fsuc (–> e 0) (ρ ! m) ⟩
+  punchIn (–> e 0) (ρ ! m) ≡⟨ ap (punchIn (–> e 0)) ρ-! ⟩
+  punchIn (–> e 0) (–> (Aut↓ e) m) ≡⟨ refl ⟩
+  punchIn (–> e 0) (–> (punchOutEquiv 0 ⁻¹ₑ ∙ₑ ∖-cong e 0 ∙ₑ punchOutEquiv (–> e 0)) m) ≡⟨ ap (λ f → punchIn (–> e 0) (f m)) (–>-∘ₑ (punchOutEquiv 0 ⁻¹ₑ) (∖-cong e 0 ∙ₑ punchOutEquiv (–> e 0))) ⟩
+  punchIn (–> e 0) ((–> (∖-cong e 0 ∙ₑ punchOutEquiv (–> e 0)) ∘ –> (punchOutEquiv 0 ⁻¹ₑ)) m) ≡⟨ refl ⟩
+  punchIn (–> e 0) ((–> (punchOutEquiv (–> e 0)) ∘ –> (∖-cong e 0) ∘ –> (punchOutEquiv 0 ⁻¹ₑ)) m) ≡⟨ refl ⟩
+  punchIn (–> e 0) (–> (punchOutEquiv (–> e 0)) (–> (∖-cong e 0) (–> (punchOutEquiv 0 ⁻¹ₑ) m))) ≡⟨ refl ⟩
+  punchIn (–> e 0) (–> (punchOutEquiv (–> e 0)) (–> (∖-cong e 0) (punchIn 0 m , punchIn-≢ 0 m))) ≡⟨ refl ⟩
+  punchIn (–> e 0) (–> (punchOutEquiv (–> e 0)) ((–> e (punchIn 0 m)) , λ ϕ → punchIn-≢ 0 m (isEmbedding→Inj (isEquiv→isEmbedding (e .snd)) 0 (punchIn 0 m) ϕ))) ≡⟨ refl ⟩
+  punchIn (–> e 0) (punchOut (–> e 0) (–> e (punchIn 0 m)) λ ϕ → punchIn-≢ 0 m (isEmbedding→Inj (isEquiv→isEmbedding (e .snd)) 0 (punchIn 0 m) ϕ)) ≡⟨ punchIn∘Out (–> e 0) (–> e (punchIn 0 m)) _ ⟩
+  (–> e (punchIn 0 m)) ≡⟨ refl ⟩
   –> e (fsuc m) ∎
+  where
+    ρ = word (Aut↓ e)
+    ρ-! : ρ ! m ≡ –> (Aut↓ e) m
+    ρ-! = !-word (Aut↓ e) m
 
 Sym≃Aut : GroupEquiv (CoxeterGroup n) (FinSymGroup (suc n))
 Sym≃Aut .fst = isoToEquiv (iso Sym→Aut word
