@@ -261,7 +261,8 @@ module _ where
       t' : f' ≡ e'
       u' : a' ≡ f'
 
+  open ⬡Wormhole
   ⬡∙→⬡₀₁₃₄-slide : (W : ⬡Wormhole p q r s t u p' q' r' s' t' u') (H : Hexagon∙ p q r s t u)
     → ⬡∙→⬡₀₁₃₄ {p = p'} {q'} {r'} {s'} {t'} {u'} (⬡∙-slide W H)
     ≡ □-slide (⬡₀₁₃₄worm W) (⬡∙→⬡₀₁₃₄ {p = p} {q = q} {r = r} {s = s} {t = t} {u = u} H)
-  ⬡∙→⬡₀₁₃₄-slide W H = sorry -- TODO: ⬡∙→⬡₀₁₃₄ is natural in the wormhole (⬡∙→⬡₀₁₃₄-slide)
+  ⬡∙→⬡₀₁₃₄-slide W H = sym (□-slide-uniq (⬡₀₁₃₄worm W) (λ i j k → ⬡∙→⬡₀₁₃₄ (λ l m → ⬭-slide-fill (⬡∙worm W) H l m k) i j))
