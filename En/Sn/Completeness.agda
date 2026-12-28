@@ -38,11 +38,28 @@ faithful {zero} σ H =
 faithful {suc n} σ H =
   PT.rec
     (trunc σ nil)
-    (λ (ρ , ϕ) → ϕ ∙ ap ↑ (faithful ρ sorry))
+    (λ (ρ , ϕ) → ϕ ∙ ap ↑ (faithful ρ (λ m → fsuc-inj (ρ ! m) m (
+      fsuc (ρ ! m) ≡⟨ sorry ⟩
+      ↑ ρ ! fsuc m ≡⟨ sorry ⟩
+      σ ! fsuc m ≡⟨ sorry ⟩
+      fsuc m ∎))))
     (factor-↑ σ (H 0))
 
 !-inj : (σ ρ : Sym n) → (∀ (m : FS.Fin (suc n)) → σ ! m ≡ ρ ! m) → σ ≡ ρ
-!-inj = sorry
+!-inj {n} σ ρ H =
+  σ ≡⟨ sorry ⟩
+  σ ++ nil ≡⟨ sorry ⟩
+  σ ++ (rev ρ ++ ρ) ≡⟨ sorry ⟩
+  (σ ++ rev ρ) ++ ρ ≡⟨ sorry ⟩
+  ρ ∎
+  where
+    ϕ : ∀ (m : FS.Fin (suc n)) → (σ ++ rev ρ) ! m ≡ m
+    ϕ m =
+      (σ ++ rev ρ) ! m ≡⟨ sorry ⟩
+      rev ρ ! σ ! m ≡⟨ sorry ⟩
+      rev ρ ! ρ ! m ≡⟨ sorry ⟩
+      (ρ ++ rev ρ) ! m ≡⟨ sorry ⟩
+      m ∎
 
 -- every permutation has a word
 
@@ -61,10 +78,22 @@ private
   _ = refl
 
 !-↗-fsuc : (m : FS.Fin (suc n)) (o : FS.Fin n) → 0 ↗ m ! fsuc o ≡ punchIn m o
-!-↗-fsuc = sorry
+!-↗-fsuc fzero o = sorry
+!-↗-fsuc {suc n} (fsuc m) fzero = sorry
+!-↗-fsuc {suc n} (fsuc m) (fsuc o) =
+  ↑ (0 ↗ m) ! fsuc (fsuc o) ≡⟨ sorry ⟩
+  fsuc (0 ↗ m ! fsuc o) ≡⟨ sorry ⟩
+  fsuc (punchIn m o) ∎
 
 !-word : (e : Aut (FS.Fin (suc n))) (m : FS.Fin (suc n)) → word e ! m ≡ –> e m
-!-word = sorry
+!-word {zero} e m = sorry
+!-word {suc n} e fzero =
+  (↑ (word (Aut↓ e)) ++ 0 ↗ (–> e 0)) ! 0 ≡⟨ sorry ⟩
+  –> e 0 ∎
+!-word {suc n} e (fsuc m) =
+  (↑ (word (Aut↓ e)) ++ 0 ↗ (–> e 0)) ! fsuc m ≡⟨ sorry ⟩
+  punchIn (–> e 0) (–> (Aut↓ e) m) ≡⟨ sorry ⟩
+  –> e (fsuc m) ∎
 
 Sym≃Aut : GroupEquiv (CoxeterGroup n) (FinSymGroup (suc n))
 Sym≃Aut .fst = isoToEquiv (iso Sym→Aut word
