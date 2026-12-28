@@ -232,17 +232,28 @@ compSMG*Fun*Sq {A = A} {A*} {B} {B*} {C} {C*} {f} {g} F G = H
 
   H-α₌ : (X Y Z : A)
       → g (f (X A.⊗ Y)) C.⊗ g (f Z) ≡ g (f X) C.⊗ g (f (Y A.⊗ Z))
-  H-α₌ X Y Z = sym (G.-⊗ (f (X A.⊗ Y)) (f Z))
-           ∙∙ ap g (F.-α₌ X Y Z)
-           ∙∙ G.-⊗ (f X) (f (Y A.⊗ Z))
+  H-α₌ X Y Z = sym (H-⊗ (X A.⊗ Y) Z)
+               ∙∙ ap (λ x → g (f x)) (A.α X Y Z)
+               ∙∙ H-⊗ X (Y A.⊗ Z)
+
+  H-α₁ : (X Y Z : A)
+    → Square (H-⊗ (X A.⊗ Y) Z) (H-⊗ X (Y A.⊗ Z))
+             (ap (λ x → g (f x)) (A.α X Y Z)) (H-α₌ X Y Z)
+  H-α₁ X Y Z = ∙∙-fill₅₀₃₄ (sym (H-⊗ (X A.⊗ Y) Z))
+                 (ap (λ x → g (f x)) (A.α X Y Z))
+                 (sym (H-⊗ X (Y A.⊗ Z)))
 
   P : (X Y Z : A)
     → PathP (λ k → G.-⊗ (f (X A.⊗ Y)) (f Z) k ≡ G.-⊗ (f X) (f (Y A.⊗ Z)) k)
             (ap g (F.-α₌ X Y Z)) (H-α₌ X Y Z)
-  P X Y Z k i = doubleCompPath-filler
-                  (sym (G.-⊗ (f (X A.⊗ Y)) (f Z)))
-                  (ap g (F.-α₌ X Y Z))
-                  (G.-⊗ (f X) (f (Y A.⊗ Z))) k i
+  P X Y Z k i =
+    hcomp (λ m → λ { (i = i0) → compPath-filler' (ap g (F.-⊗ (X A.⊗ Y) Z))
+                                  (G.-⊗ (f (X A.⊗ Y)) (f Z)) (~ m) k
+                   ; (i = i1) → compPath-filler' (ap g (F.-⊗ X (Y A.⊗ Z)))
+                                  (G.-⊗ (f X) (f (Y A.⊗ Z))) (~ m) k
+                   ; (k = i0) → g (F.-α₁ X Y Z i m)
+                   ; (k = i1) → H-α₌ X Y Z i })
+          (H-α₁ X Y Z i k)
 
   Q : (X Y Z : A)
     → Square (ap (λ W → g W C.⊗ g (f Z)) (F.-⊗ X Y))
@@ -297,8 +308,13 @@ compSMG*Fun*Sq {A = A} {A*} {B} {B*} {C} {C*} {f} {g} F G = H
   H .-𝕀 = H-𝕀
   H .-⊗ = H-⊗
   H .-α₌ = H-α₌
-  H .-α₁ X Y Z i = ap g (F.-α₁ X Y Z i) ∙ (λ k → P X Y Z k i)
-  H .-α₂ X Y Z = □-slide (H-α₂-□Wormhole X Y Z) (λ i → Q X Y Z i ∙ G.-α₂ (f X) (f Y) (f Z) i)
+  H .-α₁ = H-α₁
+  H .-α₂ X Y Z i j = 
+    hcomp (λ k → λ { (i = i0) → ap-∙ (C._⊗ g (f Z)) (ap g (F.-⊗ X Y)) (G.-⊗ (f X) (f Y)) (~ k) j
+                   ; (i = i1) → ap-∙ (g (f X) C.⊗_) (ap g (F.-⊗ Y Z)) (G.-⊗ (f Y) (f Z)) (~ k) j
+                   ; (j = i0) → H-α₌ X Y Z i
+                   ; (j = i1) → C.α (g (f X)) (g (f Y)) (g (f Z)) i })
+          ((Q X Y Z i ∙ G.-α₂ (f X) (f Y) (f Z) i) j)
   H .-Λ X i j =
     hcomp (λ k → λ { (i = i0) → H-⊗ A.𝕀 X j
                    ; (i = i0) → H-⊗ A.𝕀 X j
