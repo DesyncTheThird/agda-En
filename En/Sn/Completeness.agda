@@ -112,21 +112,36 @@ private
   where ρ = word (Aut↓ e)
 
 !-word {suc n} e (fsuc m) =
-  (↑ ρ ++ 0 ↗ (–> e 0)) ! fsuc m ≡⟨ !-++ (↑ ρ) (0 ↗ –> e 0) (fsuc m) ⟩
-  (0 ↗ (–> e 0)) ! ↑ ρ ! fsuc m ≡⟨ ap ((0 ↗ (–> e 0)) !_) (!-↑-fsuc ρ m) ⟩
-  (0 ↗ (–> e 0)) ! fsuc (ρ ! m) ≡⟨ !-↗-fsuc (–> e 0) (ρ ! m) ⟩
-  punchIn (–> e 0) (ρ ! m) ≡⟨ ap (punchIn (–> e 0)) ρ-! ⟩
-  punchIn (–> e 0) (–> (Aut↓ e) m) ≡⟨ refl ⟩
-  punchIn (–> e 0) (–> (punchOutEquiv 0 ⁻¹ₑ ∙ₑ ∖-cong e 0 ∙ₑ punchOutEquiv (–> e 0)) m) ≡⟨ ap (λ f → punchIn (–> e 0) (f m)) (–>-∘ₑ (punchOutEquiv 0 ⁻¹ₑ) (∖-cong e 0 ∙ₑ punchOutEquiv (–> e 0))) ⟩
-  punchIn (–> e 0) ((–> (∖-cong e 0 ∙ₑ punchOutEquiv (–> e 0)) ∘ –> (punchOutEquiv 0 ⁻¹ₑ)) m) ≡⟨ refl ⟩
-  punchIn (–> e 0) ((–> (punchOutEquiv (–> e 0)) ∘ –> (∖-cong e 0) ∘ –> (punchOutEquiv 0 ⁻¹ₑ)) m) ≡⟨ refl ⟩
-  punchIn (–> e 0) (–> (punchOutEquiv (–> e 0)) (–> (∖-cong e 0) (–> (punchOutEquiv 0 ⁻¹ₑ) m))) ≡⟨ refl ⟩
-  punchIn (–> e 0) (–> (punchOutEquiv (–> e 0)) (–> (∖-cong e 0) (punchIn 0 m , punchIn-≢ 0 m))) ≡⟨ refl ⟩
-  punchIn (–> e 0) (–> (punchOutEquiv (–> e 0)) ((–> e (punchIn 0 m)) , λ ϕ → punchIn-≢ 0 m (isEmbedding→Inj (isEquiv→isEmbedding (e .snd)) 0 (punchIn 0 m) ϕ))) ≡⟨ refl ⟩
-  punchIn (–> e 0) (punchOut (–> e 0) (–> e (punchIn 0 m)) λ ϕ → punchIn-≢ 0 m (isEmbedding→Inj (isEquiv→isEmbedding (e .snd)) 0 (punchIn 0 m) ϕ)) ≡⟨ punchIn∘Out (–> e 0) (–> e (punchIn 0 m)) _ ⟩
-  (–> e (punchIn 0 m)) ≡⟨ refl ⟩
+  (↑ ρ ++ 0 ↗ (–> e 0)) ! fsuc m
+    ≡⟨ !-++ (↑ ρ) (0 ↗ –> e 0) (fsuc m) ⟩
+  (0 ↗ (–> e 0)) ! ↑ ρ ! fsuc m
+    ≡⟨ ap ((0 ↗ (–> e 0)) !_) (!-↑-fsuc ρ m) ⟩
+  (0 ↗ (–> e 0)) ! fsuc (ρ ! m)
+    ≡⟨ !-↗-fsuc (–> e 0) (ρ ! m) ⟩
+  punchIn (–> e 0) (ρ ! m)
+    ≡⟨ ap (punchIn (–> e 0)) ρ-! ⟩
+  punchIn (–> e 0) (–> (Aut↓ e) m)
+    ≡⟨ refl ⟩
+  punchIn (–> e 0) (–> (punchOutEquiv 0 ⁻¹ₑ ∙ₑ ∖-cong e 0 ∙ₑ punchOutEquiv (–> e 0)) m)
+    ≡⟨ refl ⟩
+  punchIn (–> e 0) ((–> (∖-cong e 0 ∙ₑ punchOutEquiv (–> e 0)) ∘ –> (punchOutEquiv 0 ⁻¹ₑ)) m)
+    ≡⟨ refl ⟩
+  punchIn (–> e 0) ((–> (punchOutEquiv (–> e 0)) ∘ –> (∖-cong e 0) ∘ –> (punchOutEquiv 0 ⁻¹ₑ)) m)
+    ≡⟨ refl ⟩
+  punchIn (–> e 0) (–> (punchOutEquiv (–> e 0)) (–> (∖-cong e 0) (–> (punchOutEquiv 0 ⁻¹ₑ) m)))
+    ≡⟨ refl ⟩
+  punchIn (–> e 0) (–> (punchOutEquiv (–> e 0)) (–> (∖-cong e 0) (punchIn 0 m , punchIn-≢ 0 m)))
+    ≡⟨ refl ⟩
+  punchIn (–> e 0) (–> (punchOutEquiv (–> e 0)) ((–> e (punchIn 0 m)) , ψ))
+    ≡⟨ refl ⟩
+  punchIn (–> e 0) (punchOut (–> e 0) (–> e (punchIn 0 m)) ψ)
+    ≡⟨ punchIn∘Out (–> e 0) (–> e (punchIn 0 m)) ψ ⟩
+  –> e (punchIn 0 m)
+    ≡⟨ refl ⟩
   –> e (fsuc m) ∎
   where
+    ψ : ¬ –> e 0 ≡ –> e (punchIn 0 m)
+    ψ ϕ = punchIn-≢ 0 m (isEmbedding→Inj (isEquiv→isEmbedding (e .snd)) 0 (punchIn 0 m) ϕ)
     ρ = word (Aut↓ e)
     ρ-! : ρ ! m ≡ –> (Aut↓ e) m
     ρ-! = !-word (Aut↓ e) m
