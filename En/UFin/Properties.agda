@@ -48,6 +48,14 @@ Fin≃→≡ e = cardEquiv (FinU _) (FinU _) ∣ e ∣₁
 isContrAutFin0 : isContr (Aut (Fin 0))
 isContrAutFin0 = idEquiv _ , λ e → equivEq (funExt λ ())
 
+-- isContr→isContrAut
+
+isContrAutFin1 : isContr (Aut (Fin 1))
+isContrAutFin1 = idEquiv _ , λ e@(f , _) → equivEq (H f)
+  where
+   H : (g : Fin 1 → Fin 1) → idfun _ ≡ g
+   H g = funExt (λ {fzero → FS.isContrSumFin1 .snd (g fzero)})
+
 module _ {ℓ ℓ' ℓ''} {A : Type ℓ} {B : Type ℓ'} {C : Type ℓ''} where
 
   ×-distribˡ≃ : A × (B ⊎ C) ≃ (A × B) ⊎ (A × C)
