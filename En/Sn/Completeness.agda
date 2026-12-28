@@ -146,8 +146,17 @@ private
     ρ-! : ρ ! m ≡ –> (Aut↓ e) m
     ρ-! = !-word (Aut↓ e) m
 
-Sym≃Aut : GroupEquiv (CoxeterGroup n) (FinSymGroup (suc n))
-Sym≃Aut .fst = isoToEquiv (iso Sym→Aut word
-  (λ e → equivEq (funExt (!-word e)))
-  (λ σ → !-inj (word (Sym→Aut σ)) σ (!-word (Sym→Aut σ))))
-Sym≃Aut .snd = Sym→AutHom .snd
+Sym≃Aut : Sym n ≃ Aut (FS.Fin (suc n))
+Sym≃Aut = isoToEquiv (iso Sym→Aut word (λ π → equivEq (funExt (!-word π))) (λ σ → !-inj (word (Sym→Aut σ)) σ (!-word (Sym→Aut σ))))
+
+Cox≃Aut : GroupEquiv (CoxeterGroup n) (FinSymGroup (suc n))
+Cox≃Aut .fst = Sym≃Aut
+Cox≃Aut .snd = Sym→AutHom .snd
+
+-- the elusive 𝔫𝔣
+𝔫𝔣 : Sym n → Sym n
+𝔫𝔣 = (<– Sym≃Aut) ∘ (–> Sym≃Aut)
+
+private
+  _ : 𝔫𝔣 {9} [ 1 ⨾ 4 ⨾ 6 ⨾ 7 ⨾ 4 ⨾ 1 ] ≡ [ 6 ⨾ 7 ]
+  _ = refl
