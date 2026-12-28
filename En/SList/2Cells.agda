@@ -288,5 +288,5 @@ module _ (X Y Z : SList A) where
 
 module _ (X Y : SList A) where
 
-  ++-β² : ++-β X Y ≡ sym (++-β Y X)
-  ++-β² = □-uniq₁ (++-β-β▸* Y X) (□-symᵢ (++-β-β▸* X Y) □∙₃⬭ sym (β▸*² X Y nil))
+  ++-β² : ++-β Y X ≡ sym (++-β X Y)
+  ++-β² = □-uniq₁ (++-β-β▸* X Y) (□-symᵢ (++-β-β▸* Y X) □∙₃⬭ sym (β▸*² X Y nil))

@@ -96,7 +96,7 @@ record SListAlg {ℓ ℓ'} (A : Type ℓ) (C : Type ℓ') : Type (ℓ-max ℓ �
     ε : C
     _▸_ : A → C → C
     σ : (x y : A) (w : C) → x ▸ y ▸ w ≡ y ▸ x ▸ w
-    σ² : (x y : A) (w : C) → σ x y w ≡ sym (σ y x w)
+    σ² : (x y : A) (w : C) → σ y x w ≡ sym (σ x y w)
     yb : (x y z : A) (w : C)
       → Hexagon (σ x y (z ▸ w)) (ap (y ▸_) (σ x z w)) (σ y z (x ▸ w))
           (ap (z ▸_) (σ x y w)) (σ x z (y ▸ w)) (ap (x ▸_) (σ y z w))

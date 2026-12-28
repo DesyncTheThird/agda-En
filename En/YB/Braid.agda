@@ -190,7 +190,7 @@ module Braid {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
         σ▸* x (y :: ys) w
           ≡⟨ σ▸*-cons x y ys w ⟩
         σ▸*∷ x y (σ▸* x ys w)
-          ≡⟨ (λ i → σ² x y (ys ▸* w) i ∙ ap (y ▸_) (p i)) ⟩
+          ≡⟨ (λ i → σ² y x (ys ▸* w) i ∙ ap (y ▸_) (p i)) ⟩
         sym (σ y x (ys ▸* w)) ∙ sym (ap (y ▸_) (β▸* ys (x :: nil) w))
           ≡⟨ sym (sym-∙ (ap (y ▸_) (β▸* ys (x :: nil) w)) (σ y x (ys ▸* w))) ⟩
         sym (ap (y ▸_) (β▸* ys (x :: nil) w) ∙ σ y x (ys ▸* w))
@@ -271,26 +271,26 @@ module Braid {ℓ ℓ'} {A : Type ℓ} {C : Type ℓ'} (C* : YBAct A C) where
           isGpd
 
   opaque
-    β▸*² : (xs ys : SList A) (w : C) → β▸* xs ys w ≡ sym (β▸* ys xs w)
+    β▸*² : (xs ys : SList A) (w : C) → β▸* ys xs w ≡ sym (β▸* xs ys w)
     β▸*² xs ys w =
-      SListRec2Paths.rec _ _ (λ xs → β▸* xs ys w) (λ xs → sym (β▸* ys xs w))
-        (β▸*-nil ys w ∙ sym (ap sym (β▸*-nil-right ys w)))
-        (λ x {xs} p →
-          β▸* (x :: xs) ys w
-            ≡⟨ β▸*-cons x xs ys w ⟩
-          ap (x ▸_) (β▸* xs ys w) ∙ σ▸* x ys (xs ▸* w)
-            ≡⟨ (λ i → ap (x ▸_) (p i) ∙ σ▸*-inv x ys (xs ▸* w) i) ⟩
-          sym (ap (x ▸_) (β▸* ys xs w)) ∙ sym (β▸* ys (x :: nil) (xs ▸* w))
-            ≡⟨ sym (sym-∙ (β▸* ys (x :: nil) (xs ▸* w)) (ap (x ▸_) (β▸* ys xs w))) ⟩
-          sym (β▸* ys (x :: nil) (xs ▸* w) ∙ ap (x ▸_) (β▸* ys xs w))
-            ≡⟨ ap sym (sym (β▸*-++-[-] x xs ys)) ⟩
-          sym (β▸* ys (x :: xs) w)
-          ∎)
+      SListRec2Paths.rec _ _ (λ ys → β▸* ys xs w) (λ ys → sym (β▸* xs ys w))
+        (β▸*-nil xs w ∙ sym (ap sym (β▸*-nil-right xs w)))
+        (λ y {ys} p →
+          β▸* (y :: ys) xs w
+            ≡⟨ β▸*-cons y ys xs w ⟩
+          ap (y ▸_) (β▸* ys xs w) ∙ σ▸* y xs (ys ▸* w)
+            ≡⟨ ap₂ _∙_ (ap (ap (y ▸_)) p) (σ▸*-inv y xs (ys ▸* w)) ⟩
+          ap (y ▸_) (sym (β▸* xs ys w)) ∙ sym (β▸* xs (y :: nil) (ys ▸* w))
+            ≡⟨ sym (sym-∙ _ _) ⟩
+          sym (β▸* xs (y :: nil) (ys ▸* w) ∙ ap (y ▸_) (β▸* xs ys w))
+            ≡⟨ ap sym (β▸*-++-[-] y xs ys) ⟩
+          sym (β▸* xs (y :: ys) w)
+            ∎)
         isGpd
-        xs
+        ys
       where
-        β▸*-++-[-] : (x : A) (xs ys : SList A)
-          → β▸* ys (x :: xs) w ≡ β▸* ys (x :: nil) (xs ▸* w) ∙ ap (x ▸_) (β▸* ys xs w)
-        β▸*-++-[-] x xs ys = rUnit _ ∙ β▸*-++ ys (x :: nil) xs w ∙ sym (lUnit _)
+        β▸*-++-[-] : (y : A) (xs ys : SList A)
+          → β▸* xs (y :: nil) (ys ▸* w) ∙ ap (y ▸_) (β▸* xs ys w) ≡ β▸* xs (y :: ys) w
+        β▸*-++-[-] y xs ys = lUnit _ ∙ sym (β▸*-++ xs (y :: nil) ys w) ∙ sym (rUnit _)
 
 open Braid public

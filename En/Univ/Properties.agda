@@ -81,7 +81,7 @@ module _ (𝒰 : UUniv ℓ ℓ') (isGroupoidU : isGroupoid (𝒰 .fst .U)) where
     (⬡≃ : (X Y Z : 𝒰.U)
       → α≃ X Y Z ∙ₑ β≃ X (Y ⊗ Z) ∙ₑ α≃ Y Z X
       ≡ (β≃ X Y ⊗≃ idEquiv (𝒰.El Z)) ∙ₑ α≃ Y X Z ∙ₑ (idEquiv (𝒰.El Y) ⊗≃ β≃ X Z))
-    (β²≃ : (X Y : 𝒰.U) → β≃ X Y ∙ₑ β≃ Y X ≡ idEquiv (𝒰.El (X ⊗ Y)))
+    (β²≃ : (X Y : 𝒰.U) → β≃ Y X ∙ₑ β≃ X Y ≡ idEquiv (𝒰.El (Y ⊗ X)))
     where
 
     open CodeSMG (λ X Y → 𝒰.El X ≃ 𝒰.El Y) (λ _ _ → El≡≃ 𝒰) (λ X → idEquiv (𝒰.El X)) _∙ₑ_

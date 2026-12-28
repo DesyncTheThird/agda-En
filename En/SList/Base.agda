@@ -9,7 +9,7 @@ data SList {ℓ} (A : Type ℓ) : Type ℓ where
     _::_ : A → SList A → SList A
 
     swap : (x y : A) (xs : SList A) → x :: (y :: xs) ≡ y :: (x :: xs)
-    swap² : (x y : A) (xs : SList A) → swap x y xs ≡ sym (swap y x xs)
+    swap² : (x y : A) (xs : SList A) → swap y x xs ≡ sym (swap x y xs)
 
     ⬡₌ : (x y z : A) (xs : SList A)
         → x :: (y :: (z :: xs)) ≡ z :: (y :: (x :: xs))
@@ -40,9 +40,9 @@ SList-⬡' : {A : Type ℓ} (x y z : A) (xs : SList A) →
     (ap (y ::_) (swap x z xs))
     (swap x z (y :: xs))
 SList-⬡' x y z xs =
-  □≡ (ap (_∙ ap (x ::_) (swap y z xs)) (sym (swap² y x (z :: xs))))
+  □≡ (ap (_∙ ap (x ::_) (swap y z xs)) (sym (swap² x y (z :: xs))))
      refl
-     (ap (λ b → swap y z (x :: xs) ∙ ap (z ::_) b) (sym (swap² y x xs)))
+     (ap (λ b → swap y z (x :: xs) ∙ ap (z ::_) b) (sym (swap² x y xs)))
      refl
      (SList-⬡ x y z xs)
 
@@ -55,7 +55,7 @@ module SListElim {ℓ ℓ'} {A : Type ℓ} (P : SList A → Type ℓ')
         → PathP (λ i → P (swap x y xs i)) (x ::* (y ::* xs*)) (y ::* (x ::* xs*)))
 
     (swap²* : (x y : A) {xs : SList A} (xs* : P xs)
-        → SquareP (λ i j → P (swap² x y xs i j)) (swap* x y xs*) (symP (swap* y x xs*)) refl refl)
+        → SquareP (λ i j → P (swap² x y xs i j)) (swap* y x xs*) (symP (swap* x y xs*)) refl refl)
 
     (⬡₌* : (x y z : A) {xs : SList A} (xs* : P xs)
         → PathP (λ i → P (⬡₌ x y z xs i)) (x ::* (y ::* (z ::* xs*))) (z ::* (y ::* (x ::* xs*))))
@@ -99,7 +99,7 @@ module SListElimSet {ℓ ℓ'} {A : Type ℓ} (P : SList A → Type ℓ')
     elim : (xs : SList A) → P xs
     elim =
       SListElim.elim P nil* _::*_ swap*
-        (λ x y {xs} xs* → isSet→SquareP (λ i j → is-set* (swap² x y xs i j)) (swap* x y xs*) (symP (swap* y x xs*)) refl refl)
+        (λ x y {xs} xs* → isSet→SquareP (λ i j → is-set* (swap² x y xs i j)) (swap* y x xs*) (symP (swap* x y xs*)) refl refl)
         ⬡₌*
         (λ x y z {xs} xs* → isSet→SquareP (λ i j → is-set* (⬡₁ x y z xs i j)) (symP (swap* x y (z ::* xs*))) (swap* y z (x ::* xs*)) (apP (λ _ → y ::*_) (swap* x z xs*)) (⬡₌* x y z xs*))
         (λ x y z {xs} xs* → isSet→SquareP (λ i j → is-set* (⬡₂ x y z xs i j)) (apP (λ i → _::*_ x) (swap* y z xs*)) (symP (apP (λ _ → z ::*_ ) (swap* x y xs*))) (⬡₌* x y z xs*) λ i → swap* x z (y ::* xs*) i)
@@ -120,7 +120,7 @@ module SListRec {ℓ ℓ'} {A : Type ℓ} {B : Type ℓ'}
     (nil* : B)
     (_::*_ : A → B → B)
     (swap* : (x y : A) (b : B) → x ::* (y ::* b) ≡ y ::* (x ::* b))
-    (swap²* : (x y : A) (b : B) → swap* x y b ≡ sym (swap* y x b))
+    (swap²* : (x y : A) (b : B) → swap* y x b ≡ sym (swap* x y b))
     (⬡₌* : (x y z : A) (b : B) → x ::* (y ::* (z ::* b)) ≡ z ::* (y ::* (x ::* b)))
     (⬡₁* : (x y z : A) (b : B)
         → Square (sym (swap* x y (z ::* b))) (swap* y z (x ::* b)) (ap (y ::*_) (swap* x z b)) (⬡₌* x y z b))
