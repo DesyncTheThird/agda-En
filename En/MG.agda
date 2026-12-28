@@ -1,7 +1,6 @@
 module En.MG where
 
 open import En.Prelude
-import En.SMG as S hiding ( SMG* ; SMG*Fun )
 
 record MG*Sq {ℓ} (El : Type ℓ) : Type ℓ where
   no-eta-equality
@@ -82,56 +81,125 @@ record MG*Fun*Sq {ℓ₁ ℓ₂}
 
 open MG*Fun*Sq public
 
-SMG*Sq→MG*Sq : ∀ {ℓ} {El : Type ℓ} → S.SMG*Sq El → MG*Sq El
-SMG*Sq→MG*Sq B* .𝕀 = B* .S.𝕀
-SMG*Sq→MG*Sq B* ._⊗_ = B* .S._⊗_
-SMG*Sq→MG*Sq B* .α = B* .S.α
-SMG*Sq→MG*Sq B* .Λ = B* .S.Λ
-SMG*Sq→MG*Sq B* .ρ = B* .S.ρ
-SMG*Sq→MG*Sq B* .▽ = B* .S.▽
-SMG*Sq→MG*Sq B* .⬠₌ = B* .S.⬠₌
-SMG*Sq→MG*Sq B* .⬠₁ = B* .S.⬠₁
-SMG*Sq→MG*Sq B* .⬠₂ = B* .S.⬠₂
-SMG*Sq→MG*Sq B* .is-groupoid = B* .S.is-groupoid
-
-SMG*Fun*Sq→MG*Fun*Sq : ∀ {ℓ₁ ℓ₂}
-  {A : Type ℓ₁} {A* : S.SMG*Sq A} {B : Type ℓ₂} {B* : S.SMG*Sq B} {f : A → B}
-  → S.SMG*Fun*Sq A* B* f → MG*Fun*Sq (SMG*Sq→MG*Sq A*) (SMG*Sq→MG*Sq B*) f
-SMG*Fun*Sq→MG*Fun*Sq f* .-𝕀 = f* .S.-𝕀
-SMG*Fun*Sq→MG*Fun*Sq f* .-⊗ = f* .S.-⊗
-SMG*Fun*Sq→MG*Fun*Sq f* .-α₌ = f* .S.-α₌
-SMG*Fun*Sq→MG*Fun*Sq f* .-α₁ = f* .S.-α₁
-SMG*Fun*Sq→MG*Fun*Sq f* .-α₂ = f* .S.-α₂
-SMG*Fun*Sq→MG*Fun*Sq f* .-Λ = f* .S.-Λ
-SMG*Fun*Sq→MG*Fun*Sq f* .-ρ = f* .S.-ρ
-
-module _ {ℓ₁ ℓ₂ ℓ₃}
+compMG*Fun*Sq : ∀ {ℓ₁ ℓ₂ ℓ₃}
   {A : Type ℓ₁} {A* : MG*Sq A}
   {B : Type ℓ₂} {B* : MG*Sq B}
   {C : Type ℓ₃} {C* : MG*Sq C}
   {f : A → B} {g : B → C}
-  (f* : MG*Fun*Sq A* B* f) (g* : MG*Fun*Sq B* C* g) where
+  → MG*Fun*Sq A* B* f → MG*Fun*Sq B* C* g → MG*Fun*Sq A* C* (g ∘ f)
+compMG*Fun*Sq {A = A} {A*} {B} {B*} {C} {C*} {f} {g} F G = H
+  where
+  module A = MG*Sq A*
+  module B = MG*Sq B*
+  module C = MG*Sq C*
+  module F = MG*Fun*Sq F
+  module G = MG*Fun*Sq G
 
-  private
-    module A = MG*Sq A*
-    module C = MG*Sq C*
-    module f* = MG*Fun*Sq f*
-    module g* = MG*Fun*Sq g*
+  H-𝕀 : g (f A.𝕀) ≡ C.𝕀
+  H-𝕀 = ap g F.-𝕀 ∙ G.-𝕀
 
-    gf-⊗ : (X Y : A) → g (f (X A.⊗ Y)) ≡ g (f X) C.⊗ g (f Y)
-    gf-⊗ X Y = ap g (f*.-⊗ X Y) ∙ g*.-⊗ (f X) (f Y)
+  H-⊗ : (X Y : A) → g (f (X A.⊗ Y)) ≡ g (f X) C.⊗ g (f Y)
+  H-⊗ X Y = ap g (F.-⊗ X Y) ∙ G.-⊗ (f X) (f Y)
 
-  compMG*Fun*Sq : MG*Fun*Sq A* C* (g ∘ f)
-  compMG*Fun*Sq .-𝕀 = ap g f*.-𝕀 ∙ g*.-𝕀
-  compMG*Fun*Sq .-⊗ = gf-⊗
-  compMG*Fun*Sq .-α₌ X Y Z = sym (gf-⊗ (X A.⊗ Y) Z) ∙∙ ap (g ∘ f) (A.α X Y Z) ∙∙ gf-⊗ X (Y A.⊗ Z)
-  compMG*Fun*Sq .-α₁ X Y Z = ∙∙-fill₅₀₃₄ (sym (gf-⊗ (X A.⊗ Y) Z)) (ap (g ∘ f) (A.α X Y Z)) (sym (gf-⊗ X (Y A.⊗ Z)))
-  compMG*Fun*Sq .-α₂ = sorry
-    -- TODO: composite of MG functors preserves α (compMG*Fun*Sq-α₂)
-  compMG*Fun*Sq .-Λ = sorry
-    -- TODO: composite of MG functors preserves Λ (compMG*Fun*Sq-Λ)
-  compMG*Fun*Sq .-ρ = sorry
-    -- TODO: composite of MG functors preserves ρ (compMG*Fun*Sq-ρ)
+  H-α₌ : (X Y Z : A)
+      → g (f (X A.⊗ Y)) C.⊗ g (f Z) ≡ g (f X) C.⊗ g (f (Y A.⊗ Z))
+  H-α₌ X Y Z = sym (H-⊗ (X A.⊗ Y) Z)
+               ∙∙ ap (λ x → g (f x)) (A.α X Y Z)
+               ∙∙ H-⊗ X (Y A.⊗ Z)
+
+  H-α₁ : (X Y Z : A)
+    → Square (H-⊗ (X A.⊗ Y) Z) (H-⊗ X (Y A.⊗ Z))
+             (ap (λ x → g (f x)) (A.α X Y Z)) (H-α₌ X Y Z)
+  H-α₁ X Y Z = ∙∙-fill₅₀₃₄ (sym (H-⊗ (X A.⊗ Y) Z))
+                 (ap (λ x → g (f x)) (A.α X Y Z))
+                 (sym (H-⊗ X (Y A.⊗ Z)))
+
+  P : (X Y Z : A)
+    → PathP (λ k → G.-⊗ (f (X A.⊗ Y)) (f Z) k ≡ G.-⊗ (f X) (f (Y A.⊗ Z)) k)
+            (ap g (F.-α₌ X Y Z)) (H-α₌ X Y Z)
+  P X Y Z k i =
+    hcomp (λ m → λ { (i = i0) → compPath-filler' (ap g (F.-⊗ (X A.⊗ Y) Z))
+                                  (G.-⊗ (f (X A.⊗ Y)) (f Z)) (~ m) k
+                   ; (i = i1) → compPath-filler' (ap g (F.-⊗ X (Y A.⊗ Z)))
+                                  (G.-⊗ (f X) (f (Y A.⊗ Z))) (~ m) k
+                   ; (k = i0) → g (F.-α₁ X Y Z i m)
+                   ; (k = i1) → H-α₌ X Y Z i })
+          (H-α₁ X Y Z i k)
+
+  Q : (X Y Z : A)
+    → Square (ap (λ W → g W C.⊗ g (f Z)) (F.-⊗ X Y))
+             (ap (λ W → g (f X) C.⊗ g W) (F.-⊗ Y Z))
+             (H-α₌ X Y Z)
+             (G.-α₌ (f X) (f Y) (f Z))
+  Q X Y Z i j =
+    hcomp (λ k → λ { (i = i0) → G.-⊗ (F.-⊗ X Y j) (f Z) k
+                   ; (i = i1) → G.-⊗ (f X) (F.-⊗ Y Z j) k
+                   ; (j = i0) → P X Y Z k i
+                   ; (j = i1) → G.-α₁ (f X) (f Y) (f Z) i k })
+          (g (F.-α₂ X Y Z i j))
+
+  R : (X : A)
+     → Square (ap g (sym (B.Λ (f X))) ∙ G.-⊗ B.𝕀 (f X)) (sym (C.Λ (g (f X))))
+              (λ _ → g (f X)) (ap (C._⊗ g (f X)) G.-𝕀)
+  R X k j =
+    hcomp (λ l → λ { (k = i0) → compPath-filler' (ap g (sym (B.Λ (f X)))) (G.-⊗ B.𝕀 (f X)) l j
+                   ; (k = i1) → sym (C.Λ (g (f X))) j
+                   ; (j = i0) → g (B.Λ (f X) (k ∨ l))
+                   ; (j = i1) → G.-𝕀 k C.⊗ g (f X) })
+          (G.-Λ (f X) k j)
+
+  S : (X : A)
+     → Square (ap g (sym (B.ρ (f X))) ∙ G.-⊗ (f X) B.𝕀) (sym (C.ρ (g (f X))))
+              (λ _ → g (f X)) (ap (g (f X) C.⊗_) G.-𝕀)
+  S X k j =
+    hcomp (λ l → λ { (k = i0) → compPath-filler' (ap g (sym (B.ρ (f X)))) (G.-⊗ (f X) B.𝕀) l j
+                   ; (k = i1) → sym (C.ρ (g (f X))) j
+                   ; (j = i0) → g (B.ρ (f X) (k ∨ l))
+                   ; (j = i1) → g (f X) C.⊗ G.-𝕀 k })
+          (G.-ρ (f X) k j)
+
+  H-α₂-□Wormhole : (X Y Z : A)
+    → □Wormhole
+      (ap (C._⊗ g (f Z)) (ap g (F.-⊗ X Y)) ∙ ap (C._⊗ g (f Z)) (G.-⊗ (f X) (f Y)))
+      (C.α (g (f X)) (g (f Y)) (g (f Z)))
+      (ap (g (f X) C.⊗_) (ap g (F.-⊗ Y Z)) ∙ ap (g (f X) C.⊗_) (G.-⊗ (f Y) (f Z)))
+      (H-α₌ X Y Z)
+      (ap (C._⊗ g (f Z)) (ap g (F.-⊗ X Y) ∙ G.-⊗ (f X) (f Y)))
+      (C.α (g (f X)) (g (f Y)) (g (f Z)))
+      (ap (g (f X) C.⊗_) (ap g (F.-⊗ Y Z) ∙ G.-⊗ (f Y) (f Z)))
+      (H-α₌ X Y Z)
+  H-α₂-□Wormhole X Y Z =
+    □worm
+      (λ i j → ap-∙ (C._⊗ g (f Z)) (ap g (F.-⊗ X Y)) (G.-⊗ (f X) (f Y)) (~ j) i)
+      (λ i j → C.α (g (f X)) (g (f Y)) (g (f Z)) i)
+      (λ i j → ap-∙ (g (f X) C.⊗_) (ap g (F.-⊗ Y Z)) (G.-⊗ (f Y) (f Z)) (~ j) i)
+      (λ i j → H-α₌ X Y Z i)
+
+  H : MG*Fun*Sq A* C* (λ x → g (f x))
+  H .-𝕀 = H-𝕀
+  H .-⊗ = H-⊗
+  H .-α₌ = H-α₌
+  H .-α₁ = H-α₁
+  H .-α₂ X Y Z i j =
+    hcomp (λ k → λ { (i = i0) → ap-∙ (C._⊗ g (f Z)) (ap g (F.-⊗ X Y)) (G.-⊗ (f X) (f Y)) (~ k) j
+                   ; (i = i1) → ap-∙ (g (f X) C.⊗_) (ap g (F.-⊗ Y Z)) (G.-⊗ (f Y) (f Z)) (~ k) j
+                   ; (j = i0) → H-α₌ X Y Z i
+                   ; (j = i1) → C.α (g (f X)) (g (f Y)) (g (f Z)) i })
+          ((Q X Y Z i ∙ G.-α₂ (f X) (f Y) (f Z) i) j)
+  H .-Λ X i j =
+    hcomp (λ k → λ { (i = i0) → H-⊗ A.𝕀 X j
+                   ; (i = i0) → H-⊗ A.𝕀 X j
+                   ; (i = i1) → R X k j
+                   ; (j = i0) → g (f (A.Λ X i))
+                   ; (j = i1) → compPath-filler (ap g F.-𝕀) G.-𝕀 k i C.⊗ g (f X) })
+          ((ap g (F.-Λ X i) ∙ G.-⊗ (F.-𝕀 i) (f X)) j)
+  H .-ρ X i j =
+    hcomp (λ k → λ { (i = i0) → H-⊗ X A.𝕀 j
+                   ; (i = i0) → H-⊗ X A.𝕀 j
+                   ; (i = i1) → S X k j
+                   ; (j = i0) → g (f (A.ρ X i))
+                   ; (j = i1) → g (f X) C.⊗ compPath-filler (ap g F.-𝕀) G.-𝕀 k i })
+          ((ap g (F.-ρ X i) ∙ G.-⊗ (f X) (F.-𝕀 i)) j)
 
 Endo* : ∀ {ℓ} {X : Type ℓ} → isGroupoid X → MG*Sq (X → X)
 Endo* isGroupoidX .𝕀 = idfun _
