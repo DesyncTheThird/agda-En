@@ -58,7 +58,7 @@ module _ {ℓA ℓB} {A : Type ℓA} {B : Type ℓB} where
   to-hom .-σ (inr b) (inl a) (as , bs) =
     ⬡∙∙→⬡ (doubleCompPath-elim _ refl _
           ∙ ap (_∙ swap (inr b) (inl a) (as SW.▸* c)) (sym (rUnit _))
-          ∙ ap₂ _∙_ T (swap² (inr b) (inl a) (as SW.▸* c))
+          ∙ ap₂ _∙_ T (swap² (inl a) (inr b) (as SW.▸* c))
           ∙ sym (assoc _ sw (sym sw))
           ∙ ap (sym (ap (inl a ::_) Xb) ∙_) (rCancel sw)
           ∙ sym (rUnit _)
