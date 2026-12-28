@@ -9,6 +9,7 @@ open import Cubical.Algebra.Group.Morphisms
 open import Cubical.Algebra.SymmetricGroup
 open import En.Prelude.Except
 open import En.BAut.Base
+open import En.UFin
 open import En.LehmerCode
 open import En.Sn.Base
 open import En.Sn.Properties
@@ -39,26 +40,28 @@ faithful {suc n} σ H =
   PT.rec
     (trunc σ nil)
     (λ (ρ , ϕ) → ϕ ∙ ap ↑ (faithful ρ (λ m → fsuc-inj (ρ ! m) m (
-      fsuc (ρ ! m) ≡⟨ sorry ⟩
-      ↑ ρ ! fsuc m ≡⟨ sorry ⟩
-      σ ! fsuc m ≡⟨ sorry ⟩
+      fsuc (ρ ! m) ≡⟨ sym (!-↑-fsuc ρ m) ⟩
+      ↑ ρ ! fsuc m ≡⟨ sym (ap (λ σ → σ ! (fsuc m)) ϕ) ⟩
+      σ ! fsuc m ≡⟨ H (fsuc m) ⟩
       fsuc m ∎))))
     (factor-↑ σ (H 0))
 
 !-inj : (σ ρ : Sym n) → (∀ (m : FS.Fin (suc n)) → σ ! m ≡ ρ ! m) → σ ≡ ρ
 !-inj {n} σ ρ H =
-  σ ≡⟨ sorry ⟩
-  σ ++ nil ≡⟨ sorry ⟩
-  σ ++ (rev ρ ++ ρ) ≡⟨ sorry ⟩
-  (σ ++ rev ρ) ++ ρ ≡⟨ sorry ⟩
+  σ ≡⟨ sym (++-unit-r σ) ⟩
+  σ ++ nil ≡⟨ ap (σ ++_) (sym (++-revl ρ)) ⟩
+  σ ++ (rev ρ ++ ρ) ≡⟨ ++-assoc σ (rev ρ) ρ ⟩
+  (σ ++ rev ρ) ++ ρ ≡⟨ ap (_++ ρ) (faithful (σ ++ rev ρ) ϕ) ⟩
+  nil ++ ρ ≡⟨ refl ⟩
   ρ ∎
   where
     ϕ : ∀ (m : FS.Fin (suc n)) → (σ ++ rev ρ) ! m ≡ m
     ϕ m =
-      (σ ++ rev ρ) ! m ≡⟨ sorry ⟩
-      rev ρ ! σ ! m ≡⟨ sorry ⟩
-      rev ρ ! ρ ! m ≡⟨ sorry ⟩
-      (ρ ++ rev ρ) ! m ≡⟨ sorry ⟩
+      (σ ++ rev ρ) ! m ≡⟨ !-++ σ (rev ρ) m ⟩
+      rev ρ ! σ ! m ≡⟨ ap (rev ρ !_) (H m) ⟩
+      rev ρ ! ρ ! m ≡⟨ sym (!-++ ρ (rev ρ) m) ⟩
+      (ρ ++ rev ρ) ! m ≡⟨ ap (λ σ → σ ! m) (++-revr ρ) ⟩
+      nil ! m ≡⟨ refl ⟩
       m ∎
 
 -- every permutation has a word
@@ -77,18 +80,20 @@ private
   _ : word (Sym→Aut {2} [ 1 ⨾ 0 ⨾ 1 ]) ≡ [ 1 ⨾ 0 ⨾ 1 ]
   _ = refl
 
-!-↗-fsuc : (m : FS.Fin (suc n)) (o : FS.Fin n) → 0 ↗ m ! fsuc o ≡ punchIn m o
-!-↗-fsuc fzero o = sorry
+!-↗-fsuc : (m : FS.Fin (suc n)) (o : FS.Fin n)
+  → 0 ↗ m ! fsuc o ≡ punchIn m o
+!-↗-fsuc fzero o = refl
 !-↗-fsuc {suc n} (fsuc m) fzero = sorry
 !-↗-fsuc {suc n} (fsuc m) (fsuc o) =
   ↑ (0 ↗ m) ! fsuc (fsuc o) ≡⟨ sorry ⟩
-  fsuc (0 ↗ m ! fsuc o) ≡⟨ sorry ⟩
+  fsuc (0 ↗ m ! fsuc o) ≡⟨ ap fsuc sorry ⟩
   fsuc (punchIn m o) ∎
 
 !-word : (e : Aut (FS.Fin (suc n))) (m : FS.Fin (suc n)) → word e ! m ≡ –> e m
-!-word {zero} e m = sorry
+!-word {zero} e m = ap (λ e → –> e m) (isContrAutFin1 .snd e)
 !-word {suc n} e fzero =
-  (↑ (word (Aut↓ e)) ++ 0 ↗ (–> e 0)) ! 0 ≡⟨ sorry ⟩
+  (↑ (word (Aut↓ e)) ++ 0 ↗ (–> e 0)) ! 0 ≡⟨ !-++ (↑ (word (Aut↓ e))) (0 ↗ (–> e 0)) 0 ⟩
+  0 ↗ –> e 0 ! ↑ (word (Aut↓ e)) ! 0 ≡⟨ sorry ⟩
   –> e 0 ∎
 !-word {suc n} e (fsuc m) =
   (↑ (word (Aut↓ e)) ++ 0 ↗ (–> e 0)) ! fsuc m ≡⟨ sorry ⟩

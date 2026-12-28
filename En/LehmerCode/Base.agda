@@ -25,6 +25,19 @@ punchIn {zero} (inr ()) _
 punchIn {suc n} (inr k) (inl _) = inl tt
 punchIn {suc n} (inr k) (inr y) = inr (punchIn k y)
 
+punchIn> : (k : Fin (suc n)) → (m : Fin n) → (p : toℕ k ≤ᵗ toℕ m)
+  → punchIn k m ≡ fsuc m
+punchIn> {n} (fzero) m p = refl
+punchIn> {suc n} (fsuc k) (fsuc m) p = ap fsuc (punchIn> k m p)
+
+-- punchIn≥ : (k : Fin (suc n)) → (m : Fin n) → (p : toℕ k >ᵗ toℕ m)
+--   → punchIn k m ≡ finj m
+-- punchIn≥ {suc n} (fsuc k) (fzero) p = {!!}
+-- punchIn≥ {suc n} (fsuc k) (fsuc m) p = {!!}
+
+-- _ : punchIn {10} 5 8 ≡ 9
+-- _ = refl
+
 punchIn-≢ : (k : Fin (suc n)) (y : Fin n) → ¬ k ≡ punchIn k y
 punchIn-≢ (inl _) y = ⊎.⊎Path.inl≢inr _ _
 punchIn-≢ {zero} (inr ()) _
