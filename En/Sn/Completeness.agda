@@ -2,7 +2,6 @@ module En.Sn.Completeness where
 
 open import En.Prelude
 open import Cubical.Data.Sum using ( isEmbedding-inr )
-open import Cubical.Data.Unit using ( Unit )
 open import Cubical.Functions.Embedding using ( isEmbedding→Inj )
 open import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Functions.Embedding
@@ -152,6 +151,13 @@ Sym≃Aut = isoToEquiv (iso Sym→Aut word (λ π → equivEq (funExt (!-word π
 Cox≃Aut : GroupEquiv (CoxeterGroup n) (FinSymGroup (suc n))
 Cox≃Aut .fst = Sym≃Aut
 Cox≃Aut .snd = Sym→AutHom .snd
+
+𝔖≃Aut : GroupEquiv (𝔖 n) (FinSymGroup n)
+𝔖≃Aut {zero} .fst = isoToEquiv (iso (λ _ → idEquiv _) (λ _ → tt) (λ x → isContrAutFin0 .snd x) λ x → isContrUnit .snd x)
+𝔖≃Aut {zero} .snd .IsGroupHom.pres· x y = equivEq refl
+𝔖≃Aut {zero} .snd .IsGroupHom.pres1 = refl
+𝔖≃Aut {zero} .snd .IsGroupHom.presinv x = equivEq refl
+𝔖≃Aut {suc n} = Cox≃Aut {n}
 
 -- the elusive 𝔫𝔣
 𝔫𝔣 : Sym n → Sym n

@@ -22,6 +22,7 @@ open import Cubical.Foundations.Function public
 open import Cubical.Data.Sigma public
 open import Cubical.Data.Nat hiding ( elim ) public
 open import Cubical.Data.Nat.Properties public
+open import Cubical.Data.Unit public
 import Cubical.Data.SumFin
 import Cubical.Data.Fin
 -- finite types as iterated sums
