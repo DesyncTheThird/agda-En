@@ -49,20 +49,20 @@ faithful {suc n} σ H =
 
 !-inj : (σ ρ : Sym n) → (∀ (m : FS.Fin (suc n)) → σ ! m ≡ ρ ! m) → σ ≡ ρ
 !-inj {n} σ ρ H =
-  σ ≡⟨ sym (++-unit-r σ) ⟩
-  σ ++ nil ≡⟨ ap (σ ++_) (sym (++-revl ρ)) ⟩
-  σ ++ (rev ρ ++ ρ) ≡⟨ ++-assoc σ (rev ρ) ρ ⟩
-  (σ ++ rev ρ) ++ ρ ≡⟨ ap (_++ ρ) (faithful (σ ++ rev ρ) ϕ) ⟩
-  nil ++ ρ ≡⟨ refl ⟩
+  σ                    ≡⟨ sym (++-unit-r σ) ⟩
+  σ ++ nil             ≡⟨ ap (σ ++_) (sym (++-revl ρ)) ⟩
+  σ ++ (rev ρ ++ ρ)    ≡⟨ ++-assoc σ (rev ρ) ρ ⟩
+  (σ ++ rev ρ) ++ ρ    ≡⟨ ap (_++ ρ) (faithful (σ ++ rev ρ) ϕ) ⟩
+  nil ++ ρ             ≡⟨ refl ⟩
   ρ ∎
   where
     ϕ : ∀ (m : FS.Fin (suc n)) → (σ ++ rev ρ) ! m ≡ m
     ϕ m =
       (σ ++ rev ρ) ! m ≡⟨ !-++ σ (rev ρ) m ⟩
-      rev ρ ! σ ! m ≡⟨ ap (rev ρ !_) (H m) ⟩
-      rev ρ ! ρ ! m ≡⟨ sym (!-++ ρ (rev ρ) m) ⟩
+      rev ρ ! σ ! m    ≡⟨ ap (rev ρ !_) (H m) ⟩
+      rev ρ ! ρ ! m    ≡⟨ sym (!-++ ρ (rev ρ) m) ⟩
       (ρ ++ rev ρ) ! m ≡⟨ ap (λ σ → σ ! m) (++-revr ρ) ⟩
-      nil ! m ≡⟨ refl ⟩
+      nil ! m          ≡⟨ refl ⟩
       m ∎
 
 -- every permutation has a word
@@ -91,10 +91,13 @@ private
 !-↗-fsuc : (m : FS.Fin (suc n)) (o : FS.Fin n)
   → 0 ↗ m ! fsuc o ≡ punchIn m o
 !-↗-fsuc fzero o = refl
-!-↗-fsuc {suc n} (fsuc m) fzero = sorry
+!-↗-fsuc {suc n} (fsuc m) fzero =
+  0 ↗ fsuc m ! fsuc fzero   ≡⟨ !-↑-fzero (0 ↗ m) ⟩
+  fzero                     ≡⟨ refl ⟩
+  punchIn (fsuc m) fzero ∎
 !-↗-fsuc {suc n} (fsuc m) (fsuc o) =
-  ↑ (0 ↗ m) ! fsuc (fsuc o) ≡⟨ sorry ⟩
-  fsuc (0 ↗ m ! fsuc o) ≡⟨ ap fsuc sorry ⟩
+  ↑ (0 ↗ m) ! fsuc (fsuc o) ≡⟨ !-↑-fsuc (0 ↗ m) (fsuc o) ⟩
+  fsuc (0 ↗ m ! fsuc o)     ≡⟨ ap fsuc (!-↗-fsuc m o) ⟩
   fsuc (punchIn m o) ∎
 
 !-word : (e : Aut (FS.Fin (suc n))) (m : FS.Fin (suc n)) → word e ! m ≡ –> e m
