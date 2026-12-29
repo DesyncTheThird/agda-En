@@ -365,8 +365,6 @@ module _ {A : Type ℓ} where
       p₂ = permute (rev σ') (u ∘ –> (Sym→Aut (rev σ)))
       p₃ = permute (rev σ') v
       γ =
-        p₀ ∙ ap F (α ∙ β ∙ l' ∙ refl)
-          ≡⟨ ap (λ r → p₀ ∙ ap F (α ∙ β ∙ r)) (sym (rUnit l')) ⟩
         p₀ ∙ ap F (α ∙ β ∙ l')
           ≡⟨ ap (p₀ ∙_) (ap-∙ F α (β ∙ l') ∙ ap (ap F α ∙_) (ap-∙ F β l')) ⟩
         p₀ ∙ ap F α ∙ ap F β ∙ ap F l'
