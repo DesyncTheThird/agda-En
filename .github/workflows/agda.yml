@@ -76,7 +76,7 @@ jobs:
         id: toolchain
         uses: actions/cache/restore@v6
         with:
-          path: ~/toolchain
+          path: ~/toolchain/${{ matrix.prover }}
           key: ${{ steps.resolve.outputs.key }}
 
       - name: Set up GHC on cache miss
@@ -89,18 +89,18 @@ jobs:
       - name: Install prover and cubical on cache miss
         id: install
         if: steps.toolchain.outputs.cache-hit != 'true'
-        run: .github/scripts/setup-toolchain.sh --prover=${{ matrix.prover }} --release=${{ matrix.release }} --cubical=${{ matrix.cubical }}
+        run: .github/scripts/setup-toolchain.sh --prover=${{ matrix.prover }} --release=${{ matrix.release }} --cubical=${{ matrix.cubical }} --dir="$HOME/toolchain/${{ matrix.prover }}"
 
       # keep the toolchain even if typechecking fails
       - name: Save toolchain
         if: steps.install.outcome == 'success'
         uses: actions/cache/save@v6
         with:
-          path: ~/toolchain
+          path: ~/toolchain/${{ matrix.prover }}
           key: ${{ steps.install.outputs.key }}
 
       - name: Use toolchain
-        run: .github/scripts/use-toolchain.sh
+        run: .github/scripts/use-toolchain.sh --dir="$HOME/toolchain/${{ matrix.prover }}"
 
       ########################################################################
       ## TESTING

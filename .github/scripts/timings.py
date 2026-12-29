@@ -1,4 +1,7 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# dependencies = ["pandas", "psutil", "py-cpuinfo", "tabulate"]
+# ///
 
 import argparse
 import functools
@@ -6,19 +9,25 @@ import json
 import os
 import platform
 import re
+import resource
 import shutil
-import statistics as st
 import subprocess
 import sys
 import tempfile
 import time
 from pathlib import Path
 
+import cpuinfo
+import pandas as pd
+import psutil
+
 MARKER = '<!-- agda-timings -->'
 ROW = re.compile(r'^(\S+)\s+([\d,]+)ms\s*$')
 CHECKING = re.compile(r'^\s*Checking (\S+) \((.*)\)\.\s*$')
 WORKTREE = 'worktree'
 TOP = 'top level'
+SEQ, PAR = 'seq', 'par'
+VERSION = 2
 NONE = '·'
 DEFAULTS = {'floor_ms': 50, 'floor_pct': 1, 'spread_factor': 1.5, 'threshold_pct': 10, 'top': 10, 'marker': MARKER}
 
@@ -53,60 +62,82 @@ def label(rev):
     return git('rev-parse', '--short', rev, capture_output=True, text=True).stdout.strip()
 
 
+def allowed_cpus():
+    if hasattr(os, 'sched_getaffinity'):
+        return sorted(os.sched_getaffinity(0))
+    return list(range(psutil.cpu_count()))
+
+
 def cpu():
-    model = ''
-    try:
-        if sys.platform == 'darwin':
-            model = subprocess.run(['sysctl', '-n', 'machdep.cpu.brand_string'], capture_output=True, text=True).stdout.strip()
-        elif Path('/proc/cpuinfo').exists():
-            model = next((l.split(':', 1)[1].strip() for l in Path('/proc/cpuinfo').read_text().splitlines() if l.startswith('model name')), '')
-    except OSError:
-        pass
-    return f'{model or platform.processor() or platform.machine()} · {os.cpu_count()} cores'
+    model = cpuinfo.get_cpu_info().get('brand_raw') or platform.machine()
+    return f'{model} · {len(allowed_cpus())} cpus usable, {psutil.cpu_count(logical=False)} physical cores'
 
 
 # linux only
 def isolate():
-    prefix, done = [], []
     if not sys.platform.startswith('linux'):
-        return prefix, 'none applied'
+        return [], None, 'none applied'
+    pin = allowed_cpus()[-1]
+    done = [f'sequential builds on cpu {pin}']
+    prefix = ['setarch', platform.machine(), '-R']
     try:
-        cpus = sorted(os.sched_getaffinity(0))
-        pick = cpus[-1] if len(cpus) > 1 else cpus[0]
-        os.sched_setaffinity(0, {pick})
-        done.append(f'affinity cpu {pick}')
-    except (AttributeError, OSError):
-        done.append('affinity unchanged')
-    arch = ['setarch', platform.machine(), '-R']
-    try:
-        ok = subprocess.run([*arch, 'true'], capture_output=True).returncode == 0
+        ok = subprocess.run([*prefix, 'true'], capture_output=True).returncode == 0
     except OSError:
         ok = False
-    if ok:
-        prefix = arch
+    if not ok:
+        prefix = []
     done.append('no aslr' if ok else 'aslr unchanged')
     nice = -10
     try:
-        os.setpriority(os.PRIO_PROCESS, 0, nice)
+        psutil.Process().nice(nice)
         done.append(f'priority {nice}')
-    except (AttributeError, OSError):
+    except psutil.AccessDenied:
         try:
             ok = subprocess.run(['sudo', '-n', 'renice', '-n', str(nice), '-p', str(os.getpid())], capture_output=True).returncode == 0
         except OSError:
             ok = False
         done.append(f'priority {nice} (sudo)' if ok else 'priority unchanged')
-    return prefix, ' · '.join(done)
+    return prefix, pin, ' · '.join(done)
 
 
-def build(tree, prover, prefix=()):
+# NAME or NAME=DIR
+def prover(spec):
+    name, _, path = spec.partition('=')
+    exe, args, env = shutil.which(name), [], {}
+    if path:
+        root = Path(path).expanduser().resolve()
+        if not (root / 'libraries').is_file():
+            raise argparse.ArgumentTypeError(f'no libraries file in {root}')
+        args = [f'--library-file={root / "libraries"}']
+        if (root / 'versions.env').exists():
+            env = dict(l.split('=', 1) for l in (root / 'versions.env').read_text().splitlines() if '=' in l)
+        if (root / 'bin' / name).exists():
+            exe = str(root / 'bin' / name)
+    if not exe:
+        raise argparse.ArgumentTypeError(f'{name} not found')
+    env = {**os.environ, **env}
+    out = subprocess.run([exe, '--version'], capture_output=True, text=True, env=env).stdout.splitlines()
+    version = env['PROVER_VERSION'] if path and 'PROVER_VERSION' in env else out[0].split()[-1] if out else NONE
+    cubical = f', cubical {env["CUBICAL_VERSION"]}' if path and 'CUBICAL_VERSION' in env else ''
+    return {'name': Path(name).name, 'cmd': [exe, *args], 'env': env, 'version': version + cubical}
+
+
+def build(tree, p, jobs=1, prefix=(), pin=None):
     shutil.rmtree(tree / '_build', ignore_errors=True)
     if stale := next(tree.rglob('*.agdai'), None):
         sys.exit(f'error: interface {stale} survived, build would not be cold')
+    # profiles are wrong in parallel
+    flags = ['--profile=modules'] if jobs == 1 else [f'-j{jobs}']
+    setup = None if pin is None or jobs > 1 else lambda: os.sched_setaffinity(0, {pin})
+    before = resource.getrusage(resource.RUSAGE_CHILDREN)
     start = time.monotonic()
-    proc = subprocess.run([*prefix, prover, '--profile=modules', '--build-library'], cwd=tree, capture_output=True, text=True)
+    proc = subprocess.run([*prefix, *p['cmd'], *flags, '--build-library'], cwd=tree, env=p['env'],
+                          capture_output=True, text=True, preexec_fn=setup)
     wall = round((time.monotonic() - start) * 1000)
+    after = resource.getrusage(resource.RUSAGE_CHILDREN)
+    used = round((after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime) * 1000)
     root = str(tree.resolve()) + '/'
-    b = {'ok': proc.returncode == 0, 'wall': wall, 'total': None, 'misc': None, 'modules': {}}
+    b, modules = {'ok': proc.returncode == 0, 'wall': wall, 'cpu': used, 'total': None, 'misc': None}, {}
     for line in proc.stdout.splitlines():
         if m := ROW.match(line):
             ms = int(m[2].replace(',', ''))
@@ -115,35 +146,30 @@ def build(tree, prover, prefix=()):
             elif m[1] == 'Miscellaneous':
                 b['misc'] = ms
             else:
-                b['modules'][m[1]] = ms
-        elif (m := CHECKING.match(line)) and str(Path(m[2]).resolve()).startswith(root):
-            b['modules'].setdefault(m[1], 0)
+                modules[m[1]] = ms
+        elif jobs == 1 and (m := CHECKING.match(line)) and str(Path(m[2]).resolve()).startswith(root):
+            modules.setdefault(m[1], 0)
     if not b['ok']:
         log(proc.stdout[-4000:], proc.stderr[-4000:], sep='\n')
-    return b
+    return b, modules
 
 
 # statistics
 
-def stats(xs):
-    xs = [x for x in xs if x is not None]
-    if not xs:
-        return None
-    many = len(xs) > 1
-    return {'min': min(xs), 'mean': st.mean(xs), 'n': len(xs),
-            'sd': st.stdev(xs) if many else None, 'range': max(xs) - min(xs) if many else None}
+def stats(df, by, col='ms'):
+    s = df.dropna(subset=[col]).groupby(by)[col].agg(['min', 'max', 'mean', 'std', 'size'])
+    s['range'] = (s['max'] - s['min']).where(s['size'] > 1)
+    return s
 
 
-def groups(names):
+def pick(s, k):
+    return s.loc[k] if k in s.index else None
+
+
+def group_key(names):
     parent = lambda n: n.rpartition('.')[0]
     # common namespace prefix
-    nested = [n.split('.')[:-1] for n in names if '.' in n]
-    root = []
-    for parts in zip(*nested):
-        if len(set(parts)) > 1:
-            break
-        root.append(parts[0])
-    root = '.'.join(root)
+    root = '.'.join(os.path.commonprefix([n.split('.')[:-1] for n in names if '.' in n]))
     parents = {parent(n) for n in names}
     def key(n):
         if parent(n) not in (root, ''):
@@ -153,171 +179,159 @@ def groups(names):
 
 
 def verdict(b, h, cfg):
+    if b is None or h is None:
+        return (0, '🔵', '🔵 new') if b is None else (0, '⚫', '⚫ removed')
     d = h['min'] - b['min']
     p = d / b['min'] * 100 if b['min'] else 0
     floor = max(cfg['floor_ms'], cfg['floor_pct'] / 100 * b['min'])
-    if b['range'] is not None and h['range'] is not None:
+    if pd.notna(b['range']) and pd.notna(h['range']):
         rng = max(b['range'], h['range'])
         mark = '⚪' if abs(d) <= floor or abs(d) <= rng else '🟡' if abs(d) <= rng * cfg['spread_factor'] else None
     else:
         mark = None if abs(d) >= floor and abs(p) >= cfg['threshold_pct'] else '⚪'
     mark = mark or ('🔴' if d > 0 else '🟢')
-    return d, mark, f'{mark} {d:+,} ({p:+.0f}%)'
+    return d, mark, f'{mark} {d:+,.0f} ({p:+.0f}%)'
 
 
 # rendering
 
 def n(x):
-    return f'{round(x):,}'
+    return NONE if pd.isna(x) else f'{round(x):,}'
 
 
 def cell(s):
     if s is None:
         return NONE
-    return n(s['min']) + (f' ±{n(s["sd"])}' if s['sd'] is not None else '')
+    return n(s['min']) + (f' ±{n(s["std"])}' if pd.notna(s['std']) else '')
 
 
 def table(header, rows):
-    out = ['| ' + ' | '.join(header) + ' |', '|' + '---|' * len(header)]
-    out += ['| ' + ' | '.join(r) + ' |' for r in rows]
-    return '\n'.join(out)
+    return pd.DataFrame(list(rows), columns=header).to_markdown(index=False, disable_numparse=True)
 
 
-def collect(data, sides):
-    rounds = data['rounds']
-    names = sorted({m for r in rounds for k in sides for m in r[k]['modules']})
-    key = groups(names)
-    gs = sorted({key(m) for m in names})
-    def side(k):
-        bs = [r[k] for r in rounds]
-        mods = {m: stats([b['modules'].get(m) for b in bs]) for m in names}
-        grp = {g: stats([sum(v for m, v in b['modules'].items() if key(m) == g)
-                         if any(key(m) == g for m in b['modules']) else None for b in bs]) for g in gs}
-        return {'ok': all(b['ok'] for b in bs), 'wall': [b['wall'] for b in bs],
-                'total': stats([b['total'] for b in bs]), 'misc': stats([b['misc'] for b in bs]),
-                'modules': {m: s for m, s in mods.items() if s}, 'groups': {g: s for g, s in grp.items() if s}}
-    return {k: side(k) for k in sides}, key
-
-
-def status(data, who, compare):
-    done, planned = len(data['rounds']), data['settings']['rounds']
+def status(data, who):
+    done, planned = data['done'], data['settings']['rounds']
     if done == 0:
         step = 'warming up' if data['settings']['warmup'] else 'round 1 running'
         return [f'🟠 started for `{who}`: {step}, {planned} rounds planned', '']
     if done < planned:
         return [f'🟠 round {done} of {planned} done, round {done + 1} running (`{who}`): **provisional**', '']
-    if done == 1 and compare:
+    if done == 1 and len(data['sides']) == 2:
         return ['_single round: **provisional**_', '']
     return []
 
 
-def relsd(S, sides, cfg):
-    rel = [s['sd'] / s['mean'] * 100 for k in sides for s in S[k]['modules'].values()
-           if s['sd'] is not None and s['min'] >= cfg['floor_ms']]
-    return st.median(rel) if rel else None
+def summary(data, builds, cfg):
+    sides, jobs, rows = list(data['sides']), data['settings']['jobs'], []
+    for p in data['provers']:
+        mine = builds[builds['prover'] == p]
+        walls = stats(mine, ['mode', 'side'], 'wall')
+        for mode, col, name in ((SEQ, 'total', 'sequential, cpu'), (PAR, 'wall', f'-j{jobs}, wall')):
+            runs = mine[mine['mode'] == mode]
+            if runs.empty:
+                continue
+            s = stats(runs, 'side', col)
+            vals = [pick(s, k) for k in sides]
+            row = [p, name, *map(cell, vals)]
+            if len(sides) == 2:
+                row.append(verdict(*vals, cfg)[2] if runs['ok'].all() and all(v is not None for v in vals) else '🟣 failed')
+            up = NONE
+            if mode == PAR and mine['ok'].all():
+                up = ' → '.join(f'{walls.loc[(SEQ, k), "min"] / walls.loc[(PAR, k), "min"]:.1f}×' for k in sides)
+            rows.append([*row, up])
+    delta = ['Δ ms'] if len(sides) == 2 else []
+    return table(['prover', 'build', *(f'{k} ms' for k in sides), *delta, 'speedup'], rows)
 
 
-def context(data, S, sides, cfg):
-    rounds = len(data['rounds'])
-    med = relsd(S, sides, cfg)
-    return f'<sub>{rounds} round{"s" if rounds > 1 else ""}' + (f' · noise ±{med:.1f}%' if med is not None else '') + '</sub>'
+# changes and details of one prover
+def section(p, data, builds, modules, cfg):
+    sides = list(data['sides'])
+    builds, modules = builds[builds['prover'] == p], modules[modules['prover'] == p]
+    failed = [k for k in sides if not builds[builds['side'] == k]['ok'].all()]
+    top = [f'🟣 **{p} failed to typecheck {k} ({data["sides"][k]["label"]})**, timings are partial\n' for k in failed]
+    key = group_key(modules['module'].unique())
+    modules = modules.assign(group=modules['module'].map(key))
+    mods = stats(modules, ['side', 'module'])
+    grps = stats(modules.groupby(['side', 'round', 'group'], as_index=False)['ms'].sum(), ['side', 'group'])
+    count = modules.groupby(['side', 'group'])['module'].nunique()
+    seq = builds[builds['mode'] == SEQ]
+    misc = stats(seq, 'side', 'misc')
 
+    def rows(s, col):
+        out = []
+        for m in sorted(modules[col].unique()):
+            vals = [pick(s, (k, m)) for k in sides]
+            out.append((m, vals, *(verdict(*vals, cfg) if len(sides) == 2 else (0, '', ''))))
+        big = lambda r: -max(v['min'] for v in r[1] if v is not None)
+        return sorted(out, key=lambda r: (-abs(r[2]), big(r), r[0]) if col == 'module' else (big(r), r[0]))
 
-def stats_line(data, S, sides):
-    sd = ' / '.join(f'±{n(S[k]["total"]["sd"])}' if S[k]['total'] and S[k]['total']['sd'] is not None else NONE for k in sides)
-    order = ', '.join(' '.join(k[0].upper() for k in r['order']) for r in data['rounds'])
-    warm = 'yes' if data['settings']['warmup'] else 'no'
-    host = data.get('host', {})
-    return (f'total sd {sd} ms ({"/".join(sides)}) · order {order} · warm-up {warm}\n\n'
-            f'cpu {host.get("cpu", NONE)} · isolation {host.get("isolation", NONE)}')
+    ms, gs = rows(mods, 'module'), rows(grps, 'group')
+    delta = ['Δ ms'] if len(sides) == 2 else []
+    hdr = [*(f'{k} ms' for k in sides), *delta]
+    line = lambda r: [f'`{r[0]}`', *map(cell, r[1]), *([r[4]] if delta else [])]
+    if delta:
+        marks = [('slower', '🔴'), ('faster', '🟢'), ('borderline', '🟡')]
+        # partial builds miss modules
+        if not failed:
+            marks += [('new', '🔵'), ('removed', '⚫')]
+        for title, mark in marks:
+            if rs := [r for r in ms if r[3] == mark]:
+                rs = rs if mark in '🔵⚫' else rs[:cfg['top']]
+                top += [f'#### {p}: {title}\n', table(['module', *hdr], map(line, rs)) + '\n']
+        if not top:
+            top += [f'{p}: no significant module changes\n']
 
+    def groupline(r):
+        cnt = [str(count.get((k, r[0]), 0)) for k in sides]
+        name, *rest = line(r)
+        return [name, '→'.join(dict.fromkeys(cnt)), *rest]
 
-def walls(S, sides):
-    return ' · '.join(f'{k} ' + ' / '.join(n(w) for w in S[k]['wall']) for k in sides)
+    def modline(r):
+        col = lambda c: ' / '.join(NONE if v is None else n(v[c]) for v in r[1])
+        return [*line(r), col('mean'), col('range')]
+
+    per = lambda mode, col: ' · '.join(f'{k} ' + ' / '.join(n(w) for w in builds[(builds['mode'] == mode) & (builds['side'] == k)][col]) for k in sides)
+    facts = [f'miscellaneous {" → ".join(cell(pick(misc, k)) for k in sides)} ms', f'sequential wall: {per(SEQ, "wall")} ms']
+    if (builds['mode'] == PAR).any():
+        facts += [f'parallel wall: {per(PAR, "wall")} ms', f'parallel cpu: {per(PAR, "cpu")} ms']
+    both = ' / '.join(k[0] for k in sides)
+    details = [f'<details><summary>{p} details</summary>\n', *(f'{f}\n' for f in facts),
+               table(['group', 'modules', *hdr], map(groupline, gs)) + '\n',
+               table(['module', *hdr, f'mean {both}', f'range {both}'], map(modline, ms)) + '\n', '</details>\n']
+    return top, details
 
 
 def render(data, cfg):
-    sides = [k for k in ('base', 'head') if data.get(k)]
-    lab = {k: data[k]['label'] for k in sides}
-    who = lab[sides[-1]]
-    name = Path(data['settings'].get('prover', 'agda')).name
-    title = f'### {name} timings: {lab["base"]} → {lab["head"]}' if len(sides) == 2 else f'### {name} timings ({who})'
-    lines = [cfg['marker'], title, '', *status(data, who, len(sides) == 2)]
-    if not data['rounds']:
+    lab = [s['label'] for s in data['sides'].values()]
+    compare, rounds = len(lab) == 2, data['done']
+    lines = [cfg['marker'], f'### {" and ".join(data["provers"])} timings: {" → ".join(lab)}', '', *status(data, lab[-1])]
+    if not rounds:
         return '\n'.join(lines)
-    S, key = collect(data, sides)
-    for k in sides:
-        if not S[k]['ok']:
-            lines += [f'🟣 **{k} ({lab[k]}) failed to typecheck**, timings are partial', '']
-    rounds = len(data['rounds'])
-    over = f'min ±sd over {rounds} cold builds' if rounds > 1 else 'one cold build'
-    cpu = f'CPU time from Agda\'s profile, {over} per side; wall-clock per build: {walls(S, sides)} ms'
-    count = lambda s, g: sum(key(m) == g for m in s['modules'])
-    if len(sides) == 1:
-        s = S['base']
-        rows = sorted(s['modules'].items(), key=lambda kv: -kv[1]['min'])
-        lines += [f'**total {cell(s["total"])} ms**', '', context(data, S, sides, cfg), '',
-                  '<details><summary>details</summary>', '',
-                  f'miscellaneous {cell(s["misc"])} ms', '', cpu, '', stats_line(data, S, sides), '',
-                  table(['group', 'modules', 'ms'], [(f'`{g}`', str(count(s, g)), cell(v))
-                                                    for g, v in sorted(s['groups'].items(), key=lambda kv: -kv[1]['min'])]), '',
-                  table(['module', 'min ±sd', 'mean', 'range'],
-                        [(f'`{m}`', cell(v), n(v['mean']), NONE if v['range'] is None else n(v['range'])) for m, v in rows]),
-                  '', '</details>']
-        return '\n'.join(lines)
+    builds, modules = pd.DataFrame(data['builds']), pd.DataFrame(data['modules'], columns=['prover', 'round', 'side', 'module', 'ms'])
+    parts = [section(p, data, builds, modules, cfg) for p in data['provers']]
+    lines += [summary(data, builds, cfg), '']
+    lines += [l for top, _ in parts for l in top]
 
-    B, H = S['base'], S['head']
-    if B['total'] and H['total']:
-        lines += [f'**total {cell(B["total"])} → {cell(H["total"])} ms**: {verdict(B["total"], H["total"], cfg)[2]}', '']
-
-    common = B['modules'].keys() & H['modules'].keys()
-    changes = sorted(((m, *verdict(B['modules'][m], H['modules'][m], cfg)) for m in common), key=lambda r: (-abs(r[1]), r[0]))
-    worse = [r for r in changes if r[2] == '🔴'][:cfg['top']]
-    better = [r for r in changes if r[2] == '🟢'][:cfg['top']]
-    border = [r for r in changes if r[2] == '🟡'][:cfg['top']]
-    row = lambda r: (f'`{r[0]}`', cell(B['modules'][r[0]]), cell(H['modules'][r[0]]), r[3])
-    hdr = ['module', 'base ms', 'head ms', 'Δ ms']
-    new = sorted(H['modules'].keys() - B['modules'].keys(), key=lambda m: -H['modules'][m]['min'])
-    gone = sorted(B['modules'].keys() - H['modules'].keys(), key=lambda m: -B['modules'][m]['min'])
-    for title, rs in (('slower', worse), ('faster', better), ('borderline', border)):
-        if rs:
-            lines += [f'#### {title}', '', table(hdr, map(row, rs)), '']
-    if new:
-        lines += ['#### new', '', table(['module', 'ms'], [(f'🔵 `{m}`', cell(H['modules'][m])) for m in new]), '']
-    if gone:
-        lines += ['#### removed', '', table(['module', 'ms'], [(f'⚫ `{m}`', cell(B['modules'][m])) for m in gone]), '']
-    if not (worse or better or border or new or gone):
-        lines += ['no significant changes', '']
-
-    big = lambda g: -max(s['min'] for s in (B['groups'].get(g), H['groups'].get(g)) if s)
-    grows = []
-    for g in sorted(B['groups'].keys() | H['groups'].keys(), key=lambda g: (big(g), g)):
-        b, h = B['groups'].get(g), H['groups'].get(g)
-        mark, d = (verdict(b, h, cfg)[1:]) if b and h else (('🔵', '🔵 new') if h else ('⚫', '⚫ removed'))
-        cnt = str(count(B, g)) + (f'→{count(H, g)}' if count(H, g) != count(B, g) else '')
-        grows.append((mark, (f'`{g}`', cnt, cell(b), cell(h), d)))
-    ghdr = ['group', 'modules', 'base ms', 'head ms', 'Δ ms']
-    if marked := [r for mark, r in grows if mark != '⚪']:
-        lines += ['#### groups', '', table(ghdr, marked), '']
-    lines += [context(data, S, sides, cfg), '']
+    s = stats(modules, ['prover', 'side', 'module'])
+    s = s[s['min'] >= cfg['floor_ms']]
+    noise = (s['std'] / s['mean'] * 100).median()
+    lines += [f'<sub>{rounds} round{"s" if rounds > 1 else ""}' + (f' · noise ±{noise:.1f}%' if pd.notna(noise) else '') + '</sub>', '']
+    lines += [l for _, details in parts for l in details]
 
     if rounds > 1:
         rule = (f'_⚪ |Δ| ≤ max({cfg["floor_ms"]}ms, {cfg["floor_pct"]:g}%) or ≤ range; 🟡 ≤ range × {cfg["spread_factor"]:g}; '
                 f'🔴🟢 beyond; Δ of minima, range the largest max − min of either side_')
     else:
         rule = f'_⚪ |Δ| under max({cfg["floor_ms"]}ms, {cfg["floor_pct"]:g}%) or {cfg["threshold_pct"]:g}%_'
+    over = f'min ±sd over {rounds} cold builds' if rounds > 1 else 'one cold build'
+    first = builds[(builds['mode'] == SEQ) & (builds['prover'] == next(iter(data['provers'])))]
+    order = ', '.join(' '.join(k[0].upper() for k in g['side']) for _, g in first.groupby('round'))
     legend = ['🔴 slower', '🟢 faster', *(['🟡 borderline'] if rounds > 1 else []), '⚪ noise', '🔵 new', '⚫ removed', '🟣 failed', '🟠 running']
-    misc = f'miscellaneous {cell(B["misc"])} → {cell(H["misc"])} ms: {verdict(B["misc"], H["misc"], cfg)[2]}' if B['misc'] and H['misc'] else ''
-    rng = lambda s: NONE if s is None or s['range'] is None else n(s['range'])
-    mean = lambda s: NONE if s is None else n(s['mean'])
-    full = [(f'`{m}`', cell(B['modules'][m]), cell(H['modules'][m]), d, f'{mean(B["modules"][m])} / {mean(H["modules"][m])}',
-             f'{rng(B["modules"][m])} / {rng(H["modules"][m])}') for m, _, _, d in changes]
-    full += [(f'`{m}`', NONE, cell(H['modules'][m]), '🔵 new', f'{NONE} / {mean(H["modules"][m])}', f'{NONE} / {rng(H["modules"][m])}') for m in new]
-    full += [(f'`{m}`', cell(B['modules'][m]), NONE, '⚫ removed', f'{mean(B["modules"][m])} / {NONE}', f'{rng(B["modules"][m])} / {NONE}') for m in gone]
-    lines += ['<details><summary>details</summary>', '', ' · '.join(legend), '', rule, '',
-              *([misc, ''] if misc else []), cpu, '', stats_line(data, S, sides), '',
-              table(ghdr, [r for _, r in grows]), '',
-              table(['module', 'base min ±sd', 'head min ±sd', 'Δ min', 'mean b / h', 'range b / h'], full), '', '</details>']
+    lines += ['<details><summary>method</summary>', '', *([' · '.join(legend), '', rule, ''] if compare else []),
+              f'{over} per side; module times are cpu times from sequential profiles, parallel builds are not profiled; speedup is sequential / parallel wall', '',
+              f'order {order} · warm-up {"yes" if data["settings"]["warmup"] else "no"}', '',
+              ' · '.join(f'{p} {v}' for p, v in data['provers'].items()), '',
+              f'cpu {data["host"]["cpu"]} · isolation {data["host"]["isolation"]}', '', '</details>']
     return '\n'.join(lines)
 
 
@@ -374,44 +388,57 @@ def emit(a, data, cfg, stage):
 
 def run(a, cfg):
     revs = {'base': a.base} if a.only else {'base': a.base, 'head': a.head or WORKTREE}
-    data = {'version': 1, 'settings': {'rounds': a.rounds, 'warmup': not a.no_warmup, 'prover': a.prover, **cfg},
-            'warmup': None, 'rounds': [], 'host': {'cpu': cpu(), 'isolation': 'off'}}
-    for k, rev in revs.items():
-        data[k] = {'rev': rev, 'label': label(rev)}
+    data = {'version': VERSION, 'settings': {'rounds': a.rounds, 'warmup': not a.no_warmup, 'jobs': a.jobs, **cfg},
+            'host': {'cpu': cpu(), 'isolation': 'off'}, 'provers': {p['name']: p['version'] for p in a.prover},
+            'sides': {k: {'rev': rev, 'label': label(rev)} for k, rev in revs.items()}, 'done': 0, 'builds': [], 'modules': []}
     with tempfile.TemporaryDirectory(prefix='agda-timings-') as tmp:
         trees = {k: Path(tmp) / k for k in revs}
         for k, rev in revs.items():
             trees[k].mkdir()
             export(rev, trees[k])
         log(f'trees in {tmp}')
-        prefix = []
+        prefix, pin = [], None
         if a.isolate:
-            prefix, data['host']['isolation'] = isolate()
-            log(f'isolation: {data["host"]["isolation"]}')
+            prefix, pin, data['host']['isolation'] = isolate()
+        log(f'cpu: {data["host"]["cpu"]}, isolation: {data["host"]["isolation"]}')
         emit(a, data, cfg, 'start')
         if not a.no_warmup:
-            log('warm-up: base (discarded)')
-            data['warmup'] = {'wall': build(trees['base'], a.prover, prefix)['wall']}
+            for p in a.prover:
+                log(f'warm-up: {p["name"]} base (discarded)')
+                build(trees['base'], p, 1, prefix, pin)
         for i in range(a.rounds):
             order = list(revs)[::1 if i % 2 == 0 else -1]
-            r = {'order': order}
-            for k in order:
-                r[k] = b = build(trees[k], a.prover, prefix)
-                log(f'round {i + 1}/{a.rounds} {k} {data[k]["label"]}: total {n(b["total"] or 0)}ms cpu, {n(b["wall"])}ms wall'
-                    + ('' if b['ok'] else ', FAILED'))
-            data['rounds'].append(r)
+            for p in a.prover:
+                for mode in (SEQ, PAR) if a.jobs > 1 else (SEQ,):
+                    for k in order:
+                        jobs = a.jobs if mode == PAR else 1
+                        b, modules = build(trees[k], p, jobs, prefix, pin)
+                        log(f'round {i + 1}/{a.rounds} {p["name"]} -j{jobs} {k} {data["sides"][k]["label"]}: '
+                            f'{b["cpu"]:,}ms cpu, {b["wall"]:,}ms wall' + ('' if b['ok'] else ', FAILED'))
+                        at = {'prover': p['name'], 'round': i, 'side': k}
+                        data['builds'].append({**at, 'mode': mode, **b})
+                        data['modules'] += [{**at, 'module': m, 'ms': ms} for m, ms in modules.items()]
+            data['done'] = i + 1
             emit(a, data, cfg, 'final' if i == a.rounds - 1 else 'round')
 
 
+def jobs(s):
+    k = len(allowed_cpus()) if s == 'auto' else int(s)
+    if k < 1:
+        raise argparse.ArgumentTypeError('must be at least 1')
+    return k
+
+
 def main():
-    p = argparse.ArgumentParser(description='time cold agda builds per module')
+    p = argparse.ArgumentParser(description='time cold agda and mikan builds, sequential and parallel')
     p.add_argument('base', nargs='?', default='main', help='base rev (default: main)')
     p.add_argument('head', nargs='?', help=f'head rev (default: {WORKTREE})')
     p.add_argument('--only', action='store_true', help='time base only')
-    p.add_argument('--prover', default='agda', help='prover (default: agda)')
+    p.add_argument('--prover', action='append', type=prover, metavar='NAME[=DIR]', help='prover, with a toolchain dir (repeatable, default: agda)')
+    p.add_argument('--jobs', type=jobs, default='auto', help='cores for parallel builds, 1 for none (default: auto)')
     p.add_argument('--rounds', type=int, help='rounds (default: 3), or rounds to replay')
     p.add_argument('--no-warmup', action='store_true', help='skip the warm-up build')
-    p.add_argument('--isolate', action='store_true', help='pin, no aslr, raise priority (linux)')
+    p.add_argument('--isolate', action='store_true', help='pin sequential builds, no aslr, raise priority (linux)')
     p.add_argument('--floor-ms', type=int, help=f'noise floor (default: {DEFAULTS["floor_ms"]})')
     p.add_argument('--floor-pct', type=float, help=f'relative noise floor (default: {DEFAULTS["floor_pct"]:g})')
     p.add_argument('--spread-factor', type=float, help=f'noise as range multiple (default: {DEFAULTS["spread_factor"]:g})')
@@ -431,18 +458,25 @@ def main():
     saved = {}
     if a.replay:
         data = json.loads(a.replay.read_text())
+        if data['version'] != VERSION:
+            p.error(f'{a.replay} has version {data["version"]}, expected {VERSION}')
         if a.rounds is not None:
-            data['rounds'] = data['rounds'][:a.rounds]
+            data['done'] = min(data['done'], a.rounds)
+        for k in ('builds', 'modules'):
+            data[k] = [r for r in data[k] if r['round'] < data['done']]
         saved = data['settings']
     cfg = {k: v if (v := getattr(a, k)) is not None else saved.get(k, d) for k, d in DEFAULTS.items()}
     if a.replay:
-        done, planned = len(data['rounds']), data['settings']['rounds']
+        done, planned = data['done'], data['settings']['rounds']
         emit(a, data, cfg, 'start' if not done else 'final' if done >= planned else 'round')
         return
     if a.rounds is None:
         a.rounds = 3
     if a.rounds < 1:
         p.error('--rounds must be at least 1')
+    a.prover = a.prover or [prover('agda')]
+    if len({q['name'] for q in a.prover}) < len(a.prover):
+        p.error('each prover can only be given once')
     run(a, cfg)
 
 

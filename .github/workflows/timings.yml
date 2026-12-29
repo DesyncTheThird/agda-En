@@ -33,9 +33,6 @@ jobs:
     continue-on-error: true
     env:
       GH_TOKEN: ${{ github.token }}
-      PROVER: agda
-      RELEASE: stable
-      CUBICAL: nightly
 
     steps:
       - name: Checkout
@@ -47,24 +44,43 @@ jobs:
       ## TOOLCHAIN
       ########################################################################
 
-      - name: Resolve versions
-        id: resolve
-        run: .github/scripts/setup-toolchain.sh --resolve-only --prover="$PROVER" --release="$RELEASE" --cubical="$CUBICAL"
+      - name: Resolve agda versions
+        id: resolve-agda
+        run: .github/scripts/setup-toolchain.sh --resolve-only --prover=agda --release=stable --cubical=nightly
+
+      - name: Resolve mikan versions
+        id: resolve-mikan
+        run: .github/scripts/setup-toolchain.sh --resolve-only --prover=mikan --release=stable --cubical=mikan
 
       # restore only
-      - name: Restore toolchain
-        id: toolchain
+      - name: Restore agda
+        id: agda
         uses: actions/cache/restore@v6
         with:
-          path: ~/toolchain
-          key: ${{ steps.resolve.outputs.key }}
+          path: ~/toolchain/agda
+          key: ${{ steps.resolve-agda.outputs.key }}
 
-      - name: Install prover and cubical on cache miss
-        if: steps.toolchain.outputs.cache-hit != 'true'
-        run: .github/scripts/setup-toolchain.sh --prover="$PROVER" --release="$RELEASE" --cubical="$CUBICAL"
+      - name: Restore mikan
+        id: mikan
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/toolchain/mikan
+          key: ${{ steps.resolve-mikan.outputs.key }}
 
-      - name: Use toolchain
-        run: .github/scripts/use-toolchain.sh
+      - name: Install agda and cubical on cache miss
+        if: steps.agda.outputs.cache-hit != 'true'
+        run: .github/scripts/setup-toolchain.sh --prover=agda --release=stable --cubical=nightly --dir="$HOME/toolchain/agda"
+
+      - name: Set up GHC on cache miss
+        if: steps.mikan.outputs.cache-hit != 'true'
+        uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.12"
+          cabal-version: latest
+
+      - name: Install mikan and cubical on cache miss
+        if: steps.mikan.outputs.cache-hit != 'true'
+        run: .github/scripts/setup-toolchain.sh --prover=mikan --release=stable --cubical=mikan --dir="$HOME/toolchain/mikan"
 
       ########################################################################
       ## TIMINGS
@@ -82,9 +98,11 @@ jobs:
             base=$(git rev-parse "${{ inputs.base }}")
             head=$(git rev-parse "${{ inputs.head }}")
           fi
-          .github/scripts/timings.py "$base" "$head" --prover="$PROVER" --rounds=5 --isolate --json=timings.json \
+          pipx run .github/scripts/timings.py "$base" "$head" --rounds=5 \
+            --prover=agda="$HOME/toolchain/agda" --prover=mikan="$HOME/toolchain/mikan" \
+            --isolate --json=timings.json \
             ${PR_NUMBER:+--pr="$PR_NUMBER"} --summary="$GITHUB_STEP_SUMMARY" \
-            --footer="_$PROVER $PROVER_VERSION, cubical $CUBICAL_VERSION, run [$GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)_"
+            --footer="_run [$GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)_"
 
       - name: Upload samples
         if: always()

@@ -41,7 +41,7 @@ jobs:
         id: lookup
         uses: actions/cache/restore@v6
         with:
-          path: ~/toolchain
+          path: ~/toolchain/${{ matrix.prover }}
           key: ${{ steps.resolve.outputs.key }}
           lookup-only: true
 
@@ -64,11 +64,11 @@ jobs:
       - name: Install prover and cubical
         id: install
         if: steps.lookup.outputs.cache-hit != 'true'
-        run: .github/scripts/setup-toolchain.sh --prover=${{ matrix.prover }} --release=${{ matrix.release }} --cubical=${{ matrix.cubical }}
+        run: .github/scripts/setup-toolchain.sh --prover=${{ matrix.prover }} --release=${{ matrix.release }} --cubical=${{ matrix.cubical }} --dir="$HOME/toolchain/${{ matrix.prover }}"
 
       - name: Save toolchain
         if: steps.lookup.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
-          path: ~/toolchain
+          path: ~/toolchain/${{ matrix.prover }}
           key: ${{ steps.install.outputs.key }}
