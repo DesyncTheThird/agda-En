@@ -151,22 +151,48 @@ module _ {G H : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (ψ : GroupHom G H)
 
 -- change of group
 
-module _ {G H : Group ℓ} {Y : Type ℓ'} (ψ : GroupEquiv G H) (φG : Action G Y) (φH : Action H Y)
+module _ {G H : Group ℓ} {Y : Type ℓ'} (isSetY : isSet Y) (ψ@(f≃ , f*) : GroupEquiv G H) (φG : Action G Y) (φH : Action H Y)
   (h : (y : Y) (g : ⟨ G ⟩) → y ◂⟨ φG ⟩ g ≡ y ◂⟨ φH ⟩ –>ᵍ ψ g)
   where
 
   ActionRel≃ : {x y : Y} → ActionRel φG x y ≃ ActionRel φH x y
-  ActionRel≃ {x} {y} = Σ-cong-equiv (GroupEquiv→Equiv ψ) λ g → compPathlEquiv (sym (h x g))
+  ActionRel≃ {x} {y} = Σ-cong-equiv-prop (GroupEquiv→Equiv ψ) (λ g → isSetY ((φG Action.◂ x) g) y) (λ h → isSetY ((φH Action.◂ x) h) y) (λ g p → sym (h x g) ∙ p) (λ g p → (h x g) ∙ p)
 
   ActionGroupoid≃ : ActionGroupoid φG ≃ ActionGroupoid φH
   ActionGroupoid≃ =
     //-cong (isTransActionRel φG) (isTransActionRel φH) (λ {x} {y} → ActionRel≃ {x} {y}) ϕ
-    where ϕ : {a b c : Y} (r : ActionRel φG a b) → (s : ActionRel φG b c) → –> ActionRel≃ (isTransActionRel φG a b c r s) ≡ isTransActionRel φH a b c (–> ActionRel≃ r) (–> ActionRel≃ s)
-          ϕ {a} {b} {c} r s =
+    where module G = GroupNotation G
+          module H = GroupNotation H
+          module H* = Action φH
+          module G* = Action φG
+          open IsGroupHom f*
+          isoGH = equivToIso f≃
+          f = –> f≃
+          ϕ : {a b c : Y} (r : ActionRel φG a b) → (s : ActionRel φG b c) → –> ActionRel≃ (isTransActionRel φG a b c r s) ≡ isTransActionRel φH a b c (–> ActionRel≃ r) (–> ActionRel≃ s)
+          ϕ {a} {b} {c} r@(x , Μ) s@(y , Ξ) =
             –> ActionRel≃ (isTransActionRel φG a b c r s)
-              ≡⟨ {!!} ⟩
+              ≡⟨ refl ⟩
+            Iso.fun (Σ-cong-iso isoGH (λ g → equivToIso (propBiimpl→Equiv (isSetY ((φG Action.◂ a) g) c) (isSetY ((φH Action.◂ a) (Iso.fun isoGH g)) c) (λ p → sym (h a g) ∙ p) (λ p → h a g ∙ p)))) (isTransActionRel φG a b c r s)
+              ≡⟨ ΣPathPProp (λ x → isSetY (a H*.◂ x) c) refl ⟩
+            f (x G.· y) , ap (φH Action.◂ a) (pres· x y) ∙ H*.◂Assoc a (f x) (f y) ∙ ap (H*._◂ f y) (sym (h a x) ∙ Μ ) ∙ sym (h b y) ∙ Ξ
+              ≡⟨ ΣPathPProp (λ x → isSetY (a H*.◂ x) c) (pres· x y) ⟩
+            f x H.· f y , H*.◂Assoc a (f x) (f y) ∙ ap (H*._◂ f y) (sym (h a x) ∙ Μ ) ∙ sym (h b y) ∙ Ξ
+              ≡⟨ ΣPathPProp (λ x → isSetY (a H*.◂ x) c) refl ⟩
+            f x H.· f y , ◂Assoc φH a (f x) (f y) ∙ ap (H*._◂ f y) (sym (h a x) ∙ Μ) ∙ (sym (h b y) ∙ Ξ) ∙ refl
+              ≡⟨ refl ⟩
             isTransActionRel φH a b c (–> ActionRel≃ r) (–> ActionRel≃ s) ∎
 
+  -- isTransActionRel : BinaryRelation.isTrans ActionRel
+  -- isTransActionRel x y z (g , p) (h , q) =
+  --   g · h ,
+  --     (x ◂ (g · h)
+  --       ≡⟨ ◂Assoc φ x g h ⟩
+  --     (x ◂ g) ◂ h
+  --       ≡⟨ ap (_◂ h) p ⟩
+  --     y ◂ h
+  --       ≡⟨ q ⟩
+  --     z
+  --       ∎)
 
 
 
@@ -180,9 +206,9 @@ module _ {G H : Group ℓ} {Y : Type ℓ'} (ψ : GroupEquiv G H) (φG : Action G
 
 -- change of group for wreath products
 
-module _ {G H : Group ℓ} {X : Type ℓ'} (ψ : GroupEquiv G H) (φ : Action H X) (A : Type ℓ'') where
+-- module _ {G H : Group ℓ} {X : Type ℓ'} (ψ : GroupEquiv G H) (φ : Action H X) (A : Type ℓ'') where
 
-  WreathGroupoid≃ : A ≀ restrictAction (GroupEquiv→GroupHom ψ) φ ≃ A ≀ φ
-  WreathGroupoid≃ =
-    ActionGroupoid≃ ψ (preCompAction (restrictAction (GroupEquiv→GroupHom ψ) φ) A) (preCompAction φ A)
-      λ v g → funExt λ x → ap v (ap (x ◂⟨ φ ⟩_) (IsGroupHom.presinv (ψ .snd) g))
+--   WreathGroupoid≃ : A ≀ restrictAction (GroupEquiv→GroupHom ψ) φ ≃ A ≀ φ
+--   WreathGroupoid≃ =
+--     ActionGroupoid≃ ψ (preCompAction (restrictAction (GroupEquiv→GroupHom ψ) φ) A) (preCompAction φ A)
+--       λ v g → funExt λ x → ap v (ap (x ◂⟨ φ ⟩_) (IsGroupHom.presinv (ψ .snd) g))
