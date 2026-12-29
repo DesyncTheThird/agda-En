@@ -182,33 +182,9 @@ module _ {G H : Group ℓ} {Y : Type ℓ'} (isSetY : isSet Y) (ψ@(f≃ , f*) : 
               ≡⟨ refl ⟩
             isTransActionRel φH a b c (–> ActionRel≃ r) (–> ActionRel≃ s) ∎
 
-  -- isTransActionRel : BinaryRelation.isTrans ActionRel
-  -- isTransActionRel x y z (g , p) (h , q) =
-  --   g · h ,
-  --     (x ◂ (g · h)
-  --       ≡⟨ ◂Assoc φ x g h ⟩
-  --     (x ◂ g) ◂ h
-  --       ≡⟨ ap (_◂ h) p ⟩
-  --     y ◂ h
-  --       ≡⟨ q ⟩
-  --     z
-  --       ∎)
-
-
-
-
-
-
-
-
-      -- TODO: ActionRel≃ preserves composition (ActionGroupoid≃)
-      --  from pres· of ψ and naturality of h
-
 -- change of group for wreath products
 
--- module _ {G H : Group ℓ} {X : Type ℓ'} (ψ : GroupEquiv G H) (φ : Action H X) (A : Type ℓ'') where
+-- module _ {G H : Group ℓ} {X : Type ℓ'} (isSetX : isSet X) (ψ : GroupEquiv G H) (φ : Action H X) (A : Type ℓ'') where
 
 --   WreathGroupoid≃ : A ≀ restrictAction (GroupEquiv→GroupHom ψ) φ ≃ A ≀ φ
---   WreathGroupoid≃ =
---     ActionGroupoid≃ ψ (preCompAction (restrictAction (GroupEquiv→GroupHom ψ) φ) A) (preCompAction φ A)
---       λ v g → funExt λ x → ap v (ap (x ◂⟨ φ ⟩_) (IsGroupHom.presinv (ψ .snd) g))
+--   WreathGroupoid≃ = ActionGroupoid≃ {!!} ψ (preCompAction (restrictAction (GroupEquiv→GroupHom ψ) φ) A) (preCompAction φ A) (λ v g → funExt λ x → ap v (ap (x ◂⟨ φ ⟩_) (IsGroupHom.presinv (ψ .snd) g)))
