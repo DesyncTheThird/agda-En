@@ -90,7 +90,7 @@ module _ {G : Group ℓ} {H : Group ℓ''} {Y : Type ℓ'} (φ : Y ↶ H) (f : G
 
   _↾_ : Y ↶ G
   _↾_ ._◂_ y g = y φ.◂ f .fst g
-  _↾_ .◂Assoc y g h = ap (y φ.◂_) (f.pres· g h) ∙ φ.◂Assoc y _ _
+  _↾_ .◂Assoc y g h = ap (y φ.◂_) (f.pres· g h) ∙ φ.◂Assoc y (f .fst g) (f .fst h)
   _↾_ .◂Id y = ap (y φ.◂_) f.pres1 ∙ φ.◂Id y
 
 -- lift actions to functions

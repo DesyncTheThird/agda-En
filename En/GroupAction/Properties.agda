@@ -208,7 +208,7 @@ module _ {G H : Group ℓ} {X : Type ℓ'} (f : GroupHom G H) (φ : X ↶ H) (A 
       S = compPath→Square $
         funExt (λ x → ap v (ap (x φ.◂_) (f.presinv (g G.· h)))) ∙ (funExt λ x → ap v (ap (x φ.◂_) (ap H.inv (f.pres· g h))) ∙ ap v _)
           ≡⟨ {!!} ⟩
-        funExt (λ x → ap v (ap (λ g → (x φ.◂ (f .fst g))) (G.invDistr g h)  ∙ {!ap (λ g → (x φ.◂ (f .fst g)))!})) ∙ funExt (λ x → ap v (ap₂ (λ g₁ h₁ → x φ.◂ h₁ φ.◂ g₁) (f.presinv g) (f.presinv h)))
+        funExt (λ x → ap v ({!!} ∙ {!!})) ∙ funExt (λ x → ap v (ap₂ (λ g₁ h₁ → x φ.◂ h₁ φ.◂ g₁) (f.presinv g) (f.presinv h)))
           ∎
 
   ^-↾-◂Id : (v : X → A)
