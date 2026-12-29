@@ -27,17 +27,109 @@ record MG*Sq {ℓ} (El : Type ℓ) : Type ℓ where
     → Pentagon (α (W ⊗ X) Y Z) (α W X (Y ⊗ Z)) (ap (W ⊗_) (α X Y Z)) (α W (X ⊗ Y) Z) (ap (_⊗ Z) (α W X Y))
   ⬠ W X Y Z = pentagon (⬠₌ W X Y Z) (⬠₁ W X Y Z) (⬠₂ W X Y Z)
 
-  Λ-α : (Y Z : El) → Triangle₀₁₂₂ (α 𝕀 Y Z) (Λ (Y ⊗ Z)) (ap (_⊗ Z) (Λ Y))
-  Λ-α = sorry
-    -- TODO: kelly's triangle for Λ and α (Λ-α)
+  opaque
+
+    push-𝕀⊗ : ∀ {X Y}{f g : X ≡ Y} → ap (𝕀 ⊗_) f ≡ ap (𝕀 ⊗_) g → f ≡ g
+    push-𝕀⊗ {X} {Y} {f} {g} p =
+     f
+       ≡⟨ sym (compPathl-cancel (sym (Λ X)) f) ⟩
+     sym (Λ X) ∙ Λ X ∙ f
+       ≡⟨ ap (sym (Λ X) ∙_) (homotopyNatural Λ f) ⟩
+     sym (Λ X) ∙ ap (𝕀 ⊗_) f ∙ Λ Y
+       ≡⟨ ap (λ - → sym (Λ X) ∙ - ∙ Λ Y) p ⟩
+     sym (Λ X) ∙ ap (𝕀 ⊗_) g ∙ Λ Y
+       ≡⟨ sym (ap (sym (Λ X) ∙_) (homotopyNatural Λ g)) ⟩
+     sym (Λ X) ∙ Λ X ∙ g
+       ≡⟨ compPathl-cancel (sym (Λ X)) g ⟩
+     g
+       ∎
+
+    push-⊗𝕀 : ∀ {X Y}{f g : X ≡ Y} → ap (_⊗ 𝕀) f ≡ ap (_⊗ 𝕀) g → f ≡ g
+    push-⊗𝕀 {X} {Y} {f} {g} p =
+     f
+       ≡⟨ sym (compPathl-cancel (sym (ρ X)) f) ⟩
+     sym (ρ X) ∙ ρ X ∙ f
+       ≡⟨ ap (sym (ρ X) ∙_) (homotopyNatural ρ f) ⟩
+     sym (ρ X) ∙ ap (_⊗ 𝕀) f ∙ ρ Y
+       ≡⟨ ap (λ - → sym (ρ X) ∙ - ∙ ρ Y) p ⟩
+     sym (ρ X) ∙ ap (_⊗ 𝕀) g ∙ ρ Y
+       ≡⟨ sym (ap (sym (ρ X) ∙_) (homotopyNatural ρ g)) ⟩
+     sym (ρ X) ∙ ρ X ∙ g
+       ≡⟨ compPathl-cancel (sym (ρ X)) g ⟩
+     g
+       ∎
+
+    Λ-α : (Y Z : El) → Triangle₀₁₂₂ (α 𝕀 Y Z) (Λ (Y ⊗ Z)) (ap (_⊗ Z) (Λ Y))
+    Λ-α Y Z = compPath→Triangle₀₁₂₂ (push-𝕀⊗ ((ap-∙ (𝕀 ⊗_) _ _) ∙ ≡-prism top left right front))
+     where
+      top : ap (_⊗ Z) (sym (α 𝕀 𝕀 Y)) ∙ ap (_⊗ Z) (ap (_⊗ Y) (ρ 𝕀)) ≡ ap (_⊗ Z) (ap (𝕀 ⊗_) (Λ Y))
+      top = sym (ap-∙ (_⊗ Z) _ _) ∙ ap (ap (_⊗ Z)) (Triangle₀₂₂₁→compPath (▽ 𝕀 Y))
+      front : ap (_⊗ Z) (ap (𝕀 ⊗_) (Λ Y)) ∙ α 𝕀 Y Z ≡ α 𝕀 (𝕀 ⊗ Y) Z ∙ ap (𝕀 ⊗_) (ap (_⊗ Z) (Λ Y))
+      front = sym (homotopyNatural₂ (α 𝕀) (Λ Y) refl)
+      right : ap (_⊗ Z) (ap (_⊗ Y) (ρ 𝕀)) ∙ α 𝕀 Y Z ≡ (α (𝕀 ⊗ 𝕀) Y Z ∙ α 𝕀 𝕀 (Y ⊗ Z)) ∙ ap (𝕀 ⊗_) (Λ (Y ⊗ Z))
+      right =
+       ap (_⊗ Z) (ap (_⊗ Y) (ρ 𝕀)) ∙ α 𝕀 Y Z
+         ≡⟨ sym (homotopyNatural₂  (λ x y → α x y Z) (ρ 𝕀) refl) ⟩
+       α (𝕀 ⊗ 𝕀) Y Z ∙ ap (_⊗ (Y ⊗ Z)) (ρ 𝕀)
+         ≡⟨ ap (α (𝕀 ⊗ 𝕀) Y Z ∙_) (sym (compPathl-cancel _ _) ∙ ap (α 𝕀 𝕀 (Y ⊗ Z) ∙_) (Triangle₀₂₂₁→compPath (▽ 𝕀 (Y ⊗ Z)))) ∙ assoc _ _ _ ⟩
+       (α (𝕀 ⊗ 𝕀) Y Z ∙ α 𝕀 𝕀 (Y ⊗ Z)) ∙ ap (𝕀 ⊗_) (Λ (Y ⊗ Z))
+         ∎
+      left : ap (_⊗ Z) (sym (α 𝕀 𝕀 Y)) ∙ (α (𝕀 ⊗ 𝕀) Y Z ∙ α 𝕀 𝕀 (Y ⊗ Z)) ≡ α 𝕀 (𝕀 ⊗ Y) Z ∙ ap (𝕀 ⊗_) (α 𝕀 Y Z)
+      left = ap (ap (_⊗ Z) (sym (α 𝕀 𝕀 Y)) ∙_) (⬠→⬠∙ (⬠ 𝕀 𝕀 Y Z)) ∙ compPathl-cancel (ap (_⊗ Z) (sym (α 𝕀 𝕀 Y))) _
 
   ρ-α : (X Y : El) → Triangle₀₁₂₂ (α X Y 𝕀) (ap (X ⊗_) (ρ Y)) (ρ (X ⊗ Y))
-  ρ-α = sorry
-    -- TODO: kelly's triangle for ρ and α (ρ-α)
+  ρ-α X Y = compPath→Triangle₀₁₂₂ (push-⊗𝕀 ((ap-∙ (_⊗ 𝕀) _ _) ∙ ap (ap (_⊗ 𝕀) (α X Y 𝕀) ∙_) (sym (≡-prism top left right front)) ∙ compPathl-cancel _ _))
+   where
+   -- proof by symmetry
+    _⊗'_ : El → El → El
+    A ⊗' B = B ⊗ A
+    α' : ∀ A B C → (A ⊗' B) ⊗' C ≡ A ⊗' (B ⊗' C)
+    α' A B C = sym (α C B A)
+    Λ' : (A : El) → 𝕀 ⊗' A ≡ A
+    Λ' A = ρ A
+    ρ' : (A : El) → A ⊗' 𝕀 ≡ A
+    ρ' A = Λ A
 
-  Λ𝕀≡ρ𝕀 : Bigon (Λ 𝕀) (ρ 𝕀)
-  Λ𝕀≡ρ𝕀 = sorry
-    -- TODO: unitors agree on the unit (Λ𝕀≡ρ𝕀)
+    top : ap (X ⊗_) (α Y 𝕀 𝕀) ∙ ap (X ⊗_) (ap (Y ⊗_) (Λ 𝕀)) ≡ ap (X ⊗_) (ap (_⊗ 𝕀) (ρ Y))
+    top = sym (ap-∙ (X ⊗_) _ _) ∙ ap (ap (X ⊗_)) (sym (ap (α Y 𝕀 𝕀 ∙_) (Triangle₀₂₂₁→compPath (▽ Y 𝕀))) ∙ compPathl-cancel _ _)
+
+    front : ap (X ⊗_) (ap (_⊗ 𝕀) (ρ Y)) ∙ sym (α X Y 𝕀) ≡ sym (α X (Y ⊗ 𝕀) 𝕀) ∙ ap (_⊗ 𝕀) (ap (X ⊗_) (ρ Y))
+    front = (ap (_∙ sym (α X Y 𝕀)) (sym (compPathl-cancel _ _)) ∙ sym (assoc _ _ _)) ∙ ap (sym (α X (Y ⊗ 𝕀) 𝕀) ∙_) (ap (_∙ sym (α X Y 𝕀)) (homotopyNatural₂  (λ x y → α x y 𝕀) refl (ρ Y)) ∙ compPathr-cancel _ _)
+
+    right' : (α (X ⊗ Y) 𝕀 𝕀 ∙ α X Y (𝕀 ⊗ 𝕀)) ∙ ap (X ⊗_) (ap (Y ⊗_) (Λ 𝕀)) ≡ ap (_⊗ 𝕀) (ρ (X ⊗ Y)) ∙ α X Y 𝕀
+    right' =
+      (α (X ⊗ Y) 𝕀 𝕀 ∙ α X Y (𝕀 ⊗ 𝕀)) ∙ ap (X ⊗_) (ap (Y ⊗_) (Λ 𝕀))
+        ≡⟨ sym (assoc _ _ _) ⟩
+      α (X ⊗ Y) 𝕀 𝕀 ∙ α X Y (𝕀 ⊗ 𝕀) ∙ ap (X ⊗_) (ap (Y ⊗_) (Λ 𝕀))
+        ≡⟨ ap ((α (X ⊗ Y) 𝕀 𝕀) ∙_) (homotopyNatural₂ (α X) refl (Λ 𝕀)) ⟩
+      α (X ⊗ Y) 𝕀 𝕀 ∙ ap ((X ⊗ Y) ⊗_) (Λ 𝕀) ∙ α X Y 𝕀
+        ≡⟨ ap (λ - → (α (X ⊗ Y) 𝕀 𝕀) ∙ - ∙ α X Y 𝕀) (sym ((Triangle₀₂₂₁→compPath (▽ (X ⊗ Y) 𝕀)))) ⟩
+      α (X ⊗ Y) 𝕀 𝕀 ∙  (sym (α (X ⊗ Y) 𝕀 𝕀) ∙ ap (_⊗ 𝕀) (ρ (X ⊗ Y))) ∙ α X Y 𝕀
+        ≡⟨ assoc _ _ _ ∙ ap (_∙ α X Y 𝕀) (compPathl-cancel _ _) ⟩
+      ap (_⊗ 𝕀) (ρ (X ⊗ Y)) ∙ α X Y 𝕀
+        ∎
+
+    right : ap (X ⊗_) (ap (Y ⊗_) (Λ 𝕀)) ∙ sym (α X Y 𝕀) ≡ (sym (α X Y (𝕀 ⊗' 𝕀)) ∙ sym (α (X ⊗ Y) 𝕀 𝕀)) ∙ ap (_⊗ 𝕀) (ρ (X ⊗ Y))
+    right = ap (_∙ sym (α X Y 𝕀)) (sym (compPathl-cancel _ _) ∙ ap (sym (α (X ⊗ Y) 𝕀 𝕀 ∙ α X Y (𝕀 ⊗ 𝕀)) ∙_) right') ∙ sym (assoc _ _ _) ∙ ap (sym (α (X ⊗ Y) 𝕀 𝕀 ∙ α X Y (𝕀 ⊗ 𝕀)) ∙_) (compPathr-cancel _ _) ∙ ap (_∙ ap (_⊗ 𝕀) (ρ (X ⊗ Y))) (sym-∙ _ _)
+
+    left' : α X (Y ⊗ 𝕀) 𝕀 ∙ ap (X ⊗_) (α Y 𝕀 𝕀) ≡ ap (_⊗ 𝕀) (sym (α X Y 𝕀)) ∙ (α (X ⊗ Y) 𝕀 𝕀 ∙ α X Y (𝕀 ⊗ 𝕀))
+    left' = sym (compPathl-cancel _ _) ∙ sym (ap (ap (_⊗ 𝕀) (sym (α X Y 𝕀)) ∙_) ((⬠→⬠∙ (⬠ X Y 𝕀 𝕀))))
+    left : ap (X ⊗_) (α Y 𝕀 𝕀) ∙ (sym (α X Y (𝕀 ⊗ 𝕀)) ∙ sym (α (X ⊗ Y) 𝕀 𝕀)) ≡ sym (α X (Y ⊗ 𝕀) 𝕀) ∙ ap (_⊗ 𝕀) (sym (α X Y 𝕀))
+    left = ap (ap (X ⊗_) (α Y 𝕀 𝕀) ∙_) (sym (sym-∙ _ _)) ∙ ap (_∙ sym ((α (X ⊗ Y) 𝕀 𝕀 ∙ α X Y (𝕀 ⊗ 𝕀)))) (sym (compPathl-cancel _ _) ∙ ap (sym (α X (Y ⊗ 𝕀) 𝕀) ∙_) left') ∙ sym (assoc _ _ _) ∙ ap (sym (α X (Y ⊗ 𝕀) 𝕀) ∙_) (compPathr-cancel _ _)
+
+    Λ𝕀≡ρ𝕀 : Bigon (Λ 𝕀) (ρ 𝕀)
+    Λ𝕀≡ρ𝕀 = push-⊗𝕀 $
+      ap (_⊗ 𝕀) (Λ 𝕀)
+        ≡⟨ sym (Triangle₀₁₂₂→compPath (Λ-α 𝕀 𝕀)) ⟩
+      α 𝕀 𝕀 𝕀 ∙ Λ (𝕀 ⊗ 𝕀)
+        ≡⟨ ap (α 𝕀 𝕀 𝕀 ∙_) (sym (compPathr-cancel _ _) ◁ ap (_∙ sym (Λ 𝕀)) ➀ ▷ compPathr-cancel _ _) ⟩
+      α 𝕀 𝕀 𝕀 ∙ ap (𝕀 ⊗_) (Λ 𝕀)
+        ≡⟨  ap ((α 𝕀 𝕀 𝕀) ∙_) (sym (Triangle₀₂₂₁→compPath (▽ 𝕀 𝕀))) ∙ compPathl-cancel _ _ ⟩
+      ap (_⊗ 𝕀) (ρ 𝕀)
+        ∎
+      where
+       ➀ : Λ (𝕀 ⊗ 𝕀) ∙ Λ 𝕀 ≡ ap (𝕀 ⊗_) (Λ 𝕀) ∙ Λ 𝕀
+       ➀ = homotopyNatural Λ (Λ 𝕀)
 
 open MG*Sq public
 
