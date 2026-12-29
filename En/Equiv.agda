@@ -36,9 +36,9 @@ module Abstract {A : Type ℓ} where
   Vec//𝔖≃Vec//Aut : Vec//𝔖 A ≃ Vec//Aut A
   Vec//𝔖≃Vec//Aut = Σ-cong-equiv-snd ≀𝔖≃≀Aut
     where
-      ≀𝔖≃≀Aut : (m : ℕ) → A ≀ 𝔖Action m ≃ A ≀ autAction (Fin m) isSetFin
-      ≀𝔖≃≀Aut zero = WreathGroupoid≃ 𝔖≃Aut (autAction (Fin zero) isSetFin) A
-      ≀𝔖≃≀Aut (suc m) = WreathGroupoid≃ 𝔖≃Aut (autAction (Fin (suc m)) isSetFin) A
+      ≀𝔖≃≀Aut : (m : ℕ) → A ≀ 𝔖Action m ≃ A ≀ ↺Fin m
+      ≀𝔖≃≀Aut zero = ≀-↾≃ 𝔖≃Aut (↺Fin zero) A
+      ≀𝔖≃≀Aut (suc m) = ≀-↾≃ 𝔖≃Aut (↺Fin (suc m)) A
 
   -- vectors up to automorphisms are lists up to permutation
 
@@ -46,7 +46,7 @@ module Abstract {A : Type ℓ} where
   Vec//Aut→PList ϕ (m , G) =
     [ m ,
       GQ.rec
-        (isTransActionRel (preCompAction (autAction (Fin m) isSetFin) A))
+        (Action.isTransRel (A ^ ↺Fin m))
         (isGroupoidΠ (λ _ → ϕ))
         (idfun _)
         (λ r → sorry)

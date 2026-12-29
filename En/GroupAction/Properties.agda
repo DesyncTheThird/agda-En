@@ -12,12 +12,13 @@ open import En.GroupAction.Base
 
 -- orbit–stabiliser theorem
 
-module _ {G : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (φ : Action G X) (x₀ : X) (t : Transversal φ x₀) where
+module _ {G : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (φ : X ↶ G) (x₀ : X) (t : Transversal φ x₀) where
 
   open GroupNotation G
   open Action φ using ( _◂_ )
 
   private
+    module φ = Action φ
     c = t .fst
     c-path = t .snd
 
@@ -34,11 +35,11 @@ module _ {G : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (φ : Action G X) (x�
           fixes : x₀ ◂ (g · c y ⁻¹ᵍ) ≡ x₀
           fixes =
             x₀ ◂ (g · c y ⁻¹ᵍ)
-              ≡⟨ ◂Assoc φ x₀ g (c y ⁻¹ᵍ) ⟩
+              ≡⟨ φ.◂Assoc x₀ g (c y ⁻¹ᵍ) ⟩
             y ◂ c y ⁻¹ᵍ
               ≡⟨ ap (_◂ c y ⁻¹ᵍ) (sym (c-path y)) ⟩
             (x₀ ◂ c y) ◂ c y ⁻¹ᵍ
-              ≡⟨ ◂InvR φ x₀ (c y) ⟩
+              ≡⟨ φ.◂InvR x₀ (c y) ⟩
             x₀
               ∎
 
@@ -54,7 +55,7 @@ module _ {G : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (φ : Action G X) (x�
           q : x₀ ◂ (s · c y) ≡ y
           q =
             x₀ ◂ (s · c y)
-              ≡⟨ ◂Assoc φ x₀ s (c y) ⟩
+              ≡⟨ φ.◂Assoc x₀ s (c y) ⟩
             (x₀ ◂ s) ◂ c y
               ≡⟨ ap (_◂ c y) p ⟩
             x₀ ◂ c y
@@ -88,125 +89,126 @@ module _ {G : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (φ : Action G X) (x�
 
 -- orbit–stabiliser along a homomorphism
 
-module _ {G H : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (ψ : GroupHom G H) (φ : Action H X)
-  (x₀ : X) (t : Transversal (restrictAction ψ φ) x₀)
+module _ {G H : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (f : GroupHom G H) (φ : X ↶ H)
+  (x₀ : X) (t : Transversal (φ ↾ f) x₀)
   where
 
   private
-    φG : Action G X
-    φG = restrictAction ψ φ
     c = t .fst
     module G = GroupNotation G
     module H = GroupNotation H
-    open IsGroupHom (ψ .snd)
+    module f = IsGroupHom (f .snd)
+    module φ↾f = Action (φ ↾ f)
 
-  stabiliserMap : ⟨ Subgroup→Group G (Stabiliser isSetX φG x₀) ⟩ → ⟨ Subgroup→Group H (Stabiliser isSetX φ x₀) ⟩
-  stabiliserMap (g , p) = ψ .fst g , p
+  stabiliserMap : ⟨ Subgroup→Group G (Stabiliser isSetX (φ ↾ f) x₀) ⟩ → ⟨ Subgroup→Group H (Stabiliser isSetX φ x₀) ⟩
+  stabiliserMap (g , p) = f .fst g , p
 
-  -- orbit-stabiliser commutes with psi:
+  -- orbit-stabiliser commutes with f:
   --
   --              OSG
   --      G -----------> X x Stab_G(x0)
   --      |                   |
-  --  psi |                   | id x stabiliserMap
+  --    f |                   | id x stabiliserMap
   --      v                   v
   --      H -----------> X x Stab_H(x0)
   --              OSH
 
   orbitStabiliserNatural : (g : ⟨ G ⟩)
-    → –> (orbitStabiliser isSetX φ x₀ (compTransversal ψ φ t)) (ψ .fst g)
-    ≡ map-× (idfun X) stabiliserMap (–> (orbitStabiliser isSetX φG x₀ t) g)
+    → –> (orbitStabiliser isSetX φ x₀ (compTransversal f φ t)) (f .fst g)
+    ≡ map-× (idfun X) stabiliserMap (–> (orbitStabiliser isSetX (φ ↾ f) x₀ t) g)
   orbitStabiliserNatural g = ≡-× refl (Σ≡Prop (λ _ → isSetX _ _)
-    (ψ .fst g H.· ψ .fst (c y) H.⁻¹ᵍ
-      ≡⟨ ap (ψ .fst g H.·_) (sym (presinv (c y))) ⟩
-    ψ .fst g H.· ψ .fst (c y G.⁻¹ᵍ)
-      ≡⟨ sym (pres· g (c y G.⁻¹ᵍ)) ⟩
-    ψ .fst (g G.· c y G.⁻¹ᵍ)
+    (f .fst g H.· f .fst (c y) H.⁻¹ᵍ
+      ≡⟨ ap (f .fst g H.·_) (sym (f.presinv (c y))) ⟩
+    f .fst g H.· f .fst (c y G.⁻¹ᵍ)
+      ≡⟨ sym (f.pres· g (c y G.⁻¹ᵍ)) ⟩
+    f .fst (g G.· c y G.⁻¹ᵍ)
       ∎))
-    where y = x₀ ◂⟨ φG ⟩ g
+    where y = x₀ φ↾f.◂ g
 
   -- equivalences on stabilisers lift to equivalences
 
-  isEquivStabiliserMap→isEquiv : isEquiv stabiliserMap → isEquiv (ψ .fst)
+  isEquivStabiliserMap→isEquiv : isEquiv stabiliserMap → isEquiv (f .fst)
   isEquivStabiliserMap→isEquiv e = tpt isEquiv (sym (funExt path)) (composite .snd)
     where
-      OSG = orbitStabiliser isSetX φG x₀ t
-      OSH = orbitStabiliser isSetX φ x₀ (compTransversal ψ φ t)
+      OSG = orbitStabiliser isSetX (φ ↾ f) x₀ t
+      OSH = orbitStabiliser isSetX φ x₀ (compTransversal f φ t)
       composite =
         ⟨ G ⟩
           ≃⟨ OSG ⟩
-        X × ⟨ Subgroup→Group G (Stabiliser isSetX φG x₀) ⟩
+        X × ⟨ Subgroup→Group G (Stabiliser isSetX (φ ↾ f) x₀) ⟩
           ≃⟨ ≃-× (idEquiv X) (stabiliserMap , e) ⟩
         X × ⟨ Subgroup→Group H (Stabiliser isSetX φ x₀) ⟩
           ≃⟨ OSH ⁻¹ₑ ⟩
         ⟨ H ⟩
           ■
-      path : (g : ⟨ G ⟩) → ψ .fst g ≡ –> composite g
+      path : (g : ⟨ G ⟩) → f .fst g ≡ –> composite g
       path g =
-        ψ .fst g
-          ≡⟨ sym (retEq OSH (ψ .fst g)) ⟩
-        <– OSH (–> OSH (ψ .fst g))
+        f .fst g
+          ≡⟨ sym (retEq OSH (f .fst g)) ⟩
+        <– OSH (–> OSH (f .fst g))
           ≡⟨ ap (<– OSH) (orbitStabiliserNatural g) ⟩
         –> composite g
           ∎
 
 -- change of group
 
-module _ {G H : Group ℓ} {Y : Type ℓ'} (ψ : GroupEquiv G H) (φ : Action H Y) where
+module _ {G H : Group ℓ} {Y : Type ℓ'} (f : GroupEquiv G H) (φ : Y ↶ H) where
 
   private
-    φG : Action G Y
-    φG = restrictAction (GroupEquiv→GroupHom ψ) φ
+    module f = IsGroupHom (f .snd)
+    module φ = Action φ
+    module φ↾f = Action (φ ↾ homᵍ f)
 
-  ActionRel≃ : {x y : Y} → ActionRel φG x y ≃ ActionRel φ x y
-  ActionRel≃ = Σ-cong-equiv-fst (GroupEquiv→Equiv ψ)
+  Rel≃ : {x y : Y} → φ↾f.Rel x y ≃ φ.Rel x y
+  Rel≃ = Σ-cong-equiv-fst (GroupEquiv→Equiv f)
 
-  ActionRel≃-∙ : {x y z : Y} (r : ActionRel φG x y) (s : ActionRel φG y z)
-    → –> (ActionRel≃ {x} {z}) (isTransActionRel φG x y z r s)
-    ≡ isTransActionRel φ x y z (–> (ActionRel≃ {x} {y}) r) (–> (ActionRel≃ {y} {z}) s)
-  ActionRel≃-∙ {x} {y} {z} (g , p) (h , q) = ΣPathP (IsGroupHom.pres· (ψ .snd) g h , sorry)
-    -- TODO: change of group preserves composition (ActionRel≃-∙)
+  Rel≃-∙ : {x y z : Y} (r : φ↾f.Rel x y) (s : φ↾f.Rel y z)
+    → –> Rel≃ (r φ↾f.∙ᵃ s) ≡ –> Rel≃ r φ.∙ᵃ –> Rel≃ s
+  Rel≃-∙ (g , p) (h , q) = ΣPathP (f.pres· g h , sorry)
+    -- TODO: change of group preserves composition (Rel≃-∙)
 
-  ActionGroupoid≃ : ActionGroupoid φG ≃ ActionGroupoid φ
-  ActionGroupoid≃ =
-    //-cong (isTransActionRel φG) (isTransActionRel φ) (λ {x} {y} → ActionRel≃ {x} {y}) ActionRel≃-∙
+  ActionGroupoid≃ : ActionGroupoid (φ ↾ homᵍ f) ≃ ActionGroupoid φ
+  ActionGroupoid≃ = //-cong φ↾f.isTransRel φ.isTransRel Rel≃ Rel≃-∙
 
 -- precomposition commutes with restriction
 
-module _ {G H : Group ℓ} {X : Type ℓ'} (ψ : GroupHom G H) (φ : Action H X) (A : Type ℓ'') where
+module _ {G H : Group ℓ} {X : Type ℓ'} (f : GroupHom G H) (φ : X ↶ H) (A : Type ℓ'') where
 
+  open Action using ( _◂_ )
   private
     module G = GroupNotation G
     module H = GroupNotation H
-    open IsGroupHom (ψ .snd)
+    module f = IsGroupHom (f .snd)
+    module φ = Action φ
+    module A^φ↾f = Action (A ^ (φ ↾ f))
+    module [A^φ]↾f = Action ((A ^ φ) ↾ f)
 
-  preComp-restrict : preCompAction (restrictAction ψ φ) A ≡ restrictAction ψ (preCompAction φ A)
-  preComp-restrict i .Action._◂_ v g x = v (x ◂⟨ φ ⟩ presinv g i)
-  preComp-restrict i .◂Assoc v g h = ϕ i
-    where
-      ϕ : PathP (λ i → (λ x → v (x ◂⟨ φ ⟩ presinv (g G.· h) i))
-                     ≡ (λ x → v (x ◂⟨ φ ⟩ presinv h i ◂⟨ φ ⟩ presinv g i)))
-                (◂Assoc (preCompAction (restrictAction ψ φ) A) v g h)
-                (◂Assoc (restrictAction ψ (preCompAction φ A)) v g h)
-      ϕ = sorry
-      -- TODO: associativity case of preComp-restrict
-  preComp-restrict i .◂IdR v = ϕ i
-    where
-      ϕ : PathP (λ i → (λ x → v (x ◂⟨ φ ⟩ presinv G.1g i)) ≡ v)
-                (◂IdR (preCompAction (restrictAction ψ φ) A) v)
-                (◂IdR (restrictAction ψ (preCompAction φ A)) v)
-      ϕ = sorry
-      -- TODO: identity case of preComp-restrict
+  ^-↾-◂Assoc : (v : X → A) (g h : ⟨ G ⟩)
+    → PathP (λ i → Path (X → A) (λ x → v (x φ.◂ f.presinv (g G.· h) i)) (λ x → v (x φ.◂ f.presinv h i φ.◂ f.presinv g i)))
+        (A^φ↾f.◂Assoc v g h) ([A^φ]↾f.◂Assoc v g h)
+  ^-↾-◂Assoc v g h = sorry
+    -- TODO: associativity case of ^-↾
+
+  ^-↾-◂IdR : (v : X → A)
+    → PathP (λ i → Path (X → A) (λ x → v (x φ.◂ f.presinv G.1g i)) v)
+        (A^φ↾f.◂IdR v) ([A^φ]↾f.◂IdR v)
+  ^-↾-◂IdR v = sorry
+    -- TODO: identity case of ^-↾
+
+  ^-↾ : A ^ (φ ↾ f) ≡ (A ^ φ) ↾ f
+  ^-↾ i ._◂_ v g x = v (x φ.◂ f.presinv g i)
+  ^-↾ i .◂Assoc v g h = ^-↾-◂Assoc v g h i
+  ^-↾ i .◂IdR v = ^-↾-◂IdR v i
 
 -- change of group for wreath products
 
-module _ {G H : Group ℓ} {X : Type ℓ'} (ψ : GroupEquiv G H) (φ : Action H X) (A : Type ℓ'') where
+module _ {G H : Group ℓ} {X : Type ℓ'} (f : GroupEquiv G H) (φ : X ↶ H) (A : Type ℓ'') where
 
-  WreathGroupoid≃ : A ≀ restrictAction (GroupEquiv→GroupHom ψ) φ ≃ A ≀ φ
-  WreathGroupoid≃ =
-    A ≀ restrictAction (GroupEquiv→GroupHom ψ) φ
-      ≃⟨ pathToEquiv (ap ActionGroupoid (preComp-restrict (GroupEquiv→GroupHom ψ) φ A)) ⟩
-    ActionGroupoid (restrictAction (GroupEquiv→GroupHom ψ) (preCompAction φ A))
-      ≃⟨ ActionGroupoid≃ ψ (preCompAction φ A) ⟩
+  ≀-↾≃ : A ≀ φ ↾ homᵍ f ≃ A ≀ φ
+  ≀-↾≃ =
+    A ≀ φ ↾ homᵍ f
+      ≃⟨ pathToEquiv (ap ActionGroupoid (^-↾ (homᵍ f) φ A)) ⟩
+    ActionGroupoid ((A ^ φ) ↾ homᵍ f)
+      ≃⟨ ActionGroupoid≃ f (A ^ φ) ⟩
     A ≀ φ
       ■

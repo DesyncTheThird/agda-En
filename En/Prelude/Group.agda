@@ -23,10 +23,13 @@ infixr 9 _∘ᵍ_
 _∘ᵍ_ : {F : Group ℓ} {G : Group ℓ'} {H : Group ℓ''} → GroupHom G H → GroupHom F G → GroupHom F H
 g ∘ᵍ f = compGroupHom f g
 
--- underlying map and equivalence of a group equivalence
+-- underlying map, equivalence and homomorphism of a group equivalence
 
 GroupEquiv→Equiv : {G : Group ℓ} {H : Group ℓ'} → GroupEquiv G H → ⟨ G ⟩ ≃ ⟨ H ⟩
 GroupEquiv→Equiv ψ = ψ .fst
 
 –>ᵍ : {G : Group ℓ} {H : Group ℓ'} → GroupEquiv G H → ⟨ G ⟩ → ⟨ H ⟩
 –>ᵍ ψ = –> (GroupEquiv→Equiv ψ)
+
+homᵍ : {G : Group ℓ} {H : Group ℓ'} → GroupEquiv G H → GroupHom G H
+homᵍ = GroupEquiv→GroupHom

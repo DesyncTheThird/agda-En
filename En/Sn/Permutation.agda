@@ -102,5 +102,5 @@ Sym→Aut = Sym→AutHom .fst
 
 -- permutation actions on points
 
-𝔖Action : (m : ℕ) → Action (𝔖 m) (FS.Fin m)
-𝔖Action m = restrictAction (𝔖→AutHom m) (autAction (FS.Fin m) FS.isSetFin)
+𝔖Action : (m : ℕ) → FS.Fin m ↶ 𝔖 m
+𝔖Action m = ↺Fin m ↾ 𝔖→AutHom m
