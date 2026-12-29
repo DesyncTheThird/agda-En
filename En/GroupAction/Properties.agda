@@ -172,6 +172,17 @@ module _ {G H : Group ℓ} {Y : Type ℓ'} (f : GroupEquiv G H) (φ : Y ↶ H) w
 
 -- precomposition commutes with restriction
 
+
+funExtSq : {A : Type ℓ} {B : Type ℓ'} → {f₀ f₁ f₂ f₃ : A → B}
+      → (p : (x : A) → f₀ x ≡ f₁ x )
+      → (q : (x : A) → f₃ x ≡ f₂ x )
+      → (r : (x : A) → f₀ x ≡ f₃ x )
+      → (s : (x : A) → f₁ x ≡ f₂ x )
+      → ((x : A) → Square (p x) (q x) (r x) (s x))
+      → Square (funExt p) (funExt q) (funExt r) (funExt s)
+funExtSq p q r s P i j a = P a i j
+
+
 module _ {G H : Group ℓ} {X : Type ℓ'} (f : GroupHom G H) (φ : X ↶ H) (A : Type ℓ'') where
 
   open Action using ( _◂_ )
@@ -197,22 +208,65 @@ module _ {G H : Group ℓ} {X : Type ℓ'} (f : GroupHom G H) (φ : X ↶ H) (A 
               (A^φ↾f.◂Id v)
               (sym ([A^φ]↾f.◂Id v))
               (funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g)))
-          R = compPath→Square (
-            funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g)) ∙ [A^φ]↾f.◂Id v
-              ≡⟨ refl ⟩
-            funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g)) ∙ funExt (λ x → ap (λ g → v (x φ.◂ H.inv g)) f.pres1 ∙ ap (λ g → v (x φ.◂ g)) H.inv1g ∙ ap v (φ.◂Id x))
-              ≡⟨ refl ⟩
-            funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g) ∙ ap (λ g → v (x φ.◂ H.inv g)) f.pres1 ∙ ap (λ g → v (x φ.◂ g)) H.inv1g ∙ ap v (φ.◂Id x))
-              ≡⟨ sorry ⟩
-            funExt (λ x → ap (λ g → v (x φ.◂ f .fst g)) G.inv1g ∙ ap (λ g → v (x φ.◂ g)) f.pres1 ∙ ap v (φ.◂Id x))
-              ≡⟨ sorry ⟩
-            funExt (λ x → ap (λ g → v (x φ.◂ f .fst g)) G.inv1g ∙ ap v (ap (λ g → x φ.◂ g) f.pres1) ∙ ap v (φ.◂Id x))
-              ≡⟨ sorry ⟩
-            funExt (λ x → ap (λ g → v (x φ.◂ f .fst g)) G.inv1g ∙ ap v (ap (λ g → x φ.◂ g) f.pres1 ∙ φ.◂Id x))
-              ≡⟨ refl ⟩
-            A^φ↾f.◂Id v
-              ≡⟨ rUnit (A^φ↾f.◂Id v) ⟩
-            A^φ↾f.◂Id v ∙ refl ∎)
+          R = funExtSq _ _ _ _
+              λ x → compPath→Square (
+                ap (λ g → v (x φ.◂ g)) (f.presinv G.1g) ∙ (ap (λ g → v (x φ.◂ H.inv g)) f.pres1) ∙ ap v (ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x))
+                  ≡⟨ refl ⟩
+                ap v (ap (x φ.◂_) (f.presinv G.1g)) ∙ ap v (ap (λ g → x φ.◂ H.inv g) f.pres1) ∙ ap v (ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x))
+                  ≡⟨ ap (ap v (ap (x φ.◂_) (f.presinv G.1g)) ∙_) (sym (ap-∙ v (ap (λ g → x φ.◂ H.inv g) f.pres1) (ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x)))) ⟩
+                ap v (ap (x φ.◂_) (f.presinv G.1g)) ∙ ap v (ap (λ g → x φ.◂ H.inv g) f.pres1 ∙ (ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x)))
+                  ≡⟨ sym (ap-∙ v _ _) ⟩
+                ap v (ap (x φ.◂_) (f.presinv G.1g) ∙ (ap (λ g → (x φ.◂ H.inv g)) f.pres1) ∙ ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x))
+                  ≡⟨ refl ⟩
+                ap v (ap (x φ.◂_) (f.presinv G.1g) ∙ ap (x φ.◂_) (ap H.inv f.pres1) ∙ ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x))
+                  ≡⟨ ap (λ p → ap v (ap (x φ.◂_) (f.presinv G.1g) ∙ p)) (assoc _ _ _) ⟩
+                ap v (ap (x φ.◂_) (f.presinv G.1g) ∙ (ap (x φ.◂_) (ap H.inv f.pres1) ∙ ap (x φ.◂_) H.inv1g) ∙ (φ.◂Id x))
+                  ≡⟨ ap (λ p → ap v (ap (x φ.◂_) (f.presinv G.1g) ∙ p ∙ (φ.◂Id x))) (sym (ap-∙ (x φ.◂_) _ _)) ⟩
+                ap v (ap (x φ.◂_) (f.presinv G.1g) ∙ ap (x φ.◂_) ((ap H.inv f.pres1) ∙ H.inv1g) ∙ (φ.◂Id x))
+                  ≡⟨ ap (λ p → ap v p) (assoc _ _ _) ⟩
+                ap v ((ap (x φ.◂_) (f.presinv G.1g) ∙ ap (x φ.◂_) ((ap H.inv f.pres1) ∙ H.inv1g)) ∙ (φ.◂Id x))
+                  ≡⟨ ap (λ p → ap v (p ∙ (φ.◂Id x))) (sym (ap-∙ (x φ.◂_) _ _)) ⟩
+                ap v (ap (x φ.◂_) ((f.presinv G.1g) ∙ (ap H.inv f.pres1) ∙ H.inv1g) ∙ (φ.◂Id x))
+                  ≡⟨ ap (λ p → ap v (ap (x φ.◂_) p ∙ (φ.◂Id x))) (H.is-set _ _ _ _) ⟩
+                ap v (ap (x φ.◂_) (ap (f .fst) G.inv1g ∙ f.pres1) ∙ (φ.◂Id x))
+                  ≡⟨ ap (λ p → (ap v (p ∙ (φ.◂Id x)))) (ap-∙ (φ._◂_ x) (ap (f .fst) G.inv1g) f.pres1) ⟩
+                ap v ((ap (x φ.◂_) (ap (f .fst) G.inv1g) ∙ (ap (x φ.◂_) f.pres1)) ∙ (φ.◂Id x))
+                  ≡⟨ ap (ap v) (sym (assoc (ap (x φ.◂_) (ap (f .fst) G.inv1g)) (ap (x φ.◂_) f.pres1) (φ.◂Id x))) ⟩
+                ap v (ap (x φ.◂_) (ap (f .fst) G.inv1g) ∙ (ap (x φ.◂_) f.pres1) ∙ (φ.◂Id x))
+                  ≡⟨ refl ⟩
+                ap v ((ap (λ g → x φ.◂ f .fst g) G.inv1g) ∙ (ap (x φ.◂_) f.pres1) ∙ (φ.◂Id x))
+                  ≡⟨ rUnit _ ⟩
+                ap v ((ap (λ g → x φ.◂ f .fst g) G.inv1g) ∙ (ap (x φ.◂_) f.pres1) ∙ (φ.◂Id x)) ∙ refl ∎
+              )
+
+
+
+          -- R = compPath→Square (
+          --   funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g)) ∙ [A^φ]↾f.◂Id v
+          --     ≡⟨ refl ⟩
+          --   funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g)) ∙ funExt (λ x → ap (λ g → v (x φ.◂ H.inv g)) f.pres1 ∙ ap v (ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x)))
+          --     ≡⟨ refl ⟩
+          --   funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g) ∙ ap (λ g → v (x φ.◂ H.inv g)) f.pres1 ∙ ap v (ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x)))
+          --     ≡⟨ refl ⟩
+          --   funExt (λ x → ap v (ap (x φ.◂_) (f.presinv G.1g)) ∙ ap v (ap (λ g → (x φ.◂ H.inv g)) f.pres1) ∙ ap v (ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x)))
+          --     ≡⟨ {!!} ⟩
+          --   funExt (λ x → ap v (ap (x φ.◂_) (f.presinv G.1g) ∙ (ap (λ g → (x φ.◂ H.inv g)) f.pres1) ∙ ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x)))
+          --     ≡⟨ {!!} ⟩
+          --   funExt (λ x → ap v (ap (x φ.◂_) (f.presinv G.1g) ∙ ap (x φ.◂_) (ap H.inv f.pres1) ∙ ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x)))
+          --     ≡⟨ {!!} ⟩
+          --   funExt (λ x → )
+          --     ≡⟨ ap (λ p → funExt (λ x → ap v (ap (x φ.◂_) p ∙ (φ.◂Id x)))) (H.is-set _ _ _ _) ⟩
+          --   funExt (λ x → ap v (ap (x φ.◂_) (ap (f .fst) G.inv1g ∙ f.pres1) ∙ (φ.◂Id x)))
+          --     ≡⟨ {!!} ⟩
+          --   funExt (λ x → ap v ((ap (x φ.◂_) (ap (f .fst) G.inv1g) ∙ (ap (x φ.◂_) f.pres1)) ∙ (φ.◂Id x)))
+          --     ≡⟨ ap funExt (funExt (λ x → ap (ap v) (sym (assoc _ _ _)))) ⟩
+          --   funExt (λ x → ap v (ap (x φ.◂_) (ap (f .fst) G.inv1g) ∙ (ap (x φ.◂_) f.pres1) ∙ (φ.◂Id x)))
+          --     ≡⟨ refl ⟩
+          --   funExt (λ x → ap v ((ap (λ g → x φ.◂ f .fst g) G.inv1g) ∙ (ap (x φ.◂_) f.pres1) ∙ (φ.◂Id x)))
+          --     ≡⟨ refl ⟩
+          --   A^φ↾f.◂Id v
+          --     ≡⟨ rUnit (A^φ↾f.◂Id v) ⟩
+          --   A^φ↾f.◂Id v ∙ refl ∎)
 
 
 
