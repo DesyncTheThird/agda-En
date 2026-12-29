@@ -205,11 +205,21 @@ module _ {G H : Group ℓ} {X : Type ℓ'} (f : GroupHom G H) (φ : X ↶ H) (A 
             ([A^φ]↾f.◂Assoc v g h)
             (funExt λ x → ap v (ap (x φ.◂_) (f.presinv (g G.· h))))
             (funExt (λ x → ap v (ap₂ (λ g h → x φ.◂ h φ.◂ g) (f.presinv g) (f.presinv h))))
-      S = compPath→Square $
-        funExt (λ x → ap v (ap (x φ.◂_) (f.presinv (g G.· h)))) ∙ (funExt λ x → ap v (ap (x φ.◂_) (ap H.inv (f.pres· g h))) ∙ ap v _)
-          ≡⟨ {!!} ⟩
-        funExt (λ x → ap v ({!!} ∙ {!!})) ∙ funExt (λ x → ap v (ap₂ (λ g₁ h₁ → x φ.◂ h₁ φ.◂ g₁) (f.presinv g) (f.presinv h)))
-          ∎
+      S i j x = {!!}
+        -- hcomp
+        --  (λ k →
+        --     λ { (i = i0) → {!!}
+        --       ; (i = i1) → {!!}
+        --       ; (j = i0) → {!!}
+        --       ; (j = i1) → {!!} })
+        --  {!!}
+
+
+      -- S = compPath→Square $
+      --   funExt (λ x → ap v (ap (x φ.◂_) (f.presinv (g G.· h)))) ∙ (funExt λ x → ap v (ap (x φ.◂_) (ap H.inv (f.pres· g h))) ∙ ap v _)
+      --     ≡⟨ {!!} ⟩
+      --   funExt (λ x → ap v ({!!} ∙ {!!})) ∙ funExt (λ x → ap v (ap₂ (λ g₁ h₁ → x φ.◂ h₁ φ.◂ g₁) (f.presinv g) (f.presinv h)))
+      --     ∎
 
   ^-↾-◂Id : (v : X → A)
     → PathP (λ i → Path (X → A) (funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g)) i) v)
