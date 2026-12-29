@@ -169,6 +169,11 @@ module _ {G H : Group ℓ} {Y : Type ℓ'} (f : GroupEquiv G H) (φ : Y ↶ H) w
   ActionGroupoid≃ : ActionGroupoid (φ ↾ homᵍ f) ≃ ActionGroupoid φ
   ActionGroupoid≃ = //-cong φ↾f.isTransRel φ.isTransRel Rel≃ Rel≃-∙
 
+
+funExtSq : {A : Type ℓ} {B : Type ℓ'} → {f g : A → B} → (H G : (x : A) → f x ≡ g x) → Square (funExt H) (funExt G) refl refl
+funExtSq {f = f} {g = g} H G S = {!!}
+
+
 -- precomposition commutes with restriction
 
 
