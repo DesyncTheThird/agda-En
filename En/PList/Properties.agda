@@ -13,7 +13,7 @@ open import En.GroupAction.Base
 -- vectors up to automorphisms of their positions
 
 Vec//Aut : Type ℓ → Type ℓ
-Vec//Aut A = Σ[ m ∈ ℕ ] A ≀ autAction (FS.Fin m) FS.isSetFin
+Vec//Aut A = Σ[ m ∈ ℕ ] A ≀ ↺Fin m
 
 module _ {A : Type ℓ} where
 

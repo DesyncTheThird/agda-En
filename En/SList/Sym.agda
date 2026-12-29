@@ -314,6 +314,9 @@ module _ {A : Type ℓ} where
 
   -- vectors up to the coxeter group as lists
 
+  private
+    module A^𝔖 (m : ℕ) = Action (A ^ 𝔖Action m)
+
   FinVecRel→Path : (m : ℕ) {v w : FS.Fin m → A} → WreathRel (𝔖Action m) A v w → FinVec→SList v ≡ FinVec→SList w
   FinVecRel→Path zero _ = refl
   FinVecRel→Path (suc n) {v} (σ , l) = permute (rev σ) v ∙ ap FinVec→SList l
@@ -321,7 +324,7 @@ module _ {A : Type ℓ} where
   -- permute respects the associator of the action
 
   permute-◂Assoc : {n : ℕ} (σ σ' : Sym n) (u : FS.Fin (suc n) → A)
-    → permute (rev (σ ++ σ')) u ∙ ap FinVec→SList (◂Assoc (preCompAction (𝔖Action (suc n)) A) u σ σ')
+    → permute (rev (σ ++ σ')) u ∙ ap FinVec→SList (A^𝔖.◂Assoc (suc n) u σ σ')
     ≡ permute (rev σ) u ∙ permute (rev σ') (u ∘ –> (Sym→Aut (rev σ)))
   permute-◂Assoc {n} σ σ' u =
     permute (rev (σ ++ σ')) u ∙ R
@@ -338,7 +341,7 @@ module _ {A : Type ℓ} where
       q = SymG.invDistr σ σ'
       e₁ = ap (λ τ → –> (Sym→Aut τ)) q
       e₂ = ap –> (IsGroupHom.pres· (Sym→AutHom .snd) (rev σ') (rev σ))
-      E = ◂Assoc (preCompAction (𝔖Action (suc n)) (FS.Fin (suc n))) (idfun _) σ σ'
+      E = ◂Assoc (FS.Fin (suc n) ^ 𝔖Action (suc n)) (idfun _) σ σ'
       R = relabel u E
       P = permute (rev σ) u ∙ permute (rev σ') (u ∘ –> (Sym→Aut (rev σ)))
       T = compPathP' {B = B} {p = e₁} {q = e₂} (λ i → permute (q i) u) (permute-++ (rev σ') (rev σ) u)
@@ -347,7 +350,7 @@ module _ {A : Type ℓ} where
     (r : WreathRel (𝔖Action m) A u v) (s : WreathRel (𝔖Action m) A v w)
     → Square
         (FinVecRel→Path m {u} {v} r)
-        (FinVecRel→Path m {u} {w} (isTransActionRel (preCompAction (𝔖Action m) A) u v w r s))
+        (FinVecRel→Path m {u} {w} (A^𝔖._∙ᵃ_ m {u} {v} {w} r s))
         refl
         (FinVecRel→Path m {v} {w} s)
   FinVecRel→Path-comp zero _ _ = refl
@@ -355,7 +358,7 @@ module _ {A : Type ℓ} where
     where
       F : (FS.Fin (suc n) → A) → SList A
       F = FinVec→SList
-      α = ◂Assoc (preCompAction (𝔖Action (suc n)) A) u σ σ'
+      α = A^𝔖.◂Assoc (suc n) u σ σ'
       β = ap (_∘ –> (Sym→Aut (rev σ'))) l
       p₀ = permute (rev (σ ++ σ')) u
       p₁ = permute (rev σ) u
@@ -379,7 +382,7 @@ module _ {A : Type ℓ} where
 
   Vec//𝔖→SList : Vec//𝔖 A → SList A
   Vec//𝔖→SList (m , v) =
-    GQ.rec (isTransActionRel (preCompAction (𝔖Action m) A))
+    GQ.rec (A^𝔖.isTransRel m)
       is-groupoid
       FinVec→SList
       (FinVecRel→Path m)
@@ -391,7 +394,7 @@ module _ {A : Type ℓ} where
 
   consVec//𝔖 : (m : ℕ) → A → A ≀ 𝔖Action m → A ≀ 𝔖Action (suc m)
   consVec//𝔖 m x =
-    GQ.rec (isTransActionRel (preCompAction (𝔖Action m) A))
+    GQ.rec (A^𝔖.isTransRel m)
       squash//
       (λ v → [ consVec x v ])
       sorry
