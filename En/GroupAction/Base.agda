@@ -41,15 +41,7 @@ record Action (G : Group ℓ) (Y : Type ℓ') : Type (ℓ-max ℓ ℓ') where
 
   _∙ᵃ_ : {x y z : Y} → Rel x y → Rel y z → Rel x z
   _∙ᵃ_ {x} {y} {z} (g , p) (h , q) =
-    g · h ,
-      (x ◂ (g · h)
-        ≡⟨ ◂Assoc x g h ⟩
-      (x ◂ g) ◂ h
-        ≡⟨ ap (_◂ h) p ⟩
-      y ◂ h
-        ≡⟨ q ⟩
-      z
-        ∎)
+    g · h , ◂Assoc x g h ∙ ap (_◂ h) p ∙ q
 
   isTransRel : BinaryRelation.isTrans Rel
   isTransRel _ _ _ = _∙ᵃ_
