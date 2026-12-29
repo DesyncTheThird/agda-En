@@ -1,10 +1,26 @@
 module En.Prelude.Pasting where
 
+open import En.Prelude.Ap
+
 open import En.Prelude.Hexagon public
 
 private
   variable
     A : Type ℓ
+
+module _ {a b c : A}{p : a ≡ b}{q : b ≡ c}{r : a ≡ c} where
+
+  Triangle₀₂₂₁→compPath : Triangle₀₂₂₁ p q r → Triangle∙ p q r
+  Triangle₀₂₂₁→compPath t = Square→compPath t ∙ sym (rUnit r)
+
+  compPath→Triangle₀₂₂₁ : Triangle∙ p q r → Triangle₀₂₂₁ p q r
+  compPath→Triangle₀₂₂₁ e = compPath→Square (e ∙ rUnit r)
+
+  compPath→Triangle₀₁₂₂ : Triangle∙ p q r → Triangle₀₁₂₂ p q r
+  compPath→Triangle₀₁₂₂ e = compPath→Square (sym (e ∙ rUnit r))
+
+  Triangle₀₁₂₂→compPath : Triangle₀₁₂₂ p q r → Triangle∙ p q r
+  Triangle₀₁₂₂→compPath e = sym (rUnit r ∙ Square→compPath e)
 
 module _ {a b c d : A} {p p' : a ≡ b} {q q' : b ≡ c} {r r' : d ≡ c} {s s' : a ≡ d} where
 
@@ -600,3 +616,35 @@ module _ {a b c d e f : A}
   ⬡≡ : Bigon p p' → Bigon q q' → Bigon r r' → Bigon s s' → Bigon t t' → Bigon u u'
     → Hexagon p q r s t u → Hexagon p' q' r' s' t' u'
   ⬡≡ B₀ B₁ B₂ B₃ B₄ B₅ H = ⬡∙→⬡ (⬡∙≡ B₀ B₁ B₂ B₃ B₄ B₅ (⬡→⬡∙ H))
+
+opaque
+  -- Taken from https://1lab.dev/Cat.Reasoning.html#12719
+  ≡-prism : ∀ {x y z u v w : A} {a : u ≡ v} {b : v ≡ w} {c : u ≡ w}
+        → {d : u ≡ x} {e : v ≡ y} {f : w ≡ z}
+        → {g : x ≡ y} {h : y ≡ z} {i : x ≡ z}
+        → a ∙ b ≡ c
+        → a ∙ e ≡ d ∙ g
+        → b ∙ f ≡ e ∙ h
+        → c ∙ f ≡ d ∙ i
+        → g ∙ h ≡ i
+  ≡-prism {a = a} {b} {c} {d} {e} {f} {g} {h} {i} top left right front =
+   g ∙ h
+     ≡⟨ ap₂ _∙_ (lUnit g ∙ sym (ap (_∙ g) (lCancel d)) ∙ sym (assoc _ _ _) ∙ sym (ap (sym d ∙_) left))
+                (lUnit h ∙ sym (ap (_∙ h) (lCancel e)) ∙ sym (assoc _ _ _) ∙ sym (ap (sym e ∙_) right)) ⟩
+   (sym d ∙ (a ∙ e)) ∙ (sym e ∙ (b ∙ f))
+     ≡⟨ ➀ ∙ ➁ ⟩
+   (sym d ∙ a) ∙ (b ∙ f)
+     ≡⟨ ➂ ⟩
+   sym d ∙ (a ∙ b) ∙ f
+     ≡⟨ ap (λ - → sym d ∙ - ∙ f) top ⟩
+   sym d ∙ c ∙ f
+     ≡⟨ ap (sym d ∙_) front ∙ assoc _ _ _ ∙ ap (_∙ i) (lCancel d) ∙ sym (lUnit i) ⟩
+   i
+     ∎
+   where
+    ➀ : (sym d ∙ (a ∙ e)) ∙ (sym e ∙ (b ∙ f)) ≡ (sym d ∙ (a ∙ e) ∙ sym e) ∙ b ∙ f
+    ➀ = assoc (sym d ∙ a ∙ e) (sym e) (b ∙ f) ∙ ap (_∙ (b ∙ f)) (sym (assoc (sym d) (a ∙ e) (sym e)))
+    ➁ : (sym d ∙ (a ∙ e) ∙ sym e) ∙ b ∙ f ≡ (sym d ∙ a) ∙ b ∙ f
+    ➁ = ap (λ - → (sym d ∙ -) ∙ (b ∙ f)) (sym (assoc _ _ _) ∙ ap (a ∙_) (rCancel e) ∙ sym (rUnit a))
+    ➂ : (sym d ∙ a) ∙ b ∙ f ≡ sym d ∙ (a ∙ b) ∙ f
+    ➂ = sym (assoc (sym d) a (b ∙ f)) ∙ ap (sym d ∙_) (assoc _ _ _)
