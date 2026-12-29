@@ -113,7 +113,16 @@ Triangle₀₁₂₂ p q r = Square p refl r q  -- 1 1 | 1 0
 Triangle₀₂₂₁ : △Shape A
 Triangle₀₂₂₁ p q r = Square r q p refl  -- 1 0 | 1 1
 
+-- b₁ ════════ b₁
+-- ↑           ↑
+-- p₀  ₀₁₁₂    q₁⁻¹
+-- │           │
+-- a₀ ──r₂───→ c₂
 
+Triangle₀₁₁₂ : △Shape A
+Triangle₀₁₁₂ p q r = Square p (sym q) r refl
+
+-- 1 0 | 1 1
 -- b₁ ──q₁──→ c₂
 -- ↑          ↑
 -- p₀   □     r₂

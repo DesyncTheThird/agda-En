@@ -10,6 +10,7 @@ open import Cubical.Algebra.Group.MorphismProperties
 module GroupNotation (G : Group ℓ) where
 
   open GroupStr (G .snd) public
+  open GroupTheory G public
 
   infix 40 _⁻¹ᵍ
 

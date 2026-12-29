@@ -107,9 +107,9 @@ module _ {G : Group ℓ} {X : Type ℓ'} (A : Type ℓ'') (φ : X ↶ G) where
   _^_ : (X → A) ↶ G
   _^_ ._◂_ v g x = v (x φ.◂ g ⁻¹ᵍ)
   _^_ .◂Assoc v g h = funExt λ x →
-    ap v (ap (x φ.◂_) (GroupTheory.invDistr G g h) ∙ φ.◂Assoc x _ _)
+    ap (λ g → v (x φ.◂ g)) (invDistr g h) ∙ ap v (φ.◂Assoc x (inv h) (inv g))
   _^_ .◂IdR v = funExt λ x →
-    ap v (ap (x φ.◂_) (GroupTheory.inv1g G) ∙ φ.◂IdR x)
+    (ap (λ g → v (x φ.◂ g)) inv1g) ∙ ap v (φ.◂IdR x)
 
 module _ {G : Group ℓ} {Y : Type ℓ'} (φ : Y ↶ G) where
 
