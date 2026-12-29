@@ -163,7 +163,7 @@ module _ {G H : Group ℓ} {Y : Type ℓ'} (f : GroupEquiv G H) (φ : Y ↶ H) w
   Rel≃ = Σ-cong-equiv-fst (GroupEquiv→Equiv f)
 
   Rel≃-∙ : {x y z : Y} (r : φ↾f.Rel x y) (s : φ↾f.Rel y z)
-    → –> Rel≃ (r φ↾f.∙ᵃ s) ≡ –> Rel≃ r φ.∙ᵃ –> Rel≃ s
+    → –> Rel≃ (r φ↾f.∙ᵃ s) ≡ –> Rel≃ r φ.∙ᵃ –> Rel≃
   Rel≃-∙ (g , p) (h , q) = ΣPathP (f.pres· g h , sorry)
     -- TODO: change of group preserves composition (Rel≃-∙)
 
@@ -190,9 +190,29 @@ module _ {G H : Group ℓ} {X : Type ℓ'} (f : GroupHom G H) (φ : X ↶ H) (A 
     -- TODO: associativity case of ^-↾
 
   ^-↾-◂IdR : (v : X → A)
-    → PathP (λ i → Path (X → A) (λ x → v (x φ.◂ f.presinv G.1g i)) v)
+    → PathP (λ i → Path (X → A) (funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g)) i) v)
         (A^φ↾f.◂IdR v) ([A^φ]↾f.◂IdR v)
-  ^-↾-◂IdR v = sorry
+  ^-↾-◂IdR v = R
+    where R : Triangle₀₁₁₂
+              (A^φ↾f.◂IdR v)
+              (sym ([A^φ]↾f.◂IdR v))
+              (funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g)))
+          R = compPath→Square (
+            funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g)) ∙ [A^φ]↾f.◂IdR v
+              ≡⟨ refl ⟩
+            funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g)) ∙ funExt (λ x → ap (λ g → v (x φ.◂ H.inv g)) f.pres1 ∙ ap (λ g → v (x φ.◂ g)) (GroupTheory.inv1g H) ∙ ap v (φ.◂IdR x))
+              ≡⟨ refl ⟩
+            funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g) ∙ ap (λ g → v (x φ.◂ H.inv g)) f.pres1 ∙ ap (λ g → v (x φ.◂ g)) (GroupTheory.inv1g H) ∙ ap v (φ.◂IdR x))
+              ≡⟨ sorry ⟩
+            funExt (λ x → ap (λ g → v (x φ.◂ f .fst g)) G.inv1g ∙ ap v (ap (λ g → x φ.◂ g) f.pres1 ∙ φ.◂IdR x))
+              ≡⟨ refl ⟩
+            A^φ↾f.◂IdR v
+              ≡⟨ rUnit (A^φ↾f.◂IdR v) ⟩
+            A^φ↾f.◂IdR v ∙ refl ∎)
+
+
+
+    -- homotopyNaturalSq {f = {!!}} {{!!}} {!!} {!!}
     -- TODO: identity case of ^-↾
 
   ^-↾ : A ^ (φ ↾ f) ≡ (A ^ φ) ↾ f

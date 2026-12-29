@@ -71,9 +71,9 @@ module _ where
   homotopyNaturalSq' {f = f} {g} H {x} {y} p i j = H (p i) j
 
   homotopyNaturalSq : {f g : A → B}
-                       (H : ∀ a → f a ≡ g a)
-                       {x y : A} (p : x ≡ y)
-                       → Square (ap f p) (ap g p) (H x) (H y)
+                      (H : ∀ a → f a ≡ g a)
+                      {x y : A} (p : x ≡ y)
+                      → Square (ap f p) (ap g p) (H x) (H y)
   homotopyNaturalSq H p i j = H (p j) i
 
 
