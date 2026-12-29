@@ -164,15 +164,23 @@ module _ {G H : Group ℓ} {Y : Type ℓ'} (f : GroupEquiv G H) (φ : Y ↶ H) w
 
   Rel≃-∙ : {x y z : Y} (r : φ↾f.Rel x y) (s : φ↾f.Rel y z)
     → –> Rel≃ (r φ↾f.∙ᵃ s) ≡ –> Rel≃ r φ.∙ᵃ –> Rel≃ s
-  Rel≃-∙ (g , p) (h , q) = ΣPathP (f.pres· g h , sorry)
+  Rel≃-∙ {x} {y} {z} (g , p) (h , q) = ΣPathP (f.pres· g h , S)
+    where
+      pp = ((g , p) φ↾f.∙ᵃ (h , q)) .snd
+      qq1 = φ.◂Assoc x (–> Rel≃ (g , p) .fst) (–> Rel≃ (h , q) .fst)
+      qq2 = (λ i → –> Rel≃ (g , p) .snd i φ.◂ –> Rel≃ (h , q) .fst)
+      qq = qq1 ∙ qq2 ∙ q
+      rr = ap (x φ.◂_) (f.pres· g h)
+      S : Triangle₀₁₁₂ pp (sym qq) rr
+      S = compPath→Square $
+        rr ∙ qq ≡⟨ refl ⟩
+        rr ∙ qq1 ∙ qq2 ∙ q ≡⟨ assoc rr qq1 (qq2 ∙ q) ⟩
+        (rr ∙ qq1) ∙ qq2 ∙ q ≡⟨ refl ⟩
+        pp ≡⟨ rUnit pp ⟩
+        pp ∙ refl ∎
 
   ActionGroupoid≃ : ActionGroupoid (φ ↾ homᵍ f) ≃ ActionGroupoid φ
   ActionGroupoid≃ = //-cong φ↾f.isTransRel φ.isTransRel Rel≃ Rel≃-∙
-
-
-funExtSq : {A : Type ℓ} {B : Type ℓ'} → {f g : A → B} → (H G : (x : A) → f x ≡ g x) → Square (funExt H) (funExt G) refl refl
-funExtSq {f = f} {g = g} H G S = {!!}
-
 
 -- precomposition commutes with restriction
 
@@ -210,7 +218,7 @@ module _ {G H : Group ℓ} {X : Type ℓ'} (f : GroupHom G H) (φ : X ↶ H) (A 
             ([A^φ]↾f.◂Assoc v g h)
             (funExt λ x → ap v (ap (x φ.◂_) (f.presinv (g G.· h))))
             (funExt (λ x → ap v (ap₂ (λ g h → x φ.◂ h φ.◂ g) (f.presinv g) (f.presinv h))))
-      S i j x = {!!}
+      S = sorry
         -- hcomp
         --  (λ k →
         --     λ { (i = i0) → {!!}
