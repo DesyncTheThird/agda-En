@@ -165,7 +165,6 @@ module _ {G H : Group ℓ} {Y : Type ℓ'} (f : GroupEquiv G H) (φ : Y ↶ H) w
   Rel≃-∙ : {x y z : Y} (r : φ↾f.Rel x y) (s : φ↾f.Rel y z)
     → –> Rel≃ (r φ↾f.∙ᵃ s) ≡ –> Rel≃ r φ.∙ᵃ –> Rel≃ s
   Rel≃-∙ (g , p) (h , q) = ΣPathP (f.pres· g h , sorry)
-    -- TODO: change of group preserves composition (Rel≃-∙)
 
   ActionGroupoid≃ : ActionGroupoid (φ ↾ homᵍ f) ≃ ActionGroupoid φ
   ActionGroupoid≃ = //-cong φ↾f.isTransRel φ.isTransRel Rel≃ Rel≃-∙
@@ -197,8 +196,20 @@ module _ {G H : Group ℓ} {X : Type ℓ'} (f : GroupHom G H) (φ : X ↶ H) (A 
   ^-↾-◂Assoc : (v : X → A) (g h : ⟨ G ⟩)
     → PathP (λ i → Path (X → A) (λ x → v (x φ.◂ f.presinv (g G.· h) i)) (λ x → v (x φ.◂ f.presinv h i φ.◂ f.presinv g i)))
         (A^φ↾f.◂Assoc v g h) ([A^φ]↾f.◂Assoc v g h)
-  ^-↾-◂Assoc v g h = sorry
-    -- TODO: associativity case of ^-↾
+  ^-↾-◂Assoc v g h = S
+    where
+      aap : ∀ x → (φ ↾ f ◂ (φ ↾ f ◂ x) (h G.⁻¹ᵍ)) (g G.⁻¹ᵍ) ≡ x φ.◂ f .fst h H.⁻¹ᵍ φ.◂ f .fst g H.⁻¹ᵍ
+      aap x = ap₂ (λ g h → x φ.◂ h φ.◂ g) (f.presinv g) (f.presinv h)
+      S : Square
+            (A^φ↾f.◂Assoc v g h)
+            ([A^φ]↾f.◂Assoc v g h)
+            (funExt λ x → ap v (ap (x φ.◂_) (f.presinv (g G.· h))))
+            (funExt (λ x → ap v (ap₂ (λ g h → x φ.◂ h φ.◂ g) (f.presinv g) (f.presinv h))))
+      S = compPath→Square $
+        funExt (λ x → ap v (ap (x φ.◂_) (f.presinv (g G.· h)))) ∙ (funExt λ x → ap v (ap (x φ.◂_) (ap H.inv (f.pres· g h))) ∙ ap v _)
+          ≡⟨ {!!} ⟩
+        funExt (λ x → ap v (ap (λ g → (x φ.◂ (f .fst g))) (G.invDistr g h)  ∙ {!ap (λ g → (x φ.◂ (f .fst g)))!})) ∙ funExt (λ x → ap v (ap₂ (λ g₁ h₁ → x φ.◂ h₁ φ.◂ g₁) (f.presinv g) (f.presinv h)))
+          ∎
 
   ^-↾-◂Id : (v : X → A)
     → PathP (λ i → Path (X → A) (funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g)) i) v)
@@ -238,40 +249,6 @@ module _ {G H : Group ℓ} {X : Type ℓ'} (f : GroupHom G H) (φ : X ↶ H) (A 
                   ≡⟨ rUnit _ ⟩
                 ap v ((ap (λ g → x φ.◂ f .fst g) G.inv1g) ∙ (ap (x φ.◂_) f.pres1) ∙ (φ.◂Id x)) ∙ refl ∎
               )
-
-
-
-          -- R = compPath→Square (
-          --   funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g)) ∙ [A^φ]↾f.◂Id v
-          --     ≡⟨ refl ⟩
-          --   funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g)) ∙ funExt (λ x → ap (λ g → v (x φ.◂ H.inv g)) f.pres1 ∙ ap v (ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x)))
-          --     ≡⟨ refl ⟩
-          --   funExt (λ x → ap (λ g → v (x φ.◂ g)) (f.presinv G.1g) ∙ ap (λ g → v (x φ.◂ H.inv g)) f.pres1 ∙ ap v (ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x)))
-          --     ≡⟨ refl ⟩
-          --   funExt (λ x → ap v (ap (x φ.◂_) (f.presinv G.1g)) ∙ ap v (ap (λ g → (x φ.◂ H.inv g)) f.pres1) ∙ ap v (ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x)))
-          --     ≡⟨ {!!} ⟩
-          --   funExt (λ x → ap v (ap (x φ.◂_) (f.presinv G.1g) ∙ (ap (λ g → (x φ.◂ H.inv g)) f.pres1) ∙ ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x)))
-          --     ≡⟨ {!!} ⟩
-          --   funExt (λ x → ap v (ap (x φ.◂_) (f.presinv G.1g) ∙ ap (x φ.◂_) (ap H.inv f.pres1) ∙ ap (x φ.◂_) H.inv1g ∙ (φ.◂Id x)))
-          --     ≡⟨ {!!} ⟩
-          --   funExt (λ x → )
-          --     ≡⟨ ap (λ p → funExt (λ x → ap v (ap (x φ.◂_) p ∙ (φ.◂Id x)))) (H.is-set _ _ _ _) ⟩
-          --   funExt (λ x → ap v (ap (x φ.◂_) (ap (f .fst) G.inv1g ∙ f.pres1) ∙ (φ.◂Id x)))
-          --     ≡⟨ {!!} ⟩
-          --   funExt (λ x → ap v ((ap (x φ.◂_) (ap (f .fst) G.inv1g) ∙ (ap (x φ.◂_) f.pres1)) ∙ (φ.◂Id x)))
-          --     ≡⟨ ap funExt (funExt (λ x → ap (ap v) (sym (assoc _ _ _)))) ⟩
-          --   funExt (λ x → ap v (ap (x φ.◂_) (ap (f .fst) G.inv1g) ∙ (ap (x φ.◂_) f.pres1) ∙ (φ.◂Id x)))
-          --     ≡⟨ refl ⟩
-          --   funExt (λ x → ap v ((ap (λ g → x φ.◂ f .fst g) G.inv1g) ∙ (ap (x φ.◂_) f.pres1) ∙ (φ.◂Id x)))
-          --     ≡⟨ refl ⟩
-          --   A^φ↾f.◂Id v
-          --     ≡⟨ rUnit (A^φ↾f.◂Id v) ⟩
-          --   A^φ↾f.◂Id v ∙ refl ∎)
-
-
-
-    -- homotopyNaturalSq {f = {!!}} {{!!}} {!!} {!!}
-    -- TODO: identity case of ^-↾
 
   ^-↾ : A ^ (φ ↾ f) ≡ (A ^ φ) ↾ f
   ^-↾ i ._◂_ v g x = v (x φ.◂ f.presinv g i)
