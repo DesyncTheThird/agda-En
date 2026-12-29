@@ -19,7 +19,7 @@ record Action (G : Group ℓ) (Y : Type ℓ') : Type (ℓ-max ℓ ℓ') where
   field
     _◂_ : Y → ⟨ G ⟩ → Y
     ◂Assoc : (y : Y) (g h : ⟨ G ⟩) → y ◂ (g · h) ≡ (y ◂ g) ◂ h
-    ◂IdR : (y : Y) → y ◂ 1g ≡ y
+    ◂Id : (y : Y) → y ◂ 1g ≡ y
 
   ◂InvR : (y : Y) (g : ⟨ G ⟩) → (y ◂ g) ◂ g ⁻¹ᵍ ≡ y
   ◂InvR y g =
@@ -28,7 +28,7 @@ record Action (G : Group ℓ) (Y : Type ℓ') : Type (ℓ-max ℓ ℓ') where
     y ◂ (g · g ⁻¹ᵍ)
       ≡⟨ ap (y ◂_) (·InvR g) ⟩∙∙
     y ◂ 1g
-      ≡⟨ ◂IdR y ⟩∙∙
+      ≡⟨ ◂Id y ⟩∙∙
     y
       ∎∙∙
 
@@ -54,7 +54,7 @@ record Action (G : Group ℓ) (Y : Type ℓ') : Type (ℓ-max ℓ ℓ') where
   isTransRel : BinaryRelation.isTrans Rel
   isTransRel _ _ _ = _∙ᵃ_
 
-open Action public using ( ◂Assoc ; ◂IdR ; ◂InvR )
+open Action public using ( ◂Assoc ; ◂Id ; ◂InvR )
 
 infix 20 _↶_
 
@@ -72,7 +72,7 @@ module _ (X : hSet ℓ) where
   ↺_ : ⟨ X ⟩ ↶ SymGroup ⟨ X ⟩ (str X)
   ↺_ ._◂_ x e = –> e x
   ↺_ .◂Assoc x e f = refl
-  ↺_ .◂IdR x = refl
+  ↺_ .◂Id x = refl
 
 ↺Fin : (m : ℕ) → FS.Fin m ↶ FinSymGroup m
 ↺Fin m = ↺ (FS.Fin m , FS.isSetFin)
@@ -91,7 +91,7 @@ module _ {G : Group ℓ} {H : Group ℓ''} {Y : Type ℓ'} (φ : Y ↶ H) (f : G
   _↾_ : Y ↶ G
   _↾_ ._◂_ y g = y φ.◂ f .fst g
   _↾_ .◂Assoc y g h = ap (y φ.◂_) (f.pres· g h) ∙ φ.◂Assoc y _ _
-  _↾_ .◂IdR y = ap (y φ.◂_) f.pres1 ∙ φ.◂IdR y
+  _↾_ .◂Id y = ap (y φ.◂_) f.pres1 ∙ φ.◂Id y
 
 -- lift actions to functions
 
@@ -108,8 +108,8 @@ module _ {G : Group ℓ} {X : Type ℓ'} (A : Type ℓ'') (φ : X ↶ G) where
   _^_ ._◂_ v g x = v (x φ.◂ g ⁻¹ᵍ)
   _^_ .◂Assoc v g h = funExt λ x →
     ap (λ g → v (x φ.◂ g)) (invDistr g h) ∙ ap v (φ.◂Assoc x (inv h) (inv g))
-  _^_ .◂IdR v = funExt λ x →
-    (ap (λ g → v (x φ.◂ g)) inv1g) ∙ ap v (φ.◂IdR x)
+  _^_ .◂Id v = funExt λ x →
+    (ap (λ g → v (x φ.◂ g)) inv1g) ∙ ap v (φ.◂Id x)
 
 module _ {G : Group ℓ} {Y : Type ℓ'} (φ : Y ↶ G) where
 
@@ -173,7 +173,7 @@ module _ {G : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (φ : X ↶ G) where
 
   Stabiliser : X → Subgroup G
   Stabiliser x .fst g = (x ◂ g ≡ x) , isSetX _ _
-  Stabiliser x .snd .id-closed = φ.◂IdR x
+  Stabiliser x .snd .id-closed = φ.◂Id x
   Stabiliser x .snd .op-closed {g} {h} p q =
     x ◂ (g · h)
       ≡⟨ φ.◂Assoc x g h ⟩
