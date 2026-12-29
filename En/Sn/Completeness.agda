@@ -154,9 +154,7 @@ Cox≃Aut .snd = Sym→AutHom .snd
 
 𝔖≃Aut : GroupEquiv (𝔖 n) (FinSymGroup n)
 𝔖≃Aut {zero} .fst = isoToEquiv (iso (λ _ → idEquiv _) (λ _ → tt) (λ x → isContrAutFin0 .snd x) λ x → isContrUnit .snd x)
-𝔖≃Aut {zero} .snd .IsGroupHom.pres· x y = equivEq refl
-𝔖≃Aut {zero} .snd .IsGroupHom.pres1 = refl
-𝔖≃Aut {zero} .snd .IsGroupHom.presinv x = equivEq refl
+𝔖≃Aut {zero} .snd = 𝔖→AutHom zero .snd
 𝔖≃Aut {suc n} = Cox≃Aut {n}
 
 -- the elusive 𝔫𝔣
