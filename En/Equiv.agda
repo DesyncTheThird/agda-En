@@ -34,18 +34,11 @@ module Abstract {A : Type ℓ} where
   open import Cubical.Algebra.SymmetricGroup
 
   Vec//𝔖≃Vec//Aut : Vec//𝔖 A ≃ Vec//Aut A
-  Vec//𝔖≃Vec//Aut = sorry
-  -- TODO: change of group 𝔖 to Aut (Vec//𝔖≃Vec//Aut)
-  --  WreathGroupoid≃ along 𝔖≃Aut, from completeness of the coxeter presentation
-
-
-    -- let φ : {m : ℕ} → Action (FinSymGroup m) (FS.Fin m)
-    --     φ {m} = autAction (FS.Fin m) FS.isSetFin
-    --     e : {m : ℕ} → A ≀ restrictAction (𝔖→AutHom m) φ ≃ (A ≀ φ)
-    --     e {m} = WreathGroupoid≃ sorry 𝔖≃Aut (action (λ x y → {!–> y x!}) {!!} {!!}) A
-
-    -- in
-    --   {!!}
+  Vec//𝔖≃Vec//Aut = Σ-cong-equiv-snd ≀𝔖≃≀Aut
+    where
+      ≀𝔖≃≀Aut : (m : ℕ) → A ≀ 𝔖Action m ≃ A ≀ autAction (Fin m) isSetFin
+      ≀𝔖≃≀Aut zero = WreathGroupoid≃ 𝔖≃Aut (autAction (Fin zero) isSetFin) A
+      ≀𝔖≃≀Aut (suc m) = WreathGroupoid≃ 𝔖≃Aut (autAction (Fin (suc m)) isSetFin) A
 
   -- vectors up to automorphisms are lists up to permutation
 

@@ -2,6 +2,7 @@ module En.GroupAction.Properties where
 
 open import En.Prelude hiding ( _·_ )
 open import En.Prelude.Group
+open import Cubical.Foundations.Univalence using ( pathToEquiv )
 open import Cubical.Algebra.Group
 open import Cubical.Algebra.Group.Morphisms
 open import Cubical.Algebra.Group.MorphismProperties
@@ -151,40 +152,61 @@ module _ {G H : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (ψ : GroupHom G H)
 
 -- change of group
 
-module _ {G H : Group ℓ} {Y : Type ℓ'} (isSetY : isSet Y) (ψ@(f≃ , f*) : GroupEquiv G H) (φG : Action G Y) (φH : Action H Y)
-  (h : (y : Y) (g : ⟨ G ⟩) → y ◂⟨ φG ⟩ g ≡ y ◂⟨ φH ⟩ –>ᵍ ψ g)
-  where
+module _ {G H : Group ℓ} {Y : Type ℓ'} (ψ : GroupEquiv G H) (φ : Action H Y) where
 
-  ActionRel≃ : {x y : Y} → ActionRel φG x y ≃ ActionRel φH x y
-  ActionRel≃ {x} {y} = Σ-cong-equiv-prop (GroupEquiv→Equiv ψ) (λ g → isSetY ((φG Action.◂ x) g) y) (λ h → isSetY ((φH Action.◂ x) h) y) (λ g p → sym (h x g) ∙ p) (λ g p → (h x g) ∙ p)
+  private
+    φG : Action G Y
+    φG = restrictAction (GroupEquiv→GroupHom ψ) φ
 
-  ActionGroupoid≃ : ActionGroupoid φG ≃ ActionGroupoid φH
+  ActionRel≃ : {x y : Y} → ActionRel φG x y ≃ ActionRel φ x y
+  ActionRel≃ = Σ-cong-equiv-fst (GroupEquiv→Equiv ψ)
+
+  ActionRel≃-∙ : {x y z : Y} (r : ActionRel φG x y) (s : ActionRel φG y z)
+    → –> (ActionRel≃ {x} {z}) (isTransActionRel φG x y z r s)
+    ≡ isTransActionRel φ x y z (–> (ActionRel≃ {x} {y}) r) (–> (ActionRel≃ {y} {z}) s)
+  ActionRel≃-∙ {x} {y} {z} (g , p) (h , q) = ΣPathP (IsGroupHom.pres· (ψ .snd) g h , sorry)
+    -- TODO: change of group preserves composition (ActionRel≃-∙)
+
+  ActionGroupoid≃ : ActionGroupoid φG ≃ ActionGroupoid φ
   ActionGroupoid≃ =
-    //-cong (isTransActionRel φG) (isTransActionRel φH) (λ {x} {y} → ActionRel≃ {x} {y}) ϕ
-    where module G = GroupNotation G
-          module H = GroupNotation H
-          module H* = Action φH
-          module G* = Action φG
-          open IsGroupHom f*
-          isoGH = equivToIso f≃
-          f = –> f≃
-          ϕ : {a b c : Y} (r : ActionRel φG a b) → (s : ActionRel φG b c) → –> ActionRel≃ (isTransActionRel φG a b c r s) ≡ isTransActionRel φH a b c (–> ActionRel≃ r) (–> ActionRel≃ s)
-          ϕ {a} {b} {c} r@(x , Μ) s@(y , Ξ) =
-            –> ActionRel≃ (isTransActionRel φG a b c r s)
-              ≡⟨ refl ⟩
-            Iso.fun (Σ-cong-iso isoGH (λ g → equivToIso (propBiimpl→Equiv (isSetY ((φG Action.◂ a) g) c) (isSetY ((φH Action.◂ a) (Iso.fun isoGH g)) c) (λ p → sym (h a g) ∙ p) (λ p → h a g ∙ p)))) (isTransActionRel φG a b c r s)
-              ≡⟨ ΣPathPProp (λ x → isSetY (a H*.◂ x) c) refl ⟩
-            f (x G.· y) , ap (φH Action.◂ a) (pres· x y) ∙ H*.◂Assoc a (f x) (f y) ∙ ap (H*._◂ f y) (sym (h a x) ∙ Μ ) ∙ sym (h b y) ∙ Ξ
-              ≡⟨ ΣPathPProp (λ x → isSetY (a H*.◂ x) c) (pres· x y) ⟩
-            f x H.· f y , H*.◂Assoc a (f x) (f y) ∙ ap (H*._◂ f y) (sym (h a x) ∙ Μ ) ∙ sym (h b y) ∙ Ξ
-              ≡⟨ ΣPathPProp (λ x → isSetY (a H*.◂ x) c) refl ⟩
-            f x H.· f y , ◂Assoc φH a (f x) (f y) ∙ ap (H*._◂ f y) (sym (h a x) ∙ Μ) ∙ (sym (h b y) ∙ Ξ) ∙ refl
-              ≡⟨ refl ⟩
-            isTransActionRel φH a b c (–> ActionRel≃ r) (–> ActionRel≃ s) ∎
+    //-cong (isTransActionRel φG) (isTransActionRel φ) (λ {x} {y} → ActionRel≃ {x} {y}) ActionRel≃-∙
+
+-- precomposition commutes with restriction
+
+module _ {G H : Group ℓ} {X : Type ℓ'} (ψ : GroupHom G H) (φ : Action H X) (A : Type ℓ'') where
+
+  private
+    module G = GroupNotation G
+    module H = GroupNotation H
+    open IsGroupHom (ψ .snd)
+
+  preComp-restrict : preCompAction (restrictAction ψ φ) A ≡ restrictAction ψ (preCompAction φ A)
+  preComp-restrict i .Action._◂_ v g x = v (x ◂⟨ φ ⟩ presinv g i)
+  preComp-restrict i .◂Assoc v g h = ϕ i
+    where
+      ϕ : PathP (λ i → (λ x → v (x ◂⟨ φ ⟩ presinv (g G.· h) i))
+                     ≡ (λ x → v (x ◂⟨ φ ⟩ presinv h i ◂⟨ φ ⟩ presinv g i)))
+                (◂Assoc (preCompAction (restrictAction ψ φ) A) v g h)
+                (◂Assoc (restrictAction ψ (preCompAction φ A)) v g h)
+      ϕ = sorry
+      -- TODO: associativity case of preComp-restrict
+  preComp-restrict i .◂IdR v = ϕ i
+    where
+      ϕ : PathP (λ i → (λ x → v (x ◂⟨ φ ⟩ presinv G.1g i)) ≡ v)
+                (◂IdR (preCompAction (restrictAction ψ φ) A) v)
+                (◂IdR (restrictAction ψ (preCompAction φ A)) v)
+      ϕ = sorry
+      -- TODO: identity case of preComp-restrict
 
 -- change of group for wreath products
 
--- module _ {G H : Group ℓ} {X : Type ℓ'} (isSetX : isSet X) (ψ : GroupEquiv G H) (φ : Action H X) (A : Type ℓ'') where
+module _ {G H : Group ℓ} {X : Type ℓ'} (ψ : GroupEquiv G H) (φ : Action H X) (A : Type ℓ'') where
 
---   WreathGroupoid≃ : A ≀ restrictAction (GroupEquiv→GroupHom ψ) φ ≃ A ≀ φ
---   WreathGroupoid≃ = ActionGroupoid≃ {!!} ψ (preCompAction (restrictAction (GroupEquiv→GroupHom ψ) φ) A) (preCompAction φ A) (λ v g → funExt λ x → ap v (ap (x ◂⟨ φ ⟩_) (IsGroupHom.presinv (ψ .snd) g)))
+  WreathGroupoid≃ : A ≀ restrictAction (GroupEquiv→GroupHom ψ) φ ≃ A ≀ φ
+  WreathGroupoid≃ =
+    A ≀ restrictAction (GroupEquiv→GroupHom ψ) φ
+      ≃⟨ pathToEquiv (ap ActionGroupoid (preComp-restrict (GroupEquiv→GroupHom ψ) φ A)) ⟩
+    ActionGroupoid (restrictAction (GroupEquiv→GroupHom ψ) (preCompAction φ A))
+      ≃⟨ ActionGroupoid≃ ψ (preCompAction φ A) ⟩
+    A ≀ φ
+      ■
