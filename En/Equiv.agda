@@ -33,10 +33,12 @@ module Abstract {A : Type ℓ} where
   open FS
   open import Cubical.Algebra.SymmetricGroup
 
-  -- change of group from coxeter presentation to permutations
-
   Vec//𝔖≃Vec//Aut : Vec//𝔖 A ≃ Vec//Aut A
   Vec//𝔖≃Vec//Aut = sorry
+  -- TODO: change of group 𝔖 to Aut (Vec//𝔖≃Vec//Aut)
+  --  WreathGroupoid≃ along 𝔖≃Aut, from completeness of the coxeter presentation
+
+
     -- let φ : {m : ℕ} → Action (FinSymGroup m) (FS.Fin m)
     --     φ {m} = autAction (FS.Fin m) FS.isSetFin
     --     e : {m : ℕ} → A ≀ restrictAction (𝔖→AutHom m) φ ≃ (A ≀ φ)
@@ -58,6 +60,7 @@ module Abstract {A : Type ℓ} where
         (λ r s → sorry)
         G
     ]
+    -- TODO: Vec//Aut→PList
 
   PList→Vec//Aut : PList A → Vec//Aut A
   PList→Vec//Aut =
@@ -67,9 +70,10 @@ module Abstract {A : Type ℓ} where
        (λ v@(m , f) →  m , [ f ])
        (λ r → ΣPathP (sorry , sorry))
        sorry
+       -- TODO: PList→Vec//Aut
 
   Vec//Aut≃PList : Vec//Aut A ≃ PList A
-  Vec//Aut≃PList = isoToEquiv (sorry)
+  Vec//Aut≃PList = sorry
     -- TODO: regroup PList by length (Vec//Aut≃PList)
     --  matching lengths with Fin≃→≡
 
