@@ -27,32 +27,49 @@ FSMG≃SList = freeSMG≃ isFreeFSMG isFreeSList
 
 module Abstract {A : Type ℓ} where
   open import En.GroupAction
+  open import En.GroupoidQuotients as GQ
   open import En.Sn.Completeness
   open import En.Sn.Permutation
+  open FS
   open import Cubical.Algebra.SymmetricGroup
 
   -- change of group from coxeter presentation to permutations
 
   Vec//𝔖≃Vec//Aut : Vec//𝔖 A ≃ Vec//Aut A
-  Vec//𝔖≃Vec//Aut =
-    let φ : {m : ℕ} → Action (FinSymGroup m) (FS.Fin m)
-        φ {m} = autAction (FS.Fin m) FS.isSetFin
-        e : {m : ℕ} → A ≀ restrictAction (𝔖→AutHom m) φ ≃ (A ≀ φ)
-        e {m} = WreathGroupoid≃ 𝔖≃Aut (action (λ x y → {!(–> y) x!}) {!!} {!!}) A
+  Vec//𝔖≃Vec//Aut = sorry
+    -- let φ : {m : ℕ} → Action (FinSymGroup m) (FS.Fin m)
+    --     φ {m} = autAction (FS.Fin m) FS.isSetFin
+    --     e : {m : ℕ} → A ≀ restrictAction (𝔖→AutHom m) φ ≃ (A ≀ φ)
+    --     e {m} = WreathGroupoid≃ sorry 𝔖≃Aut (action (λ x y → {!–> y x!}) {!!} {!!}) A
 
-    in
-      {!!}
-
-
-
-
-
-
+    -- in
+    --   {!!}
 
   -- vectors up to automorphisms are lists up to permutation
 
+  Vec//Aut→PList : isGroupoid A → Vec//Aut A → PList A
+  Vec//Aut→PList ϕ (m , G) =
+    [ m ,
+      GQ.rec
+        (isTransActionRel (preCompAction (autAction (Fin m) isSetFin) A))
+        (isGroupoidΠ (λ _ → ϕ))
+        (idfun _)
+        (λ r → sorry)
+        (λ r s → sorry)
+        G
+    ]
+
+  PList→Vec//Aut : PList A → Vec//Aut A
+  PList→Vec//Aut =
+    GQ.rec
+       isTrans≈
+       (isGroupoidΣ (isSet→isGroupoid isSetℕ) λ _ → GQ.squash//)
+       (λ v@(m , f) →  m , [ f ])
+       (λ r → ΣPathP (sorry , sorry))
+       sorry
+
   Vec//Aut≃PList : Vec//Aut A ≃ PList A
-  Vec//Aut≃PList = sorry
+  Vec//Aut≃PList = isoToEquiv (sorry)
     -- TODO: regroup PList by length (Vec//Aut≃PList)
     --  matching lengths with Fin≃→≡
 
