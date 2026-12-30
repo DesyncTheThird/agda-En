@@ -80,16 +80,7 @@ record MG*Sq {ℓ} (El : Type ℓ) : Type ℓ where
   ρ-α : (X Y : El) → Triangle₀₁₂₂ (α X Y 𝕀) (ap (X ⊗_) (ρ Y)) (ρ (X ⊗ Y))
   ρ-α X Y = compPath→Triangle₀₁₂₂ (push-⊗𝕀 ((ap-∙ (_⊗ 𝕀) _ _) ∙ ap (ap (_⊗ 𝕀) (α X Y 𝕀) ∙_) (sym (≡-prism top left right front)) ∙ compPathl-cancel _ _))
    where
-   -- proof by symmetry
-    _⊗'_ : El → El → El
-    A ⊗' B = B ⊗ A
-    α' : ∀ A B C → (A ⊗' B) ⊗' C ≡ A ⊗' (B ⊗' C)
-    α' A B C = sym (α C B A)
-    Λ' : (A : El) → 𝕀 ⊗' A ≡ A
-    Λ' A = ρ A
-    ρ' : (A : El) → A ⊗' 𝕀 ≡ A
-    ρ' A = Λ A
-
+    -- proof by symmetry (derived from Λ-α)
     top : ap (X ⊗_) (α Y 𝕀 𝕀) ∙ ap (X ⊗_) (ap (Y ⊗_) (Λ 𝕀)) ≡ ap (X ⊗_) (ap (_⊗ 𝕀) (ρ Y))
     top = sym (ap-∙ (X ⊗_) _ _) ∙ ap (ap (X ⊗_)) (sym (ap (α Y 𝕀 𝕀 ∙_) (Triangle₀₂₂₁→compPath (▽ Y 𝕀))) ∙ compPathl-cancel _ _)
 
@@ -109,7 +100,7 @@ record MG*Sq {ℓ} (El : Type ℓ) : Type ℓ where
       ap (_⊗ 𝕀) (ρ (X ⊗ Y)) ∙ α X Y 𝕀
         ∎
 
-    right : ap (X ⊗_) (ap (Y ⊗_) (Λ 𝕀)) ∙ sym (α X Y 𝕀) ≡ (sym (α X Y (𝕀 ⊗' 𝕀)) ∙ sym (α (X ⊗ Y) 𝕀 𝕀)) ∙ ap (_⊗ 𝕀) (ρ (X ⊗ Y))
+    right : ap (X ⊗_) (ap (Y ⊗_) (Λ 𝕀)) ∙ sym (α X Y 𝕀) ≡ (sym (α X Y (𝕀 ⊗ 𝕀)) ∙ sym (α (X ⊗ Y) 𝕀 𝕀)) ∙ ap (_⊗ 𝕀) (ρ (X ⊗ Y))
     right = ap (_∙ sym (α X Y 𝕀)) (sym (compPathl-cancel _ _) ∙ ap (sym (α (X ⊗ Y) 𝕀 𝕀 ∙ α X Y (𝕀 ⊗ 𝕀)) ∙_) right') ∙ sym (assoc _ _ _) ∙ ap (sym (α (X ⊗ Y) 𝕀 𝕀 ∙ α X Y (𝕀 ⊗ 𝕀)) ∙_) (compPathr-cancel _ _) ∙ ap (_∙ ap (_⊗ 𝕀) (ρ (X ⊗ Y))) (sym-∙ _ _)
 
     left' : α X (Y ⊗ 𝕀) 𝕀 ∙ ap (X ⊗_) (α Y 𝕀 𝕀) ≡ ap (_⊗ 𝕀) (sym (α X Y 𝕀)) ∙ (α (X ⊗ Y) 𝕀 𝕀 ∙ α X Y (𝕀 ⊗ 𝕀))
