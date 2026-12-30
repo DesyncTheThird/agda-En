@@ -9,6 +9,9 @@ open import Cubical.Algebra.SymmetricGroup
 open import En.Univ
 open import En.BAut
 open import En.HigherGroup.Base
+open import Cubical.HITs.EilenbergMacLane1 as EM
+open import Cubical.Homotopy.EilenbergMacLane.Properties as EM
+open import Cubical.HITs.Truncation as T
 
 -- change of group
 
@@ -30,6 +33,18 @@ ConcreteGroupHom→GroupHom : (G : ConcreteGroup ℓ) (H : ConcreteGroup ℓ')
   → ∞GroupHom (G .fst) (H .fst) → GroupHom (ConcreteGroup→Group G) (ConcreteGroup→Group H)
 ConcreteGroupHom→GroupHom G H f .fst = Ω→ f .fst
 ConcreteGroupHom→GroupHom G H f .snd = makeIsGroupHom (Ω→pres∙ f)
+
+-- concrete groups from abstract
+
+Group→ConcreteGroup : Group ℓ → ConcreteGroup ℓ
+Group→ConcreteGroup G .fst .B = EM₁ G
+Group→ConcreteGroup G .fst .sh = embase
+Group→ConcreteGroup G .fst .isConnectedB = isConnectedEM₁ G
+Group→ConcreteGroup G .snd = emsquash
+
+Group→ConcreteGroup→Group : (G : Group ℓ) → GroupEquiv G (ConcreteGroup→Group (Group→ConcreteGroup G))
+Group→ConcreteGroup→Group G .fst = isoToEquiv (invIso (ΩEM₁Iso G))
+Group→ConcreteGroup→Group G .snd = makeIsGroupHom (emloop-comp G)
 
 -- loopspace of BAut is symmetric group
 
