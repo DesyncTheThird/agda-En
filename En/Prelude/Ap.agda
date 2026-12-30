@@ -39,6 +39,12 @@ module _ where
     → Square (ap (λ x → f x y) p) refl (ap₂ f p q) (ap (λ b → f x' b) q)
   ap₂-coh₁ f {x = x} {x'} {y} {y'} p q i j = f (p (i ∨ j)) (q i)
 
+  ap₂-coh :
+    (f : A → B → C) {x x' : A} {y y' : B}
+    (p : x ≡ x') (q : y ≡ y')
+    → ap₂ f p q ≡ ap (λ a → f a y) p ∙ ap (f x') q
+  ap₂-coh f {x = x} {x'} {y} {y'} p q = rUnit (ap₂ f p q) ∙ Square→compPath (ap₂-coh₁ f p q)
+
   ap₃ :
     (f : A → B → C → D) {x x' : A} {y y' : B} {z z' : C}
     (p : x ≡ x') (q : y ≡ y') (r : z ≡ z')
