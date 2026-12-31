@@ -86,6 +86,15 @@ module _ {a b c : A} where
                ; (j = i0) → p i })
              (p i)
 
+  -- a₀ ─────p─────→ b₁
+  -- ║       │       ↑
+  -- ║    ┌──┘  ┌──  q⁻¹
+  -- ║    │     │    │
+  -- a₀ ──p──∙──q──→ c₂
+  --
+  ∙-fill₀₀₁₂ : (p : a ≡ b) (q : b ≡ c) → Triangle₀₀₁₂ p q (p ∙ q)
+  ∙-fill₀₀₁₂ p q i j = ∙-fill₀₀₂₁ p q i (~ j)
+
   sym-fill₀₁₀₂ : (p : a ≡ b) (q : a ≡ c) → Square p (sym q) q (sym p)
   sym-fill₀₁₀₂ p q i j =
     hcomp (λ k →

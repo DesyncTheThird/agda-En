@@ -3,13 +3,19 @@ module En.Sn.Delooping where
 open import En.Prelude hiding ( _·_ )
 open FN
 open import Cubical.Foundations.Pointed
+open import Cubical.Foundations.Equiv.Properties
 open import Cubical.Homotopy.Loopspace
 open import Cubical.Homotopy.Connected
 open import Cubical.HITs.Truncation as Trunc using ( ∣_∣ₕ ; isOfHLevelTrunc )
+open import Cubical.HITs.PropositionalTruncation as PT using ( ∥_∥₁ ; ∣_∣₁ )
+open import Cubical.HITs.EilenbergMacLane1 as EM hiding ( elim ; rec )
 open import Cubical.Algebra.Group
 open import Cubical.Algebra.Group.Morphisms
+open import Cubical.Algebra.Group.MorphismProperties
+open import En.Prelude.Group
 open import En.GroupPresentation
 open import En.HigherGroup
+open import En.Sn.Base
 open import En.Sn.Properties
 open import En.Sn.Presentation renaming ( module Univ to SymUniv )
 
@@ -82,6 +88,28 @@ module BSymRec {ℓ} {n : ℕ} {H : Type ℓ} (isGroupoidH : isGroupoid H)
       braid₂*
       (λ _ → isGroupoidH)
 
+module BSymElimSet {ℓ} {n : ℕ} (P : BSym n → Type ℓ)
+  (base* : P base)
+  (loop* : (k : Fin n) → PathP (λ i → P (loop k i)) base* base*)
+  (isSet* : (z : BSym n) → isSet (P z))
+  where
+
+  elim : (z : BSym n) → P z
+  elim =
+    BSymElim.elim P
+      base*
+      loop*
+      (λ k → isSet→SquareP (λ i j → isSet* (cancel k i j)) _ _ _ _)
+      (λ k l p → isSet→SquareP (λ i j → isSet* (comm k l p i j)) _ _ _ _)
+      (λ k l p i →
+        comp (λ j → P (braid₁ k l p i j))
+          (λ { j (i = i0) → loop* k (~ j)
+             ; j (i = i1) → loop* k j })
+          (loop* l i))
+      (λ k l p → isSet→SquareP (λ i j → isSet* (braid₁ k l p i j)) _ _ _ _)
+      (λ k l p → isSet→SquareP (λ i j → isSet* (braid₂ k l p i j)) _ _ _ _)
+      (λ z → isSet→isGroupoid (isSet* z))
+
 module BSymElimProp {ℓ} {n : ℕ} (P : BSym n → Type ℓ)
   (base* : P base)
   (isProp* : (z : BSym n) → isProp (P z))
@@ -104,6 +132,9 @@ module BSymElimProp {ℓ} {n : ℕ} (P : BSym n → Type ℓ)
 isConnectedBSym : isConnected 2 (BSym n)
 isConnectedBSym = ∣ base ∣ₕ , Trunc.elim (λ _ → isOfHLevelSuc 1 (isOfHLevelTrunc 2 _ _))
   (BSymElimProp.elim (λ z → ∣ base ∣ₕ ≡ ∣ z ∣ₕ) refl (λ _ → isOfHLevelTrunc 2 _ _))
+
+isPathConnectedBSym : (z : BSym n) → ∥ base ≡ z ∥₁
+isPathConnectedBSym = BSymElimProp.elim (λ z → ∥ base ≡ z ∥₁) ∣ refl ∣₁ (λ _ → PT.squash₁)
 
 BSymConcrete : ℕ → ConcreteGroup ℓ-zero
 BSymConcrete n .fst .B = BSym n
@@ -162,9 +193,86 @@ B↑ : ∞GroupHom (BSymConcrete n .fst) (BSymConcrete (suc n) .fst)
 B↑ {n} = ↑loopModel ♯
   where open Univ (BSymConcrete (suc n))
 
--- symmetries of the delooping are the coxeter group
+-- the delooping is the classifying space of the coxeter group
 
-ΩBSym≃Sym : GroupEquiv (ConcreteGroup→Group (BSymConcrete n)) (CoxeterGroup n)
-ΩBSym≃Sym = sorry
-  -- TODO: symmetries of BSym are Sym (ΩBSym≃Sym)
-  --  encode-decode with cover base ↦ Sym n, loop k ↦ ua (k ::_)
+module _ {n : ℕ} where
+
+  private
+    module E = Univ (Group→ConcreteGroup (CoxeterGroup n)) {n}
+    module S = SymUniv (ConcreteGroup→Group (BSymConcrete n)) {n}
+
+  wordLoop : GroupHom (CoxeterGroup n) (ConcreteGroup→Group (BSymConcrete n))
+  wordLoop = loopModel S.♯
+
+  BSym→EM₁ : BSym n → EM₁ (CoxeterGroup n)
+  BSym→EM₁ = (mapModel (GroupEquiv→GroupHom (Group→ConcreteGroup→Group (CoxeterGroup n))) symModel E.♯) .fst
+
+  EM₁→BSym : EM₁ (CoxeterGroup n) → BSym n
+  EM₁→BSym = EM.rec' (CoxeterGroup n) trunc base (wordLoop .fst) (IsGroupHom.pres· (wordLoop .snd))
+
+  BSym→EM₁→BSym : (z : BSym n) → EM₁→BSym (BSym→EM₁ z) ≡ z
+  BSym→EM₁→BSym =
+    BSymElimSet.elim (λ z → EM₁→BSym (BSym→EM₁ z) ≡ z) refl
+      (λ k → ∙-fill₀₀₁₂ (loop k) refl)
+      (λ _ → trunc _ _)
+
+  BSym→EM₁-wordLoop : (σ : Sym n) → ap BSym→EM₁ (wordLoop .fst σ) ≡ emloop σ
+  BSym→EM₁-wordLoop =
+    SymElimProp.elim (λ σ → ap BSym→EM₁ (wordLoop .fst σ) ≡ emloop σ)
+      (sym (emloop-1g (CoxeterGroup n)))
+      (λ k {σ} B → ap-∙-△₀₁₂₀ BSym→EM₁ (loop k) (wordLoop .fst σ) refl B (emcomp [ k ] σ))
+      (λ _ → emsquash _ _ _ _)
+
+  EM₁→BSym→EM₁ : (x : EM₁ (CoxeterGroup n)) → BSym→EM₁ (EM₁→BSym x) ≡ x
+  EM₁→BSym→EM₁ = EM.elimSet (CoxeterGroup n) (λ _ → emsquash _ _) refl (λ σ → ⬭→⬭₀₀₁₁ (⬭-flip (BSym→EM₁-wordLoop σ)))
+
+  BSym≃EM₁ : BSym n ≃ EM₁ (CoxeterGroup n)
+  BSym≃EM₁ = isoToEquiv (iso BSym→EM₁ EM₁→BSym EM₁→BSym→EM₁ BSym→EM₁→BSym)
+
+  -- symmetries of the delooping are the coxeter group
+
+  isEquivWordLoop : isEquiv (wordLoop .fst)
+  isEquivWordLoop = tpt isEquiv (funExt path) ((Group→ConcreteGroup→Group (CoxeterGroup n) .fst ∙ₑ invEquiv Ω≃) .snd)
+    where
+      Ω≃ : (base ≡ base) ≃ (embase ≡ embase)
+      Ω≃ = congEquiv BSym≃EM₁
+      path : (σ : Sym n) → invEq Ω≃ (emloop σ) ≡ wordLoop .fst σ
+      path σ = retEq Ω≃ (wordLoop .fst σ) ⬭∙₀⬭ ap (invEq Ω≃) (BSym→EM₁-wordLoop σ)
+
+  Sym≃ΩBSym : GroupEquiv (CoxeterGroup n) (ConcreteGroup→Group (BSymConcrete n))
+  Sym≃ΩBSym .fst = wordLoop .fst , isEquivWordLoop
+  Sym≃ΩBSym .snd = wordLoop .snd
+
+  ΩBSym≃Sym : GroupEquiv (ConcreteGroup→Group (BSymConcrete n)) (CoxeterGroup n)
+  ΩBSym≃Sym = invGroupEquiv Sym≃ΩBSym
+
+module _ {n : ℕ} (H : ConcreteGroup ℓ) (G : Group ℓ') (e : GroupEquiv (ConcreteGroup→Group H) G)
+  (M : G ⊨ CoxeterPresentation n) where
+
+  private
+    open SymUniv G using () renaming ( _♯ to _♯ᵍ )
+
+    e⁻ : GroupHom G (ConcreteGroup→Group H)
+    e⁻ = GroupEquiv→GroupHom (invGroupEquiv e)
+
+    f : BSym n → H .fst .B
+    f = (mapModel e⁻ M ♯) .fst
+      where open Univ H
+
+    apHom : GroupHom (ConcreteGroup→Group (BSymConcrete n)) (ConcreteGroup→Group H)
+    apHom = ap f , makeIsGroupHom (ap-∙ f)
+
+  ap-♯ : apHom ∘ᵍ wordLoop ≡ e⁻ ∘ᵍ (M ♯ᵍ)
+  ap-♯ = generatedHom≡ symModel isGeneratedSym λ k →
+    ap f (loop k ∙ refl)
+      ≡⟨ ap (ap f) (sym (rUnit (loop k))) ⟩
+    e⁻ .fst (M .gen k)
+      ≡⟨ ap (e⁻ .fst) (sym (GroupStr.·IdR (G .snd) (M .gen k))) ⟩
+    e⁻ .fst ((M ♯ᵍ) .fst [ k ])
+      ∎
+
+  isEquiv♯ : ((x : H .fst .B) → ∥ H .fst .sh ≡ x ∥₁) → isEquiv ((M ♯ᵍ) .fst) → isEquiv f
+  isEquiv♯ conH isEquivM =
+    isEquivAp→isEquiv base f isPathConnectedBSym conH
+      (isEquiv[f∘equivFunA≃B]→isEquiv[f] (ap f) (Sym≃ΩBSym .fst)
+        (tpt (isEquiv ∘ fst) (sym ap-♯) ((((M ♯ᵍ) .fst , isEquivM) ∙ₑ invEquiv (e .fst)) .snd)))

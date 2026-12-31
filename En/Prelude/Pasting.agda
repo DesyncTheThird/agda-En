@@ -648,3 +648,29 @@ opaque
     ➁ = ap (λ - → (sym d ∙ -) ∙ (b ∙ f)) (sym (assoc _ _ _) ∙ ap (a ∙_) (rCancel e) ∙ sym (rUnit a))
     ➂ : (sym d ∙ a) ∙ b ∙ f ≡ sym d ∙ (a ∙ b) ∙ f
     ➂ = sym (assoc (sym d) a (b ∙ f)) ∙ ap (sym d ∙_) (assoc _ _ _)
+
+module _ {ℓ'} {B : Type ℓ'} (f : A → B) {a b c : A} (p : a ≡ b) (q : b ≡ c)
+  {p' : f a ≡ f b} {q' : f b ≡ f c} {r' : f a ≡ f c} where
+
+  --              b₁' ═══════════════════════ c₂'
+  --              ↑  ^                       /↑
+  --              │   ap f q                / │
+  --              │    \        □          /  │
+  --              │     \                 /   │
+  --              │      \               /    │
+  --              │       \             /     │
+  --              │        b₁ ──q'──→ c₂      │
+  --              │        ↑          ↑       │
+  -- ap f (p ∙ q) │   □    p'   □     r'  □   r'
+  --              │        │          │       │
+  --              │        a₀ ═══════ a₀      │
+  --              │       /             \     │
+  --              │      /               \    │
+  --              │     /       □         \   │
+  --              │    /                   \  │
+  --              │   /                     \ │
+  --              │  /                       \│
+  --              a₀' ═══════════════════════ a₀'
+  --
+  ap-∙-△₀₁₂₀ : Bigon (ap f p) p' → Bigon (ap f q) q' → Triangle₀₁₂₀ p' q' r' → Bigon (ap f (p ∙ q)) r'
+  ap-∙-△₀₁₂₀ P Q = □-slide (□worm (□-ap f (∙-fill₀₀₂₁ p q) □∙₃⬭ P) (⬭→⬭₀₁₁₁ Q) (⬭refl₀₀₁₁ r') (⬭refl₀₀₁₁ refl))

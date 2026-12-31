@@ -2,12 +2,15 @@ module En.Sn.Concrete where
 
 open import En.Prelude hiding ( _·_ )
 open import Cubical.Foundations.Pointed
+open import Cubical.Foundations.Equiv.Properties
+open import Cubical.Data.Unit using ( isContrUnit )
 open import Cubical.Algebra.Group.MorphismProperties
 open import En.GroupPresentation
 open import En.BAut
 open import En.HigherGroup
 open import En.Sn.Presentation renaming ( module Univ to SymUniv )
 open import En.Sn.Permutation
+open import En.Sn.Completeness
 open import En.Sn.Delooping
 
 private
@@ -35,9 +38,13 @@ El𝔖 m = ElBAut ∘ B𝔖→BAut m .fst
 -- completeness
 
 isEquivB𝔖→BAut : (m : ℕ) → isEquiv (B𝔖→BAut m .fst)
-isEquivB𝔖→BAut = sorry
-  -- TODO: completeness of B𝔖 (isEquivB𝔖→BAut)
-  --  by induction on stabilisers of a point
+isEquivB𝔖→BAut zero = isEquivFromIsContr _ isContrUnit isContrBAut0
+  where
+    isContrBAut0 : isContr (BAut (FS.Fin 0))
+    isContrBAut0 = pt (BAut∙ _) , elimPropBAut _ (λ _ → isOfHLevelBAut 1 (λ ()) _ _) refl
+isEquivB𝔖→BAut (suc n) =
+  isEquiv♯ (BAutConcrete (FS.Fin (suc n)) FS.isSetFin) _ (ΩBAut≃SymGroup _ FS.isSetFin)
+    τModel (isPathConnectedBAut _) (Sym≃Aut {n} .snd)
 
 B𝔖≃BAut : (m : ℕ) → ∞GroupEquiv (B𝔖 m .fst) (BAutGroup (FS.Fin m))
 B𝔖≃BAut m .fst = _ , isEquivB𝔖→BAut m
