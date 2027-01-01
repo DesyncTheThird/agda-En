@@ -60,7 +60,22 @@ private
 ↑𝔖-· m = IsGroupHom.pres· (↑𝔖Hom m .snd)
 
 ↑↑-comm : {n : ℕ} (σ : Sym n) → 0 Sn.:: ↑ (↑ σ) ≡ ↑ (↑ σ) ++ Sn.[ 0 ]
-↑↑-comm σ = sorry
+↑↑-comm {n} =
+  SymElimProp.elim (λ σ → 0 Sn.:: ↑ (↑ σ) ≡ ↑ (↑ σ) ++ Sn.[ 0 ])
+    refl
+    (λ k {σ} ih →
+      0 Sn.:: FN.fsuc (FN.fsuc k) Sn.:: ↑ (↑ σ)
+        ≡⟨ sym (comm 0 (FN.fsuc (FN.fsuc k))  tt (↑ (↑ σ))) ⟩
+      FN.fsuc (FN.fsuc k) Sn.:: 0 Sn.:: ↑ (↑ σ)
+        ≡⟨ ap (FN.fsuc (FN.fsuc k) Sn.::_) ih ⟩
+      FN.fsuc (FN.fsuc k) Sn.:: (↑ (↑ σ) ++ Sn.[ 0 ])
+        ∎)
+    (λ σ → trunc (0 Sn.:: ↑ (↑ σ)) (↑ (↑ σ) ++ Sn.[ 0 ]))
+
+↑𝔖²-comm : (m : ℕ) (σ : ⟨ 𝔖 m ⟩)
+  → 𝔖._·_ {suc (suc m)} Sn.[ 0 ] (↑𝔖 (suc m) (↑𝔖 m σ)) ≡ 𝔖._·_ {suc (suc m)} (↑𝔖 (suc m) (↑𝔖 m σ)) Sn.[ 0 ]
+↑𝔖²-comm zero σ = refl
+↑𝔖²-comm (suc n) σ = ↑↑-comm σ
 
 module _ {A : Type ℓ} where
 
@@ -191,9 +206,8 @@ module _ {A : Type ℓ} where
     {xs : SList A} {q : FinVec→SList (v ∘ h) ≡ xs} {r : FinVec→SList (v ∘ g) ≡ xs}
     → Triangle₀₂₂₁ (ap (λ e → FinVec→SList (v ∘ e)) e) q r
     → Triangle₀₂₂₁ (ap (λ e → FinVec→SList (v ∘ e)) e') q r
-  reindex {g = g} {h} v e e' {q = q} {r} =
-    tpt (λ e → Triangle₀₂₂₁ (ap (λ e → FinVec→SList (v ∘ e)) e) q r)
-      (isSetΠ (λ _ → FS.isSetFin) g h e e')
+  reindex {g = g} {h} v e e' T =
+    T □∙₃⬭ ap (ap (λ e → FinVec→SList (v ∘ e))) (isSetΠ (λ _ → FS.isSetFin) g h e e')
 
   -- words act by paths
 
