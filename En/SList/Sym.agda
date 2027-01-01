@@ -5,7 +5,6 @@ open FN hiding ( fzero ; fsuc ; FinVec )
 open FS using ( fzero ; fsuc )
 import Cubical.Data.Sum as ⊎
 import Cubical.Data.Empty as ⊥
-open import Cubical.Foundations.Equiv.Properties using ( compl≡Equiv )
 open import Cubical.HITs.GroupoidQuotients as GQ using ( _//_ ; [_] ; eq// ; comp// ; squash// )
 open import Cubical.Algebra.Group
 open import Cubical.Algebra.Group.Morphisms
@@ -17,6 +16,7 @@ import En.Sn.Base as Sn
 open import En.Sn.Permutation
 open import En.Sn.Presentation using ( ↑ ; ↑Hom )
 open import En.GroupAction.Base
+open import En.GroupoidQuotients.Properties using ( eq//-idem )
 open import En.YB.Base
 open import En.YB.Properties
 open import En.YB.Free
@@ -295,17 +295,22 @@ module _ {A : Type ℓ} where
   eq//-split σ H i = eq// (σ , λ x j → H x (i ∨ j))
 
   perm//-nil : {n : ℕ} (w : FinVec A (suc n)) → perm// {suc n} Sym.nil w ≡ refl
-  perm//-nil {n} w = invEq (compl≡Equiv p p refl) (p∙p ∙ rUnit p)
+  perm//-nil {n} w =
+    eq//-idem {Rt = isTransWreathRel (𝔖Action (suc n)) A} (Sn.nil , λ _ → refl)
+      (ΣPathP (refl , funExt H≡))
     where
-      p = eq// {Rt = isTransWreathRel (𝔖Action (suc n)) A} (Sn.nil , λ x  → refl)
-      p∙p : p ∙ p ≡ p
-      p∙p = sorry
-
-  -- decode-refl a = invEq (compl≡Equiv p p refl) (p∙p ∙ rUnit p)
-  --   where
-  --     p = eq// {Rt = isTransR} (rel refl)
-  --     p∙p : p ∙ p ≡ p
-  --     p∙p = PathP→∙ (eq//-∙ refl (rel refl) ▷ ap (λ q → eq// {Rt = isTransR} (rel q)) (sym (lUnit _) ∙ secEq R≃ refl))
+      H≡ : (x : FS.Fin (suc n)) → refl ∙ refl ∙ ap w (sym (◂Assoc (𝔖Action (suc n)) x Sn.nil Sn.nil)) ≡ refl
+      H≡ x =
+        refl ∙ refl ∙ ap w (sym α)
+          ≡⟨ sym (lUnit (refl ∙ ap w (sym α))) ⟩
+        refl ∙ ap w (sym α)
+          ≡⟨ sym (lUnit (ap w (sym α))) ⟩
+        ap w (sym α)
+          ≡⟨ ap (ap w ∘ sym) (sym (rUnit refl)) ⟩
+        refl
+          ∎
+        where
+          α = ◂Assoc (𝔖Action (suc n)) x Sn.nil Sn.nil
 
   perm//-· : {m : ℕ} (σ ρ : ⟨ 𝔖 m ⟩) (w : FinVec A m)
     → Triangle₀₂₂₁ (λ i → [ (λ x → w (◂Assoc (𝔖Action m) x σ ρ i)) ])

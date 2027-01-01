@@ -1,7 +1,7 @@
 module En.GroupoidQuotients.Properties where
 
 open import En.Prelude
-open import Cubical.Foundations.Equiv.Properties using ( compl≡Equiv; equivAdjointEquiv)
+open import Cubical.Foundations.Equiv.Properties using ( equivAdjointEquiv )
 open import Cubical.Functions.Embedding
 open import Cubical.Functions.Surjection
 open import Cubical.Functions.FunExtEquiv
@@ -13,14 +13,9 @@ private
   variable
     ℓA ℓB ℓR : Level
 
-  PathP→∙ : ∀ {ℓ} {X : Type ℓ} {x y z : X} {p : x ≡ y} {q : y ≡ z} {r : x ≡ z}
-    → PathP (λ i → x ≡ q i) p r → p ∙ q ≡ r
-  PathP→∙ {x = x} {p = p} {q} P j i =
-    hcomp (λ k → λ { (i = i0) → x
-                   ; (i = i1) → q k
-                   ; (j = i1) → P k i
-                   })
-          (p i)
+eq//-idem : {A : Type ℓA} {R : A → A → Type ℓR} {Rt : BinaryRelation.isTrans R} {a : A}
+  (r : R a a) → Rt a a a r r ≡ r → eq// {Rt = Rt} r ≡ refl
+eq//-idem {Rt = Rt} r h = □-uniq₁ (comp// r r □∙₂⬭ ap eq// h) (⬭refl₀₁₁₀ (eq// {Rt = Rt} r))
 
 -- effectivity of groupoid quotients
 
@@ -67,14 +62,12 @@ module KernelPair {A : Type ℓA} {B : Type ℓB} {R : A → A → Type ℓR}
       {B = λ y → f a ≡ rec// y → [ a ] ≡ y}
       (λ _ → isSetΠ λ _ → squash// _ _)
       (λ _ q → eq// (rel q))
-      (λ s → funExtNonDep λ {q₀} p → eq//-∙ q₀ s ▷ ap (λ q → eq// (rel q)) (PathP→∙ p))
+      (λ s → funExtNonDep λ {q₀} p → eq//-∙ q₀ s ▷ ap (λ q → eq// (rel q)) (△₀₁₂₀→△∙ p))
 
   decode-refl : (a : A) → decode a [ a ] refl ≡ refl
-  decode-refl a = invEq (compl≡Equiv p p refl) (p∙p ∙ rUnit p)
-    where
-      p = eq// {Rt = isTransR} (rel refl)
-      p∙p : p ∙ p ≡ p
-      p∙p = PathP→∙ (eq//-∙ refl (rel refl) ▷ ap (λ q → eq// {Rt = isTransR} (rel q)) (sym (lUnit _) ∙ secEq R≃ refl))
+  decode-refl a =
+    eq//-idem (rel refl)
+      (sym (rel-∙ refl (rel refl)) ∙ ap rel (sym (lUnit (path (rel refl))) ∙ secEq R≃ refl))
 
   encodeDecode : (a : A) (y : A // isTransR) (q : f a ≡ rec// y) → encode a y (decode a y q) ≡ q
   encodeDecode a = GQ.elimProp isTransR (λ _ → isPropΠ λ _ → isGroupoidB _ _ _ _) λ _ → secEq R≃
@@ -82,7 +75,7 @@ module KernelPair {A : Type ℓA} {B : Type ℓB} {R : A → A → Type ℓR}
   decodeEncode : (a : A) (y : A // isTransR) (p : [ a ] ≡ y) → decode a y (encode a y p) ≡ p
   decodeEncode a y p =
     decode a y (encode a y p)
-      ≡⟨ sym (PathP→∙ λ i → decode a (p i) (λ j → rec// (p (i ∧ j)))) ⟩
+      ≡⟨ sym (△₀₁₂₀→△∙ λ i → decode a (p i) (λ j → rec// (p (i ∧ j)))) ⟩
     decode a [ a ] refl ∙ p
       ≡⟨ ap (_∙ p) (decode-refl a) ⟩
     refl ∙ p
