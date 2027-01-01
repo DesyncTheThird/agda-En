@@ -34,3 +34,13 @@ GroupEquiv→Equiv ψ = ψ .fst
 
 homᵍ : {G : Group ℓ} {H : Group ℓ'} → GroupEquiv G H → GroupHom G H
 homᵍ = GroupEquiv→GroupHom
+
+-- opposite group
+
+infix 40 _ᵒᵖ
+
+_ᵒᵖ : Group ℓ → Group ℓ
+G ᵒᵖ =
+  makeGroup 1g (λ g h → h · g) inv is-set
+    (λ g h k → sym (·Assoc k h g)) ·IdL ·IdR ·InvL ·InvR
+  where open GroupStr (G .snd)

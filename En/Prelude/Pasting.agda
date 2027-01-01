@@ -143,6 +143,18 @@ module _ {a b c d : A} {p : a ≡ b} {q : b ≡ c} {r : d ≡ c} {s : a ≡ d} w
   -- _□∙₂□_ {q' = q'} {s' = s'} S T = □-slide (□worm (⬭refl₀₀₁₁ p) (∙-fill₀₀₂₁ q q') (flipSquare T) (∙-fill₀₀₂₁ s s')) S
 
 
+module _ {a b c : A} {p : a ≡ b} {q : b ≡ c} {r : a ≡ c} where
+
+  -- c₂ ══════ c₂       c₂ ════════ c₂
+  -- ↑         ↑        ↑           ↑
+  -- r  ₀₂₂₁   q    ↦   q   ₁₂₂₀    r
+  -- │         │        │           │
+  -- a₀ ──p──→ b₁       b₁ ──p⁻¹──→ a₀
+  --
+  △₀₂₂₁→△₁₂₂₀ : Triangle₀₂₂₁ p q r → Triangle₁₂₂₀ p q r
+  △₀₂₂₁→△₁₂₂₀ T = ∙-fill₁₂₂₀ p q □∙₂⬭ Triangle₀₂₂₁→compPath T
+
+
 module _ {a b c d e : A} {p : a ≡ b} {q : b ≡ c} {r : d ≡ c} {s : e ≡ d} {t : a ≡ e} where
 
   --       b₁ ──v──→ f₅
