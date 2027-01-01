@@ -13,20 +13,21 @@ private
 isSetSym : isSet (Sym n)
 isSetSym = trunc
 
-++-assoc : (σ ρ υ : Sym n) → σ ++ (ρ ++ υ) ≡ (σ ++ ρ) ++ υ
-++-assoc σ ρ υ =
-  SymElimProp.elim (λ σ → σ ++ (ρ ++ υ) ≡ (σ ++ ρ) ++ υ)
-    refl
-    (λ k p → ap (k ::_) p)
-    (λ _ → trunc _ _)
-    σ
+opaque
+  ++-assoc : (σ ρ υ : Sym n) → σ ++ (ρ ++ υ) ≡ (σ ++ ρ) ++ υ
+  ++-assoc σ ρ υ =
+    SymElimProp.elim (λ σ → σ ++ (ρ ++ υ) ≡ (σ ++ ρ) ++ υ)
+      refl
+      (λ k p → ap (k ::_) p)
+      (λ _ → trunc _ _)
+      σ
 
-++-unit-r : (σ : Sym n) → σ ++ nil ≡ σ
-++-unit-r =
-  SymElimProp.elim (λ σ → σ ++ nil ≡ σ)
-    refl
-    (λ k p → ap (k ::_) p)
-    (λ _ → trunc _ _)
+  ++-unit-r : (σ : Sym n) → σ ++ nil ≡ σ
+  ++-unit-r =
+    SymElimProp.elim (λ σ → σ ++ nil ≡ σ)
+      refl
+      (λ k p → ap (k ::_) p)
+      (λ _ → trunc _ _)
 
 private
   ++-assoc3 : (σ ρ υ ψ : Sym n) → ((σ ++ ρ) ++ υ) ++ ψ ≡ σ ++ (ρ ++ (υ ++ ψ))
@@ -50,19 +51,20 @@ rev =
       ∙ sym (++-assoc3 τ [ k ] [ l ] [ k ]))
     (λ _ → trunc)
 
-++-revr : (σ : Sym n) → σ ++ rev σ ≡ nil
-++-revr =
-  SymElimProp.elim (λ σ → σ ++ rev σ ≡ nil)
-    refl
-    (λ k {σ} p → ap (k ::_) (++-assoc σ (rev σ) [ k ] ∙ ap (_++ [ k ]) p) ∙ cancel k nil)
-    (λ _ → trunc _ _)
+opaque
+  ++-revr : (σ : Sym n) → σ ++ rev σ ≡ nil
+  ++-revr =
+    SymElimProp.elim (λ σ → σ ++ rev σ ≡ nil)
+      refl
+      (λ k {σ} p → ap (k ::_) (++-assoc σ (rev σ) [ k ] ∙ ap (_++ [ k ]) p) ∙ cancel k nil)
+      (λ _ → trunc _ _)
 
-++-revl : (σ : Sym n) → rev σ ++ σ ≡ nil
-++-revl =
-  SymElimProp.elim (λ σ → rev σ ++ σ ≡ nil)
-    refl
-    (λ k {σ} p → sym (++-assoc (rev σ) [ k ] (k :: σ)) ∙ ap (rev σ ++_) (cancel k σ) ∙ p)
-    (λ _ → trunc _ _)
+  ++-revl : (σ : Sym n) → rev σ ++ σ ≡ nil
+  ++-revl =
+    SymElimProp.elim (λ σ → rev σ ++ σ ≡ nil)
+      refl
+      (λ k {σ} p → sym (++-assoc (rev σ) [ k ] (k :: σ)) ∙ ap (rev σ ++_) (cancel k σ) ∙ p)
+      (λ _ → trunc _ _)
 
 CoxeterGroup : ℕ → Group₀
 CoxeterGroup n = makeGroup {G = Sym n} nil _++_ rev trunc ++-assoc ++-unit-r (λ _ → refl) ++-revr ++-revl
