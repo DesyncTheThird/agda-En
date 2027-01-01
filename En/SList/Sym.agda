@@ -33,10 +33,11 @@ Vec//𝔖 : Type ℓ → Type ℓ
 Vec//𝔖 A = Σ[ m ∈ ℕ ] A ≀ 𝔖Action m
 
 private
-  module 𝔖 (m : ℕ) = GroupStr (𝔖 m .snd)
+  module 𝔖 {m : ℕ} where
+    open GroupStr (𝔖 m .snd) public
+    open Action (𝔖Action m) public
 
-  _◂_ : {m : ℕ} → FS.Fin m → ⟨ 𝔖 m ⟩ → FS.Fin m
-  _◂_ {m} = Action._◂_ (𝔖Action m)
+  open 𝔖 using ( _◂_ )
 
 -- shift up
 
@@ -203,7 +204,7 @@ module _ {A : Type ℓ} where
     permute-++ : {n : ℕ} (σ ρ : Sym n) (v : FinVec A (suc n))
       → Triangle₀₁₂₀
           (permute (σ ++ ρ) v)
-          (FinVec→SList≡ (λ x → ap v (◂Assoc (𝔖Action (suc n)) x σ ρ)))
+          (FinVec→SList≡ (λ x → ap v (𝔖.◂Assoc {suc n} x σ ρ)))
           (permute ρ v ∙ permute σ (v ∘ –> (Sym→Aut ρ)))
     permute-++ {n} σ ρ v =
       SymElimProp.elim T
@@ -218,7 +219,7 @@ module _ {A : Type ℓ} where
         σ
       where
         e : (σ : Sym n) → –> (Sym→Aut (σ ++ ρ)) ≡ –> (Sym→Aut ρ) ∘ –> (Sym→Aut σ)
-        e σ i x = ◂Assoc (𝔖Action (suc n)) x σ ρ i
+        e σ i x = 𝔖.◂Assoc {suc n} x σ ρ i
 
         T : Sym n → Type ℓ
         T σ =
@@ -229,22 +230,28 @@ module _ {A : Type ℓ} where
 
   -- vectors up to the coxeter group as lists
 
+  FinVecRel : {m : ℕ} → FinVec A m → FinVec A m → Type ℓ
+  FinVecRel {m} = WreathRel (𝔖Action m) A
+
+  isTransFinVecRel : {m : ℕ} → BinaryRelation.isTrans (FinVecRel {m})
+  isTransFinVecRel {m} = isTransWreathRel (𝔖Action m) A
+
   FinVecRel→Path : (m : ℕ) {v w : FinVec A m}
-    → WreathRel (𝔖Action m) A v w → FinVec→SList v ≡ FinVec→SList w
+    → FinVecRel v w → FinVec→SList v ≡ FinVec→SList w
   FinVecRel→Path zero _ = refl
   FinVecRel→Path (suc n) {w = w} (σ , H) = FinVec→SList≡ H ∙ sym (permute σ w)
 
   FinVecRel→Path-comp : (m : ℕ) {u v w : FinVec A m}
-    (r : WreathRel (𝔖Action m) A u v) (s : WreathRel (𝔖Action m) A v w)
+    (r : FinVecRel u v) (s : FinVecRel v w)
     → Triangle₀₁₂₀
         (FinVecRel→Path m {u} {v} r)
         (FinVecRel→Path m {v} {w} s)
-        (FinVecRel→Path m {u} {w} (isTransWreathRel (𝔖Action m) A u v w r s))
+        (FinVecRel→Path m {u} {w} (isTransFinVecRel {m} u v w r s))
   FinVecRel→Path-comp zero _ _ = refl
   FinVecRel→Path-comp (suc n) {u} {v} {w} (σ , H) (σ' , H') = △∙→△₀₁₂₀ (sym γ)
     where
       L = FinVec→SList≡
-      α = λ (x : FS.Fin (suc n)) → ◂Assoc (𝔖Action (suc n)) x σ σ'
+      α = λ (x : FS.Fin (suc n)) → 𝔖.◂Assoc {suc n} x σ σ'
       w' = w ∘ –> (Sym→Aut σ') ∘ –> (Sym→Aut σ)
       β = λ (x : FS.Fin (suc n)) → H' (–> (Sym→Aut σ) x)
       p₁ = permute σ v
@@ -273,7 +280,7 @@ module _ {A : Type ℓ} where
 
   Vec//𝔖→SList : Vec//𝔖 A → SList A
   Vec//𝔖→SList (m , v) =
-    GQ.rec (isTransWreathRel (𝔖Action m) A)
+    GQ.rec (isTransFinVecRel {m})
       is-groupoid
       FinVec→SList
       (FinVecRel→Path m)
@@ -296,10 +303,10 @@ module _ {A : Type ℓ} where
 
   perm//-nil : {n : ℕ} (w : FinVec A (suc n)) → perm// {suc n} Sym.nil w ≡ refl
   perm//-nil {n} w =
-    eq//-idem {Rt = isTransWreathRel (𝔖Action (suc n)) A} (Sn.nil , λ _ → refl)
+    eq//-idem {Rt = isTransFinVecRel {suc n}} (Sn.nil , λ _ → refl)
       (ΣPathP (refl , funExt H≡))
     where
-      H≡ : (x : FS.Fin (suc n)) → refl ∙ refl ∙ ap w (sym (◂Assoc (𝔖Action (suc n)) x Sn.nil Sn.nil)) ≡ refl
+      H≡ : (x : FS.Fin (suc n)) → refl ∙ refl ∙ ap w (sym (𝔖.◂Assoc {suc n} x Sn.nil Sn.nil)) ≡ refl
       H≡ x =
         refl ∙ refl ∙ ap w (sym α)
           ≡⟨ sym (lUnit (refl ∙ ap w (sym α))) ⟩
