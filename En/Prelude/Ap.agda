@@ -26,6 +26,16 @@ module _ where
   isEquiv→□-inj {f = f} e {p = p} {q} {r} {s} S =
     compPath→Square (isEquiv→ap-inj e _ _ (ap-∙ f r q ∙ Square→compPath S ∙ sym (ap-∙ f p s)))
 
+  ap-∙³ : (f : A → B) {a b c d : A} (p : a ≡ b) (q : b ≡ c) (r : c ≡ d)
+    → ap f (p ∙ q ∙ r) ≡ ap f p ∙ ap f q ∙ ap f r
+  ap-∙³ f p q r =
+    ap f (p ∙ q ∙ r)
+      ≡⟨ ap-∙ f p (q ∙ r) ⟩
+    ap f p ∙ ap f (q ∙ r)
+      ≡⟨ ap (ap f p ∙_) (ap-∙ f q r) ⟩
+    ap f p ∙ ap f q ∙ ap f r
+      ∎
+
   ap₂ :
     (f : A → B → C) {x x' : A} {y y' : B}
     (p : x ≡ x') (q : y ≡ y')

@@ -12,6 +12,15 @@ compPath≡refl→≡sym : {a b : A} {p : a ≡ b} {q : b ≡ a}
 compPath≡refl→≡sym {p = p} {q} B =
   rUnit p ∙ ap (p ∙_) (sym (rCancel q)) ∙ assoc p q (sym q) ∙ ap (_∙ sym q) B ∙ sym (lUnit (sym q))
 
+refl∙refl∙ : {a b : A} (p : a ≡ b) → refl ∙ refl ∙ p ≡ p
+refl∙refl∙ p =
+  refl ∙ refl ∙ p
+    ≡⟨ sym (lUnit (refl ∙ p)) ⟩
+  refl ∙ p
+    ≡⟨ sym (lUnit p) ⟩
+  p
+    ∎
+
 
 module _ {a b c d : A} {p : a ≡ b} {q : b ≡ c} {r : d ≡ c} {s : a ≡ d} where
 
