@@ -59,6 +59,13 @@ private
 ↑𝔖-· : (m : ℕ) (σ ρ : ⟨ 𝔖 m ⟩) → ↑𝔖 m (𝔖._·_ {m} σ ρ) ≡ 𝔖._·_ {suc m} (↑𝔖 m σ) (↑𝔖 m ρ)
 ↑𝔖-· m = IsGroupHom.pres· (↑𝔖Hom m .snd)
 
+private
+  _ : ↑𝔖 zero tt ≡ Sn.nil
+  _ = refl
+
+  _ : ↑𝔖 2 Sn.[ 0 ] ≡ Sn.[ 1 ]
+  _ = refl
+
 ↑↑-comm : {n : ℕ} (σ : Sym n) → 0 Sn.:: ↑ (↑ σ) ≡ ↑ (↑ σ) ++ Sn.[ 0 ]
 ↑↑-comm {n} =
   SymElimProp.elim (λ σ → 0 Sn.:: ↑ (↑ σ) ≡ ↑ (↑ σ) ++ Sn.[ 0 ])
@@ -99,6 +106,16 @@ module _ {A : Type ℓ} where
   FinVec→SList {zero} v = nil
   FinVec→SList {suc n} v = v 0 :: FinVec→SList (v ∘ fsuc)
 
+  private
+    vec3 : A → A → A → FinVec A 3
+    vec3 a b c fzero = a
+    vec3 a b c (fsuc fzero) = b
+    vec3 a b c (fsuc (fsuc fzero)) = c
+
+    module _ (a b c : A) where
+      _ : FinVec→SList (vec3 a b c) ≡ a :: b :: c :: nil
+      _ = refl
+
   -- pointwise equal vectors are equal lists
 
   FinVec→SList≡ : {m : ℕ} {v w : FinVec A m}
@@ -111,6 +128,14 @@ module _ {A : Type ℓ} where
   swapAt {zero} (_ , ())
   swapAt {suc n} (zero , _) u = swap (u 1) (u 0) (FinVec→SList (u ∘S fsuc ∘S fsuc))
   swapAt {suc n} (suc k , ϕ) u = ap (u 0 ::_) (swapAt {n} (k , ϕ) (u ∘ fsuc))
+
+  private
+    module _ (a b c : A) where
+      _ : swapAt {2} 0 (vec3 a b c) ≡ swap b a (c :: nil)
+      _ = refl
+
+      _ : swapAt {2} 1 (vec3 a b c) ≡ ap (a ::_) (swap c b nil)
+      _ = refl
 
   swapAt² : {n : ℕ} (k l : Fin n) (u : FinVec A (suc n))
     → FinVec→SList (u ∘ τ {n} k ∘ τ {n} l) ≡ FinVec→SList u
@@ -248,6 +273,15 @@ module _ {A : Type ℓ} where
     permute-nil : {n : ℕ} (v : FinVec A (suc n)) → permute Sn.nil v ≡ refl
     permute-nil v = refl
 
+    private
+      _ : (a b c : A) → permute {2} Sn.[ 0 ] (vec3 a b c) ≡ swap b a (c :: nil) ∙ refl
+      _ = λ a b c → refl
+
+      _ : (a b c : A)
+        → permute {2} (1 Sn.:: Sn.[ 0 ]) (vec3 a b c)
+        ≡ ap (b ::_) (swap c a nil) ∙ swap b a (c :: nil) ∙ refl
+      _ = λ a b c → refl
+
     permute-· : {n : ℕ} (σ ρ : Sym n) (v : FinVec A (suc n))
       → Triangle₀₂₂₁
           (ap FinVec→SList (▹Assoc σ ρ v))
@@ -272,8 +306,6 @@ module _ {A : Type ℓ} where
             (permute σ (ρ ▹ v) ∙ permute ρ v)
             (permute (σ ++ ρ) v)
 
-  -- at every length
-
   permute𝔖 : (m : ℕ) (σ : ⟨ 𝔖 m ⟩) (w : FinVec A m) → FinVec→SList (σ ▹ w) ≡ FinVec→SList w
   permute𝔖 zero _ _ = refl
   permute𝔖 (suc n) = permute
@@ -294,7 +326,10 @@ module _ {A : Type ℓ} where
   Vec//𝔖→SList : Vec//𝔖 A → SList A
   Vec//𝔖→SList (m , q) = rec is-groupoid (permuteCocycle m) q
 
-  -- the identity word
+  private
+    module _ (a b c : A) where
+      _ : Vec//𝔖→SList (3 , [ vec3 a b c ]) ≡ a :: b :: c :: nil
+      _ = refl
 
   permRel-nil² : {n : ℕ} (w : FinVec A (suc n))
     → permRel {suc n} Sn.nil w ∙ᵛ[ w ] permRel {suc n} Sn.nil w ≡ permRel {suc n} Sn.nil w
