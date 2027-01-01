@@ -65,7 +65,8 @@ mikan-stable)
 	prover_version=${mikan_rev:0:7}
 	;;
 mikan-nightly)
-	mikan_rev=$(curl -fsSL https://codeberg.org/api/v1/repos/1lab/mikan/branches/main | jq -r .commit.id)
+	# codeberg api rejects curl
+	mikan_rev=$(git ls-remote https://codeberg.org/1lab/mikan refs/heads/main | cut -f1)
 	[[ $mikan_rev =~ ^[0-9a-f]{40}$ ]] || {
 		echo "error: could not resolve mikan main" >&2; exit 1
 	}
