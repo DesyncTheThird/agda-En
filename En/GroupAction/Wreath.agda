@@ -69,22 +69,24 @@ module Positions {G : Group ℓ} {X : Type ℓ'} (φ : X ↶ G) {A : Type ℓ''}
   _∙ᵛ[_]_ : {u v : X → A} → Rel u v → (w : X → A) → Rel v w → Rel u w
   _∙ᵛ[_]_ {u} {v} r w s = isTransRel u v w r s
 
-  Pos : (X → A) → A → Type (ℓ-max ℓ' ℓ'')
-  Pos w a = Σ[ z ∈ X ] a ≡ w z
+  infix 4 _∋_
+
+  _∋_ : (X → A) → A → Type (ℓ-max ℓ' ℓ'')
+  w ∋ a = Σ[ z ∈ X ] a ≡ w z
 
   move : (w : X → A) {a : A} {y z : X} (p : a ≡ w y) (e : y ≡ z)
-    → Path (Pos w a) (y , p) (z , p ∙ ap w e)
+    → Path (w ∋ a) (y , p) (z , p ∙ ap w e)
   move w p e = ΣPathP (e , ∙-fill₀₁₂₀ p (ap w e))
 
-  at : {v : X → A} (w : X → A) → Rel v w → (y : X) → Pos w (v y)
+  at : {v : X → A} (w : X → A) → Rel v w → (y : X) → w ∋ v y
   at w (g , H) y = y ◂ g , funExt⁻ H y
 
   infixr 25 _◃_
 
-  _◃_ : {w : X → A} {a b : A} → a ≡ b → Pos w b → Pos w a
+  _◃_ : {w : X → A} {a b : A} → a ≡ b → w ∋ b → w ∋ a
   p ◃ (z , q) = z , p ∙ q
 
-  act : {v : X → A} (w : X → A) → Rel v w → {a : A} → Pos v a → Pos w a
+  act : {v : X → A} (w : X → A) → Rel v w → {a : A} → v ∋ a → w ∋ a
   act w r (z , p) = p ◃ at w r z
 
   at-∙ : (u v w : X → A) (r : Rel u v) (s : Rel v w) (y : X)

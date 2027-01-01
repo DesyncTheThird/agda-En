@@ -17,6 +17,61 @@ eq//-idem : {A : Type ℓA} {R : A → A → Type ℓR} {Rt : BinaryRelation.isT
   (r : R a a) → Rt a a a r r ≡ r → eq// {Rt = Rt} r ≡ refl
 eq//-idem {Rt = Rt} r h = □-uniq₁ (comp// r r □∙₂⬭ ap eq// h) (⬭refl₀₁₁₀ (eq// {Rt = Rt} r))
 
+module _ {A : Type ℓA} {R : A → A → Type ℓR} {Rt : BinaryRelation.isTrans R} where
+
+  private
+    infixr 30 _∙ʳ_
+
+    _∙ʳ_ : {a b c : A} → R a b → R b c → R a c
+    _∙ʳ_ {a} {b} {c} = Rt a b c
+
+    eq//-∙ : {a b c : A} (r : R a b) (s : R b c) → eq// {Rt = Rt} r ∙ eq// s ≡ eq// (r ∙ʳ s)
+    eq//-∙ r s = △₀₁₂₀→△∙ (comp// r s)
+
+  eq//-□ : {a b c d : A} {r : R a b} {s : R b d} {r' : R a c} {s' : R c d}
+    → r ∙ʳ s ≡ r' ∙ʳ s' → Square (eq// {Rt = Rt} r) (eq// s') (eq// r') (eq// s)
+  eq//-□ {r = r} {s} {r'} {s'} h =
+    compPath→Square
+      (eq// r' ∙ eq// s'
+        ≡⟨ eq//-∙ r' s' ⟩
+      eq// (r' ∙ʳ s')
+        ≡⟨ ap eq// (sym h) ⟩
+      eq// (r ∙ʳ s)
+        ≡⟨ sym (eq//-∙ r s) ⟩
+      eq// r ∙ eq// s
+        ∎)
+
+  eq//-inv : {a b : A} {r : R a b} {s : R b a} {e : R a a}
+    → r ∙ʳ s ≡ e → e ∙ʳ e ≡ e → eq// {Rt = Rt} r ≡ sym (eq// s)
+  eq//-inv {r = r} {s} {e} h idem =
+    compPath≡refl→≡sym
+      (eq// r ∙ eq// s
+        ≡⟨ eq//-∙ r s ⟩
+      eq// (r ∙ʳ s)
+        ≡⟨ ap eq// h ⟩
+      eq// e
+        ≡⟨ eq//-idem e idem ⟩
+      refl
+        ∎)
+
+  eq//-⬡ : {a b c d e f : A} {p : R a b} {q : R b c} {r : R c d} {s : R e d} {t : R f e} {u : R a f}
+    → p ∙ʳ q ∙ʳ r ≡ u ∙ʳ t ∙ʳ s
+    → Hexagon (eq// {Rt = Rt} p) (eq// q) (eq// r) (eq// s) (eq// t) (eq// u)
+  eq//-⬡ {p = p} {q} {r} {s} {t} {u} h =
+    ⬡∙→⬡
+      (eq// p ∙ eq// q ∙ eq// r
+        ≡⟨ ap (eq// p ∙_) (eq//-∙ q r) ⟩
+      eq// p ∙ eq// (q ∙ʳ r)
+        ≡⟨ eq//-∙ p (q ∙ʳ r) ⟩
+      eq// (p ∙ʳ q ∙ʳ r)
+        ≡⟨ ap eq// h ⟩
+      eq// (u ∙ʳ t ∙ʳ s)
+        ≡⟨ sym (eq//-∙ u (t ∙ʳ s)) ⟩
+      eq// u ∙ eq// (t ∙ʳ s)
+        ≡⟨ ap (eq// u ∙_) (sym (eq//-∙ t s)) ⟩
+      eq// u ∙ eq// t ∙ eq// s
+        ∎)
+
 -- effectivity of groupoid quotients
 
 module KernelPair {A : Type ℓA} {B : Type ℓB} {R : A → A → Type ℓR}
