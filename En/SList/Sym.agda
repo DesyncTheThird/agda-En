@@ -1,438 +1,467 @@
 module En.SList.Sym where
 
 open import En.Prelude hiding ( _·_ )
-open FN hiding ( fzero ; fsuc )
+open FN hiding ( fzero ; fsuc ; FinVec )
 open FS using ( fzero ; fsuc )
 import Cubical.Data.Sum as ⊎
 import Cubical.Data.Empty as ⊥
-open import Cubical.HITs.GroupoidQuotients as GQ using ( _//_ ; [_] ; squash// )
+open import Cubical.HITs.GroupoidQuotients as GQ using ( _//_ ; [_] ; eq// ; comp// ; squash// )
+open import Cubical.Algebra.Group
 open import Cubical.Algebra.Group.Morphisms
-open import Cubical.Algebra.Group.Properties using ( module GroupTheory )
 open import En.SList.Base
 open import En.Sn.Base hiding ( nil ; _::_ ; [_] )
 open import En.Sn.Properties
+open import Cubical.Algebra.Group.MorphismProperties using ( makeIsGroupHom )
+import En.Sn.Base as Sn
 open import En.Sn.Permutation
+open import En.Sn.Presentation using ( ↑ ; ↑Hom )
 open import En.GroupAction.Base
+open import En.YB.Base
+open import En.YB.Properties
+open import En.YB.Free
+
+-- vectors as functions on positions
+
+FinVec : Type ℓ → ℕ → Type ℓ
+FinVec A m = FS.Fin m → A
 
 -- vectors up to the coxeter groups acting on positions
 
 Vec//𝔖 : Type ℓ → Type ℓ
 Vec//𝔖 A = Σ[ m ∈ ℕ ] A ≀ 𝔖Action m
 
+private
+  module 𝔖 (m : ℕ) = GroupStr (𝔖 m .snd)
+
+  _◂_ : {m : ℕ} → FS.Fin m → ⟨ 𝔖 m ⟩ → FS.Fin m
+  _◂_ {m} = Action._◂_ (𝔖Action m)
+
+-- shift up
+
+↑𝔖Hom : (m : ℕ) → GroupHom (𝔖 m) (𝔖 (suc m))
+↑𝔖Hom zero .fst _ = Sym.nil
+↑𝔖Hom zero .snd = makeIsGroupHom λ _ _ → refl
+↑𝔖Hom (suc n) = ↑Hom
+
+↑𝔖 : (m : ℕ) → ⟨ 𝔖 m ⟩ → ⟨ 𝔖 (suc m) ⟩
+↑𝔖 m = ↑𝔖Hom m .fst
+
+↑↑-comm : {n : ℕ} (σ : Sym n) → 0 Sym.:: ↑ (↑ σ) ≡ ↑ (↑ σ) ++ Sn.[ 0 ]
+↑↑-comm σ = sorry
+
 module _ {A : Type ℓ} where
 
   -- vectors as lists
 
-  FinVec→SList : {n : ℕ} → (FS.Fin n → A) → SList A
+  FinVec→SList : {n : ℕ} → FinVec A n → SList A
   FinVec→SList {zero} v = nil
-  FinVec→SList {suc n} v = v fzero :: FinVec→SList (v ∘ fsuc)
+  FinVec→SList {suc n} v = v 0 :: FinVec→SList (v ∘ fsuc)
 
-  -- relabelling positions
+  -- pointwise equal vectors are equal lists
 
-  relabel : {m : ℕ} {g h : FS.Fin m → FS.Fin m} (v : FS.Fin m → A) → g ≡ h → FinVec→SList (v ∘ g) ≡ FinVec→SList (v ∘ h)
-  relabel v = ap (λ g → FinVec→SList (v ∘ g))
+  FinVec→SList≡ : {m : ℕ} {v w : FinVec A m}
+    → ((x : FS.Fin m) → v x ≡ w x) → FinVec→SList v ≡ FinVec→SList w
+  FinVec→SList≡ H = ap FinVec→SList (funExt H)
 
-  relabel-uniq : {m : ℕ} {g h : FS.Fin m → FS.Fin m} (v : FS.Fin m → A) (e e' : g ≡ h) → relabel v e ≡ relabel v e'
-  relabel-uniq v e e' = ap (relabel v) (isSetΠ (λ _ → FS.isSetFin) _ _ e e')
+  FinVec→SList≡-∙ : {m : ℕ} {u v w : FinVec A m}
+    (H : (x : FS.Fin m) → u x ≡ v x) (H' : (x : FS.Fin m) → v x ≡ w x)
+    → FinVec→SList≡ (λ x → H x ∙ H' x) ≡ FinVec→SList≡ H ∙ FinVec→SList≡ H'
+  FinVec→SList≡-∙ H H' = ap-∙ FinVec→SList (funExt H) (funExt H')
 
   -- generators act by swaps
 
-  swapAt : {n : ℕ} (k : Fin n) (u : FS.Fin (suc n) → A) → FinVec→SList u ≡ FinVec→SList (u ∘ τ {n} k)
+  swapAt : {n : ℕ} (k : Fin n) (u : FinVec A (suc n)) → FinVec→SList u ≡ FinVec→SList (u ∘ τ {n} k)
   swapAt {zero} (_ , ())
-  swapAt {suc n} (zero , _) u = swap (u fzero) (u (fsuc fzero)) (FinVec→SList (u ∘S fsuc ∘S fsuc))
-  swapAt {suc n} (suc k , φ) u = ap (u fzero ::_) (swapAt {n} (k , φ) (u ∘ fsuc))
+  swapAt {suc n} (zero , _) u = swap (u 0) (u 1) (FinVec→SList (u ∘S fsuc ∘S fsuc))
+  swapAt {suc n} (suc k , φ) u = ap (u 0 ::_) (swapAt {n} (k , φ) (u ∘ fsuc))
 
-  swapAt-cancel : {n : ℕ} (k : Fin n) (u : FS.Fin (suc n) → A)
-    → swapAt k u ∙ swapAt k (u ∘ τ k) ≡ sym (relabel u (funExt (τInvol k)))
+  swapAt-cancel : {n : ℕ} (k : Fin n) (u : FinVec A (suc n))
+    → Triangle₀₁₂₀
+        (swapAt k u ∙ swapAt k (u ∘ τ k))
+        (FinVec→SList≡ (λ x → ap u (τInvol k x)))
+        refl
   swapAt-cancel {zero} (_ , ())
-  swapAt-cancel {suc n} (zero , φ) u =
-    swap x y xs ∙ swap y x xs
-      ≡⟨ ap (_∙ swap y x xs) (swap² y x xs) ⟩
-    sym (swap y x xs) ∙ swap y x xs
-      ≡⟨ lCancel (swap y x xs) ⟩
-    sym (relabel u (funExt (τInvol (zero , φ))))
-      ∎
+  swapAt-cancel {suc n} (zero , _) u =
+    △₀₁₂₀→△∙ (□-inv (swap x y xs) refl □∙₁⬭ sym (swap² x y xs))
     where
-      x = u fzero
-      y = u (fsuc fzero)
+      x = u 0
+      y = u 1
       xs = FinVec→SList (u ∘S fsuc ∘S fsuc)
   swapAt-cancel {suc n} (suc k , φ) u =
-    ap (x ::_) (swapAt (k , φ) v) ∙ ap (x ::_) (swapAt (k , φ) (v ∘ τ (k , φ)))
-      ≡⟨ sym (ap-∙ (x ::_) (swapAt (k , φ) v) (swapAt (k , φ) (v ∘ τ (k , φ)))) ⟩
-    ap (x ::_) (swapAt (k , φ) v ∙ swapAt (k , φ) (v ∘ τ (k , φ)))
-      ≡⟨ ap (ap (x ::_)) (swapAt-cancel (k , φ) v) ⟩
-    sym (relabel u (funExt (τInvol (suc k , φ))))
-      ∎
-    where
-      x = u fzero
-      v = u ∘ fsuc
+    □-ap (u 0 ::_) (swapAt-cancel (k , φ) (u ∘ fsuc)) □∙₀⬭
+      ap-∙ (u 0 ::_) (swapAt (k , φ) (u ∘ fsuc)) (swapAt (k , φ) (u ∘ fsuc ∘ τ (k , φ)))
 
-  swapAt-comm : {n : ℕ} (k l : Fin n) (ψ : suc (k .fst) <ᵗ l .fst) (u : FS.Fin (suc n) → A)
-    → swapAt k u ∙ swapAt l (u ∘ τ k)
-    ≡ (swapAt l u ∙ swapAt k (u ∘ τ l)) ∙ sym (relabel u (funExt (τComm k l ψ)))
+  swapAt-comm : {n : ℕ} (k l : Fin n) (ψ : suc (k .fst) <ᵗ l .fst) (u : FinVec A (suc n))
+    → Triangle₀₁₂₀
+        (swapAt k u ∙ swapAt l (u ∘ τ k))
+        (FinVec→SList≡ (λ x → ap u (τComm k l ψ x)))
+        (swapAt l u ∙ swapAt k (u ∘ τ l))
   swapAt-comm {zero} (_ , ())
   swapAt-comm {suc n} (zero , _) (zero , _) ()
   swapAt-comm {suc n} (zero , _) (suc zero , _) ()
   swapAt-comm {suc zero} (zero , _) (suc (suc l) , ()) ψ u
-  swapAt-comm {suc (suc n)} (zero , φ₁) (suc (suc l) , φ₂) ψ u =
-    swap x y xs ∙ ap (λ zs → y :: x :: zs) (swapAt (l , φ₂) v)
-      ≡⟨ homotopyNatural (swap x y) (swapAt (l , φ₂) v) ⟩
-    ap (λ zs → x :: y :: zs) (swapAt (l , φ₂) v) ∙ swap x y ys
-      ≡⟨ rUnit _ ⟩
-    (ap (λ zs → x :: y :: zs) (swapAt (l , φ₂) v) ∙ swap x y ys) ∙ sym (relabel u (funExt c))
-      ≡⟨ ap₂ _∙_ refl (ap sym (relabel-uniq u (funExt c) (funExt (τComm (zero , φ₁) (suc (suc l) , φ₂) ψ)))) ⟩
-    (ap (λ zs → x :: y :: zs) (swapAt (l , φ₂) v) ∙ swap x y ys) ∙ sym (relabel u (funExt (τComm (zero , φ₁) (suc (suc l) , φ₂) ψ)))
-      ∎
-    where
-      x = u fzero
-      y = u (fsuc fzero)
-      v = u ∘S fsuc ∘S fsuc
-      xs = FinVec→SList v
-      ys = FinVec→SList (v ∘ τ (l , φ₂))
-      c : (w : FS.Fin (suc (suc (suc n)))) → τ (zero , φ₁) (τ (suc (suc l) , φ₂) w) ≡ τ (suc (suc l) , φ₂) (τ (zero , φ₁) w)
-      c fzero = refl
-      c (fsuc fzero) = refl
-      c (fsuc (fsuc w)) = refl
+  swapAt-comm {suc (suc n)} (zero , _) (suc (suc l) , φ₂) ψ u =
+    homotopyNatural (swap (u 0) (u 1)) (swapAt (l , φ₂) (u ∘S fsuc ∘S fsuc))
   swapAt-comm {suc n} (suc k , _) (zero , _) ()
-  swapAt-comm {suc n} (suc k , φ₁) (suc l , φ₂) ψ u =
-    ap (x ::_) (swapAt (k , φ₁) v) ∙ ap (x ::_) (swapAt (l , φ₂) (v ∘ τ (k , φ₁)))
-      ≡⟨ sym (ap-∙ (x ::_) (swapAt (k , φ₁) v) (swapAt (l , φ₂) (v ∘ τ (k , φ₁)))) ⟩
-    ap (x ::_) (swapAt (k , φ₁) v ∙ swapAt (l , φ₂) (v ∘ τ (k , φ₁)))
-      ≡⟨ ap (ap (x ::_)) (swapAt-comm (k , φ₁) (l , φ₂) ψ v) ⟩
-    ap (x ::_) ((swapAt (l , φ₂) v ∙ swapAt (k , φ₁) (v ∘ τ (l , φ₂))) ∙ sym (relabel v (funExt (τComm (k , φ₁) (l , φ₂) ψ))))
-      ≡⟨ ap-∙ (x ::_) _ _ ∙ ap₂ _∙_ (ap-∙ (x ::_) _ _) refl ⟩
-    (ap (x ::_) (swapAt (l , φ₂) v) ∙ ap (x ::_) (swapAt (k , φ₁) (v ∘ τ (l , φ₂)))) ∙ sym (relabel u (funExt c))
-      ≡⟨ ap₂ _∙_ refl (ap sym (relabel-uniq u (funExt c) (funExt (τComm (suc k , φ₁) (suc l , φ₂) ψ)))) ⟩
-    (ap (x ::_) (swapAt (l , φ₂) v) ∙ ap (x ::_) (swapAt (k , φ₁) (v ∘ τ (l , φ₂)))) ∙ sym (relabel u (funExt (τComm (suc k , φ₁) (suc l , φ₂) ψ)))
-      ∎
-    where
-      x = u fzero
-      v = u ∘ fsuc
-      c : (w : FS.Fin (suc (suc n))) → τ (suc k , φ₁) (τ (suc l , φ₂) w) ≡ τ (suc l , φ₂) (τ (suc k , φ₁) w)
-      c fzero = refl
-      c (fsuc w) = ap fsuc (τComm (k , φ₁) (l , φ₂) ψ w)
+  swapAt-comm {suc (suc n)} (suc k , φ₁) (suc l , φ₂) ψ u =
+    □-ap (u 0 ::_) (swapAt-comm (k , φ₁) (l , φ₂) ψ (u ∘ fsuc)) □∙₀⬭
+      ap-∙ (u 0 ::_) (swapAt (k , φ₁) (u ∘ fsuc))
+        (swapAt (l , φ₂) (u ∘ fsuc ∘ τ (k , φ₁))) □∙₂⬭
+      ap-∙ (u 0 ::_) (swapAt (l , φ₂) (u ∘ fsuc))
+        (swapAt (k , φ₁) (u ∘ fsuc ∘ τ (l , φ₂)))
 
-  swapAt-braid : {n : ℕ} (k l : Fin n) (δ : suc (k .fst) ≡ l .fst) (u : FS.Fin (suc n) → A)
-    → swapAt l u ∙ swapAt k (u ∘ τ l) ∙ swapAt l (u ∘ τ l ∘ τ k)
-    ≡ (swapAt k u ∙ swapAt l (u ∘ τ k) ∙ swapAt k (u ∘ τ k ∘ τ l)) ∙ sym (relabel u (funExt (τBraid k l δ)))
+  swapAt-braid : {n : ℕ} (k l : Fin n) (δ : suc (k .fst) ≡ l .fst) (u : FinVec A (suc n))
+    → Triangle₀₁₂₀
+        (swapAt l u ∙ swapAt k (u ∘ τ l) ∙ swapAt l (u ∘ τ l ∘ τ k))
+        (FinVec→SList≡ (λ x → ap u (τBraid k l δ x)))
+        (swapAt k u ∙ swapAt l (u ∘ τ k) ∙ swapAt k (u ∘ τ k ∘ τ l))
   swapAt-braid {zero} (_ , ())
   swapAt-braid {suc n} (zero , _) (zero , _) δ = ⊥.rec (snotz δ)
   swapAt-braid {suc n} (zero , _) (suc (suc l) , _) δ = ⊥.rec (znots (injSuc δ))
   swapAt-braid {suc zero} (zero , _) (suc zero , ()) δ u
-  swapAt-braid {suc (suc n)} (zero , φ₁) (suc zero , φ₂) δ u =
-    ap (x ::_) (swap y z xs) ∙ swap x z (y :: xs) ∙ ap (z ::_) (swap x y xs)
-      ≡⟨ sym (⬡→⬡∙ (hexagon (⬡₌ x y z xs) (⬡₁ x y z xs) (⬡₂ x y z xs))) ⟩
-    swap x y (z :: xs) ∙ ap (y ::_) (swap x z xs) ∙ swap y z (x :: xs)
-      ≡⟨ rUnit _ ⟩
-    (swap x y (z :: xs) ∙ ap (y ::_) (swap x z xs) ∙ swap y z (x :: xs)) ∙ sym (relabel u (funExt c))
-      ≡⟨ ap₂ _∙_ refl (ap sym (relabel-uniq u (funExt c) (funExt (τBraid (zero , φ₁) (suc zero , φ₂) δ)))) ⟩
-    (swap x y (z :: xs) ∙ ap (y ::_) (swap x z xs) ∙ swap y z (x :: xs)) ∙ sym (relabel u (funExt (τBraid (zero , φ₁) (suc zero , φ₂) δ)))
-      ∎
-    where
-      x = u fzero
-      y = u (fsuc fzero)
-      z = u (fsuc (fsuc fzero))
-      xs = FinVec→SList (u ∘S fsuc ∘S fsuc ∘S fsuc)
-      c : (w : FS.Fin (suc (suc (suc n)))) → τ (suc zero , φ₂) (τ (zero , φ₁) (τ (suc zero , φ₂) w)) ≡ τ (zero , φ₁) (τ (suc zero , φ₂) (τ (zero , φ₁) w))
-      c fzero = refl
-      c (fsuc fzero) = refl
-      c (fsuc (fsuc fzero)) = refl
-      c (fsuc (fsuc (fsuc w))) = refl
+  swapAt-braid {suc (suc n)} (zero , _) (suc zero , _) δ u =
+    sym (⬡→⬡∙
+      (SList-hexagon (u 0) (u 1) (u 2) (FinVec→SList (u ∘S fsuc ∘S fsuc ∘S fsuc))))
   swapAt-braid {suc n} (suc k , _) (zero , _) δ = ⊥.rec (snotz δ)
   swapAt-braid {suc n} (suc k , φ₁) (suc l , φ₂) δ u =
-    ap (x ::_) (swapAt (l , φ₂) v) ∙ ap (x ::_) (swapAt (k , φ₁) (v ∘ τ (l , φ₂))) ∙ ap (x ::_) (swapAt (l , φ₂) (v ∘ τ (l , φ₂) ∘ τ (k , φ₁)))
-      ≡⟨ sym (ap-∙ (x ::_) _ _ ∙ ap₂ _∙_ refl (ap-∙ (x ::_) _ _)) ⟩
-    ap (x ::_) (swapAt (l , φ₂) v ∙ swapAt (k , φ₁) (v ∘ τ (l , φ₂)) ∙ swapAt (l , φ₂) (v ∘ τ (l , φ₂) ∘ τ (k , φ₁)))
-      ≡⟨ ap (ap (x ::_)) (swapAt-braid (k , φ₁) (l , φ₂) (injSuc δ) v) ⟩
-    ap (x ::_) ((swapAt (k , φ₁) v ∙ swapAt (l , φ₂) (v ∘ τ (k , φ₁)) ∙ swapAt (k , φ₁) (v ∘ τ (k , φ₁) ∘ τ (l , φ₂))) ∙ sym (relabel v (funExt (τBraid (k , φ₁) (l , φ₂) (injSuc δ)))))
-      ≡⟨ ap-∙ (x ::_) _ _ ∙ ap₂ _∙_ (ap-∙ (x ::_) _ _ ∙ ap₂ _∙_ refl (ap-∙ (x ::_) _ _)) refl ⟩
-    (ap (x ::_) (swapAt (k , φ₁) v) ∙ ap (x ::_) (swapAt (l , φ₂) (v ∘ τ (k , φ₁))) ∙ ap (x ::_) (swapAt (k , φ₁) (v ∘ τ (k , φ₁) ∘ τ (l , φ₂)))) ∙ sym (relabel u (funExt c))
-      ≡⟨ ap₂ _∙_ refl (ap sym (relabel-uniq u (funExt c) (funExt (τBraid (suc k , φ₁) (suc l , φ₂) δ)))) ⟩
-    (ap (x ::_) (swapAt (k , φ₁) v) ∙ ap (x ::_) (swapAt (l , φ₂) (v ∘ τ (k , φ₁))) ∙ ap (x ::_) (swapAt (k , φ₁) (v ∘ τ (k , φ₁) ∘ τ (l , φ₂)))) ∙ sym (relabel u (funExt (τBraid (suc k , φ₁) (suc l , φ₂) δ)))
-      ∎
+    □-ap (x ::_) (swapAt-braid (k , φ₁) (l , φ₂) (injSuc δ) (u ∘ fsuc)) □∙₀⬭
+      ap-∙³ (swapAt (l , φ₂) (u ∘ fsuc)) (swapAt (k , φ₁) (u ∘ fsuc ∘ τ (l , φ₂)))
+        (swapAt (l , φ₂) (u ∘ fsuc ∘ τ (l , φ₂) ∘ τ (k , φ₁))) □∙₂⬭
+      ap-∙³ (swapAt (k , φ₁) (u ∘ fsuc)) (swapAt (l , φ₂) (u ∘ fsuc ∘ τ (k , φ₁)))
+        (swapAt (k , φ₁) (u ∘ fsuc ∘ τ (k , φ₁) ∘ τ (l , φ₂)))
     where
-      x = u fzero
-      v = u ∘ fsuc
-      c : (w : FS.Fin (suc (suc n))) → τ (suc l , φ₂) (τ (suc k , φ₁) (τ (suc l , φ₂) w)) ≡ τ (suc k , φ₁) (τ (suc l , φ₂) (τ (suc k , φ₁) w))
-      c fzero = refl
-      c (fsuc w) = ap fsuc (τBraid (k , φ₁) (l , φ₂) (injSuc δ) w)
+      x = u 0
+      ap-∙³ : {a b c d : SList A} (p : a ≡ b) (q : b ≡ c) (r : c ≡ d)
+        → ap (x ::_) (p ∙ q ∙ r) ≡ ap (x ::_) p ∙ ap (x ::_) q ∙ ap (x ::_) r
+      ap-∙³ p q r = ap-∙ (x ::_) p (q ∙ r) ∙ ap (ap (x ::_) p ∙_) (ap-∙ (x ::_) q r)
 
-  -- paths over relabellings, up to a pointwise relabelling
+  -- relabellings are unique
 
-  relabel→PathP : {m : ℕ} {g h : FS.Fin m → FS.Fin m} (v : FS.Fin m → A) (e e' : g ≡ h)
+  reindex : {m : ℕ} {g h : FS.Fin m → FS.Fin m} (v : FinVec A m) (e e' : g ≡ h)
     {x : SList A} {p : x ≡ FinVec→SList (v ∘ g)} {q : x ≡ FinVec→SList (v ∘ h)}
-    → p ≡ q ∙ sym (relabel v e')
-    → PathP (λ i → x ≡ relabel v e i) p q
-  relabel→PathP v e e' {q = q} pq =
-    (pq ∙ ap (λ r → q ∙ sym r) (relabel-uniq v e' e)) ◁ symP (compPath-filler q (sym (relabel v e)))
-
-  PathP→relabel : {m : ℕ} {g h : FS.Fin m → FS.Fin m} (v : FS.Fin m → A) (e e' : g ≡ h)
-    {x : SList A} {p : x ≡ FinVec→SList (v ∘ g)} {q : x ≡ FinVec→SList (v ∘ h)}
-    → PathP (λ i → x ≡ relabel v e i) p q
-    → p ≡ q ∙ sym (relabel v e')
-  PathP→relabel v e e' {q = q} P =
-    PathP→compPathR P ∙ sym (lUnit _) ∙ ap (λ r → q ∙ sym r) (relabel-uniq v e e')
-
-  -- swaps are natural in relabellings
-
-  swapAt-relabel : {n : ℕ} (k : Fin n) {g h : FS.Fin (suc n) → FS.Fin (suc n)} (v : FS.Fin (suc n) → A) (e : g ≡ h)
-    → sym (relabel v e) ∙ swapAt k (v ∘ g) ≡ swapAt k (v ∘ h) ∙ sym (relabel v (ap (_∘ τ k) e))
-  swapAt-relabel k v e = sym (homotopyNatural (λ g → swapAt k (v ∘ g)) (sym e))
+    → Triangle₀₁₂₀ p (λ i → FinVec→SList (v ∘ e i)) q
+    → Triangle₀₁₂₀ p (λ i → FinVec→SList (v ∘ e' i)) q
+  reindex {g = g} {h} v e e' {x} {p} {q} =
+    tpt (λ e → Triangle₀₁₂₀ p (λ i → FinVec→SList (v ∘ e i)) q)
+      (isSetΠ (λ _ → FS.isSetFin) g h e e')
 
   -- words act by paths
 
-  permute : {n : ℕ} (σ : Sym n) (v : FS.Fin (suc n) → A) → FinVec→SList v ≡ FinVec→SList (v ∘ –> (Sym→Aut σ))
-  permute {n} =
-    SymElimSet.elim P
-      (λ v → refl)
-      _::*_
-      cancel*
-      comm*
-      braid*
-      (λ σ → isSetΠ λ v → is-groupoid _ _)
-    where
-      P : Sym n → Type ℓ
-      P σ = (v : FS.Fin (suc n) → A) → FinVec→SList v ≡ FinVec→SList (v ∘ –> (Sym→Aut σ))
+  opaque
+    permute : {n : ℕ} (σ : Sym n) (v : FinVec A (suc n))
+      → FinVec→SList v ≡ FinVec→SList (v ∘ –> (Sym→Aut σ))
+    permute {n} =
+      SymElimSet.elim P (λ v → refl) (λ k {σ} f v → f v ∙ swapAt k (v ∘ –> (Sym→Aut σ)))
+        (λ k {σ} f i v →
+          let w = v ∘ –> (Sym→Aut σ) in
+          reindex v
+            (λ j x → –> (Sym→Aut σ) (τInvol k x j))
+            (λ j → –> (Sym→Aut (cancel k σ j)))
+            (⬭refl₀₁₁₀ (f v) □∙₁□ swapAt-cancel k w □∙₀⬭
+              assoc (f v) (swapAt k w) (swapAt k (w ∘ τ k)) □∙₂⬭
+              sym (rUnit (f v)))
+            i)
+        (λ k l ψ {σ} f i v →
+          let w = v ∘ –> (Sym→Aut σ) in
+          reindex v
+            (λ j x → –> (Sym→Aut σ) (τComm k l ψ x j))
+            (λ j → –> (Sym→Aut (comm k l ψ σ j)))
+            (⬭refl₀₁₁₀ (f v) □∙₁□ swapAt-comm k l ψ w □∙₀⬭
+              assoc (f v) (swapAt k w) (swapAt l (w ∘ τ k)) □∙₂⬭
+              assoc (f v) (swapAt l w) (swapAt k (w ∘ τ l)))
+            i)
+        (λ k l δ {σ} f i v →
+          let w = v ∘ –> (Sym→Aut σ)
+              p₁ = swapAt l w
+              p₂ = swapAt k (w ∘ τ l)
+              p₃ = swapAt l (w ∘ τ l ∘ τ k)
+              q₁ = swapAt k w
+              q₂ = swapAt l (w ∘ τ k)
+              q₃ = swapAt k (w ∘ τ k ∘ τ l)
+          in
+          reindex v
+            (λ j x → –> (Sym→Aut σ) (τBraid k l δ x j))
+            (λ j → –> (Sym→Aut (braid k l δ σ j)))
+            (⬭refl₀₁₁₀ (f v) □∙₁□ swapAt-braid k l δ w □∙₀⬭
+              (assoc (f v) p₁ (p₂ ∙ p₃) ∙ assoc (f v ∙ p₁) p₂ p₃) □∙₂⬭
+              (assoc (f v) q₁ (q₂ ∙ q₃) ∙ assoc (f v ∙ q₁) q₂ q₃))
+            i)
+        (λ σ → isSetΠ λ v → is-groupoid (FinVec→SList v) (FinVec→SList (v ∘ –> (Sym→Aut σ))))
+      where
+        P : Sym n → Type ℓ
+        P σ = (v : FinVec A (suc n)) → FinVec→SList v ≡ FinVec→SList (v ∘ –> (Sym→Aut σ))
 
-      _::*_ : (k : Fin n) {σ : Sym n} → P σ → P (k Sym.:: σ)
-      _::*_ k {σ} f v = f v ∙ swapAt k (v ∘ –> (Sym→Aut σ))
+  permute-nat : {n : ℕ} (σ : Sym n) {v w : FinVec A (suc n)} (H : (x : FS.Fin (suc n)) → v x ≡ w x)
+    → FinVec→SList≡ (H ∘ –> (Sym→Aut σ)) ∙ sym (permute σ w)
+    ≡ sym (permute σ v) ∙ FinVec→SList≡ H
+  permute-nat σ H = sym (homotopyNatural (λ v → sym (permute σ v)) (funExt H))
 
-      cancel* : (k : Fin n) {σ : Sym n} (f : P σ) → PathP (λ i → P (cancel k σ i)) (_::*_ k {k Sym.:: σ} (_::*_ k {σ} f)) f
-      cancel* k {σ} f i v = relabel→PathP v (λ j → –> (Sym→Aut (cancel k σ j))) e' pq i
-        where
-          ρ : FS.Fin (suc n) → FS.Fin (suc n)
-          ρ = –> (Sym→Aut σ)
-          e' : ρ ∘ τ k ∘ τ k ≡ ρ
-          e' = funExt λ x → ap ρ (τInvol k x)
-          pq : (f v ∙ swapAt k (v ∘ ρ)) ∙ swapAt k (v ∘ ρ ∘ τ k) ≡ f v ∙ sym (relabel v e')
-          pq =
-            (f v ∙ swapAt k (v ∘ ρ)) ∙ swapAt k (v ∘ ρ ∘ τ k)
-              ≡⟨ sym (assoc _ _ _) ⟩
-            f v ∙ (swapAt k (v ∘ ρ) ∙ swapAt k (v ∘ ρ ∘ τ k))
-              ≡⟨ ap (f v ∙_) (swapAt-cancel k (v ∘ ρ)) ⟩
-            f v ∙ sym (relabel v e')
-              ∎
+  opaque
+    unfolding permute
+    permute-++ : {n : ℕ} (σ ρ : Sym n) (v : FinVec A (suc n))
+      → Triangle₀₁₂₀
+          (permute (σ ++ ρ) v)
+          (FinVec→SList≡ (λ x → ap v (◂Assoc (𝔖Action (suc n)) x σ ρ)))
+          (permute ρ v ∙ permute σ (v ∘ –> (Sym→Aut ρ)))
+    permute-++ {n} σ ρ v =
+      SymElimProp.elim T
+        (reindex v refl (e Sym.nil) (rUnit (permute ρ v)))
+        (λ k {σ} ih → reindex v (λ i → e σ i ∘ τ k) (e (k Sym.:: σ))
+          (ih □∙₁□ (λ i → swapAt k (v ∘ e σ i)) □∙₂⬭
+            sym (assoc (permute ρ v) (permute σ (v ∘ –> (Sym→Aut ρ)))
+              (swapAt k (v ∘ –> (Sym→Aut ρ) ∘ –> (Sym→Aut σ))))))
+        (λ σ → isOfHLevelPathP' 1
+          (is-groupoid (FinVec→SList v) (FinVec→SList (v ∘ –> (Sym→Aut ρ) ∘ –> (Sym→Aut σ))))
+          (permute (σ ++ ρ) v) (permute ρ v ∙ permute σ (v ∘ –> (Sym→Aut ρ))))
+        σ
+      where
+        e : (σ : Sym n) → –> (Sym→Aut (σ ++ ρ)) ≡ –> (Sym→Aut ρ) ∘ –> (Sym→Aut σ)
+        e σ i x = ◂Assoc (𝔖Action (suc n)) x σ ρ i
 
-      comm* : (k l : Fin n) (ψ : suc (k .fst) <ᵗ l .fst) {σ : Sym n} (f : P σ)
-        → PathP (λ i → P (comm k l ψ σ i))
-            (_::*_ l {k Sym.:: σ} (_::*_ k {σ} f))
-            (_::*_ k {l Sym.:: σ} (_::*_ l {σ} f))
-      comm* k l ψ {σ} f i v = relabel→PathP v (λ j → –> (Sym→Aut (comm k l ψ σ j))) e' pq i
-        where
-          ρ : FS.Fin (suc n) → FS.Fin (suc n)
-          ρ = –> (Sym→Aut σ)
-          e' : ρ ∘ τ k ∘ τ l ≡ ρ ∘ τ l ∘ τ k
-          e' = funExt λ x → ap ρ (τComm k l ψ x)
-          s : FinVec→SList (v ∘ ρ ∘ τ l ∘ τ k) ≡ FinVec→SList (v ∘ ρ ∘ τ k ∘ τ l)
-          s = sym (relabel v e')
-          pq : (f v ∙ swapAt k (v ∘ ρ)) ∙ swapAt l (v ∘ ρ ∘ τ k)
-             ≡ ((f v ∙ swapAt l (v ∘ ρ)) ∙ swapAt k (v ∘ ρ ∘ τ l)) ∙ s
-          pq =
-            (f v ∙ swapAt k (v ∘ ρ)) ∙ swapAt l (v ∘ ρ ∘ τ k)
-              ≡⟨ sym (assoc _ _ _) ⟩
-            f v ∙ (swapAt k (v ∘ ρ) ∙ swapAt l (v ∘ ρ ∘ τ k))
-              ≡⟨ ap (f v ∙_) (swapAt-comm k l ψ (v ∘ ρ)) ⟩
-            f v ∙ ((swapAt l (v ∘ ρ) ∙ swapAt k (v ∘ ρ ∘ τ l)) ∙ s)
-              ≡⟨ assoc _ _ _ ∙ ap (_∙ s) (assoc _ _ _) ⟩
-            ((f v ∙ swapAt l (v ∘ ρ)) ∙ swapAt k (v ∘ ρ ∘ τ l)) ∙ s
-              ∎
-
-      braid* : (k l : Fin n) (δ : suc (k .fst) ≡ l .fst) {σ : Sym n} (f : P σ)
-        → PathP (λ i → P (braid k l δ σ i))
-            (_::*_ l {k Sym.:: l Sym.:: σ} (_::*_ k {l Sym.:: σ} (_::*_ l {σ} f)))
-            (_::*_ k {l Sym.:: k Sym.:: σ} (_::*_ l {k Sym.:: σ} (_::*_ k {σ} f)))
-      braid* k l δ {σ} f i v = relabel→PathP v (λ j → –> (Sym→Aut (braid k l δ σ j))) e' pq i
-        where
-          ρ : FS.Fin (suc n) → FS.Fin (suc n)
-          ρ = –> (Sym→Aut σ)
-          e' : ρ ∘ τ l ∘ τ k ∘ τ l ≡ ρ ∘ τ k ∘ τ l ∘ τ k
-          e' = funExt λ x → ap ρ (τBraid k l δ x)
-          s : FinVec→SList (v ∘ ρ ∘ τ k ∘ τ l ∘ τ k) ≡ FinVec→SList (v ∘ ρ ∘ τ l ∘ τ k ∘ τ l)
-          s = sym (relabel v e')
-          pq : ((f v ∙ swapAt l (v ∘ ρ)) ∙ swapAt k (v ∘ ρ ∘ τ l)) ∙ swapAt l (v ∘ ρ ∘ τ l ∘ τ k)
-             ≡ (((f v ∙ swapAt k (v ∘ ρ)) ∙ swapAt l (v ∘ ρ ∘ τ k)) ∙ swapAt k (v ∘ ρ ∘ τ k ∘ τ l)) ∙ s
-          pq =
-            ((f v ∙ swapAt l (v ∘ ρ)) ∙ swapAt k (v ∘ ρ ∘ τ l)) ∙ swapAt l (v ∘ ρ ∘ τ l ∘ τ k)
-              ≡⟨ sym (assoc _ _ _) ∙ sym (assoc _ _ _) ⟩
-            f v ∙ (swapAt l (v ∘ ρ) ∙ swapAt k (v ∘ ρ ∘ τ l) ∙ swapAt l (v ∘ ρ ∘ τ l ∘ τ k))
-              ≡⟨ ap (f v ∙_) (swapAt-braid k l δ (v ∘ ρ)) ⟩
-            f v ∙ ((swapAt k (v ∘ ρ) ∙ swapAt l (v ∘ ρ ∘ τ k) ∙ swapAt k (v ∘ ρ ∘ τ k ∘ τ l)) ∙ s)
-              ≡⟨ assoc _ _ _ ∙ ap (_∙ s) (assoc _ _ _ ∙ assoc _ _ _) ⟩
-            (((f v ∙ swapAt k (v ∘ ρ)) ∙ swapAt l (v ∘ ρ ∘ τ k)) ∙ swapAt k (v ∘ ρ ∘ τ k ∘ τ l)) ∙ s
-              ∎
-
-  permute-nat : {n : ℕ} (σ : Sym n) {v w : FS.Fin (suc n) → A} (l : v ≡ w)
-    → permute σ v ∙ ap FinVec→SList (ap (_∘ –> (Sym→Aut σ)) l) ≡ ap FinVec→SList l ∙ permute σ w
-  permute-nat σ = homotopyNatural (permute σ)
-
-  permute-++ : {n : ℕ} (σ ρ : Sym n) (v : FS.Fin (suc n) → A)
-    → PathP (λ i → FinVec→SList v ≡ FinVec→SList (v ∘ –> (IsGroupHom.pres· (Sym→AutHom .snd) σ ρ i)))
-        (permute (σ ++ ρ) v) (permute ρ v ∙ permute σ (v ∘ –> (Sym→Aut ρ)))
-  permute-++ {n} σ ρ v = relabel→PathP v (e σ) (e σ) (f σ v)
-    where
-      perm : FS.Fin (suc n) → FS.Fin (suc n)
-      perm = –> (Sym→Aut ρ)
-      e : (σ : Sym n) → –> (Sym→Aut (σ ++ ρ)) ≡ perm ∘ –> (Sym→Aut σ)
-      e σ i = –> (IsGroupHom.pres· (Sym→AutHom .snd) σ ρ i)
-      P : Sym n → Type ℓ
-      P σ = (v : FS.Fin (suc n) → A) → permute (σ ++ ρ) v ≡ (permute ρ v ∙ permute σ (v ∘ perm)) ∙ sym (relabel v (e σ))
-      nil* : P Sym.nil
-      nil* v =
-        permute (Sym.nil ++ ρ) v
-          ≡⟨ rUnit _ ⟩
-        permute ρ v ∙ refl
-          ≡⟨ ap (permute ρ v ∙_) (ap sym (relabel-uniq v refl (e Sym.nil)) ∙ lUnit _) ⟩
-        permute ρ v ∙ (permute Sym.nil (v ∘ perm) ∙ sym (relabel v (e Sym.nil)))
-          ≡⟨ assoc _ _ _ ⟩
-        (permute ρ v ∙ permute Sym.nil (v ∘ perm)) ∙ sym (relabel v (e Sym.nil))
-          ∎
-      _::*_ : (k : Fin n) {σ : Sym n} → P σ → P (k Sym.:: σ)
-      _::*_ k {σ} ih v =
-        permute (σ ++ ρ) v ∙ swapAt k (v ∘ –> (Sym→Aut (σ ++ ρ)))
-          ≡⟨ ap (_∙ swapAt k (v ∘ –> (Sym→Aut (σ ++ ρ)))) (ih v) ⟩
-        ((permute ρ v ∙ permute σ (v ∘ perm)) ∙ s) ∙ swapAt k (v ∘ –> (Sym→Aut (σ ++ ρ)))
-          ≡⟨ sym (assoc _ _ _) ⟩
-        (permute ρ v ∙ permute σ (v ∘ perm)) ∙ (s ∙ swapAt k (v ∘ –> (Sym→Aut (σ ++ ρ))))
-          ≡⟨ ap ((permute ρ v ∙ permute σ (v ∘ perm)) ∙_) (swapAt-relabel k v (e σ)) ⟩
-        (permute ρ v ∙ permute σ (v ∘ perm)) ∙ (w ∙ t)
-          ≡⟨ assoc _ w t ∙ ap (_∙ t) (sym (assoc (permute ρ v) (permute σ (v ∘ perm)) w)) ⟩
-        (permute ρ v ∙ (permute σ (v ∘ perm) ∙ w)) ∙ t
-          ≡⟨ refl ⟩
-        (permute ρ v ∙ permute (k Sym.:: σ) (v ∘ perm)) ∙ t
-          ≡⟨ ap₂ _∙_ refl (ap sym (relabel-uniq v (ap (_∘ τ k) (e σ)) (e (k Sym.:: σ)))) ⟩
-        (permute ρ v ∙ permute (k Sym.:: σ) (v ∘ perm)) ∙ sym (relabel v (e (k Sym.:: σ)))
-          ∎
-        where
-          s : FinVec→SList (v ∘ perm ∘ –> (Sym→Aut σ)) ≡ FinVec→SList (v ∘ –> (Sym→Aut (σ ++ ρ)))
-          s = sym (relabel v (e σ))
-          t : FinVec→SList (v ∘ perm ∘ –> (Sym→Aut σ) ∘ τ k) ≡ FinVec→SList (v ∘ –> (Sym→Aut (σ ++ ρ)) ∘ τ k)
-          t = sym (relabel v (ap (_∘ τ k) (e σ)))
-          w : FinVec→SList (v ∘ perm ∘ –> (Sym→Aut σ)) ≡ FinVec→SList (v ∘ perm ∘ –> (Sym→Aut σ) ∘ τ k)
-          w = swapAt k (v ∘ perm ∘ –> (Sym→Aut σ))
-      f : (σ : Sym n) → P σ
-      f = SymElimProp.elim P nil* _::*_ (λ σ → isPropΠ λ v → is-groupoid _ _ _ _)
+        T : Sym n → Type ℓ
+        T σ =
+          Triangle₀₁₂₀
+            (permute (σ ++ ρ) v)
+            (λ i → FinVec→SList (v ∘ e σ i))
+            (permute ρ v ∙ permute σ (v ∘ –> (Sym→Aut ρ)))
 
   -- vectors up to the coxeter group as lists
 
-  private
-    module A^𝔖 (m : ℕ) = Action (A ^ 𝔖Action m)
-
-  FinVecRel→Path : (m : ℕ) {v w : FS.Fin m → A} → WreathRel (𝔖Action m) A v w → FinVec→SList v ≡ FinVec→SList w
+  FinVecRel→Path : (m : ℕ) {v w : FinVec A m}
+    → WreathRel (𝔖Action m) A v w → FinVec→SList v ≡ FinVec→SList w
   FinVecRel→Path zero _ = refl
-  FinVecRel→Path (suc n) {v} (σ , l) = permute (rev σ) v ∙ ap FinVec→SList l
+  FinVecRel→Path (suc n) {w = w} (σ , H) = FinVec→SList≡ H ∙ sym (permute σ w)
 
-  -- permute respects the associator of the action
-
-  permute-◂Assoc : {n : ℕ} (σ σ' : Sym n) (u : FS.Fin (suc n) → A)
-    → permute (rev (σ ++ σ')) u ∙ ap FinVec→SList (A^𝔖.◂Assoc (suc n) u σ σ')
-    ≡ permute (rev σ) u ∙ permute (rev σ') (u ∘ –> (Sym→Aut (rev σ)))
-  permute-◂Assoc {n} σ σ' u =
-    permute (rev (σ ++ σ')) u ∙ R
-      ≡⟨ ap (_∙ R) (PathP→relabel u (e₁ ∙ e₂) E T) ⟩
-    (P ∙ sym R) ∙ R
-      ≡⟨ sym (assoc P (sym R) R) ∙ ap (P ∙_) (lCancel R) ∙ sym (rUnit P) ⟩
-    P
-      ∎
-    where
-      B : (FS.Fin (suc n) → FS.Fin (suc n)) → Type ℓ
-      B g = FinVec→SList u ≡ FinVec→SList (u ∘ g)
-      q : rev (σ ++ σ') ≡ rev σ' ++ rev σ
-      module SymG = GroupTheory (CoxeterGroup n)
-      q = SymG.invDistr σ σ'
-      e₁ = ap (λ τ → –> (Sym→Aut τ)) q
-      e₂ = ap –> (IsGroupHom.pres· (Sym→AutHom .snd) (rev σ') (rev σ))
-      E = ◂Assoc (FS.Fin (suc n) ^ 𝔖Action (suc n)) (idfun _) σ σ'
-      R = relabel u E
-      P = permute (rev σ) u ∙ permute (rev σ') (u ∘ –> (Sym→Aut (rev σ)))
-      T = compPathP' {B = B} {p = e₁} {q = e₂} (λ i → permute (q i) u) (permute-++ (rev σ') (rev σ) u)
-
-  FinVecRel→Path-comp : (m : ℕ) {u v w : FS.Fin m → A}
+  FinVecRel→Path-comp : (m : ℕ) {u v w : FinVec A m}
     (r : WreathRel (𝔖Action m) A u v) (s : WreathRel (𝔖Action m) A v w)
-    → Square
+    → Triangle₀₁₂₀
         (FinVecRel→Path m {u} {v} r)
-        (FinVecRel→Path m {u} {w} (A^𝔖._∙ᵃ_ m {u} {v} {w} r s))
-        refl
         (FinVecRel→Path m {v} {w} s)
+        (FinVecRel→Path m {u} {w} (isTransWreathRel (𝔖Action m) A u v w r s))
   FinVecRel→Path-comp zero _ _ = refl
-  FinVecRel→Path-comp (suc n) {u} {v} {w} (σ , l) (σ' , l') = compPath→Square (sym (lUnit _) ∙ γ)
+  FinVecRel→Path-comp (suc n) {u} {v} {w} (σ , H) (σ' , H') = △∙→△₀₁₂₀ (sym γ)
     where
-      F : (FS.Fin (suc n) → A) → SList A
-      F = FinVec→SList
-      α = A^𝔖.◂Assoc (suc n) u σ σ'
-      β = ap (_∘ –> (Sym→Aut (rev σ'))) l
-      p₀ = permute (rev (σ ++ σ')) u
-      p₁ = permute (rev σ) u
-      p₂ = permute (rev σ') (u ∘ –> (Sym→Aut (rev σ)))
-      p₃ = permute (rev σ') v
+      L = FinVec→SList≡
+      α = λ (x : FS.Fin (suc n)) → ◂Assoc (𝔖Action (suc n)) x σ σ'
+      w' = w ∘ –> (Sym→Aut σ') ∘ –> (Sym→Aut σ)
+      β = λ (x : FS.Fin (suc n)) → H' (–> (Sym→Aut σ) x)
+      p₁ = permute σ v
+      p₂ = permute σ (w ∘ –> (Sym→Aut σ'))
+      p₃ = permute σ' w
       γ =
-        p₀ ∙ ap F (α ∙ β ∙ l')
-          ≡⟨ ap (p₀ ∙_) (ap-∙ F α (β ∙ l') ∙ ap (ap F α ∙_) (ap-∙ F β l')) ⟩
-        p₀ ∙ ap F α ∙ ap F β ∙ ap F l'
-          ≡⟨ assoc p₀ (ap F α) (ap F β ∙ ap F l') ∙ ap (_∙ (ap F β ∙ ap F l')) (permute-◂Assoc σ σ' u) ⟩
-        (p₁ ∙ p₂) ∙ ap F β ∙ ap F l'
-          ≡⟨ sym (assoc p₁ p₂ (ap F β ∙ ap F l')) ∙ ap (p₁ ∙_) (assoc p₂ (ap F β) (ap F l')) ⟩
-        p₁ ∙ (p₂ ∙ ap F β) ∙ ap F l'
-          ≡⟨ ap (λ z → p₁ ∙ z ∙ ap F l') (permute-nat (rev σ') l) ⟩
-        p₁ ∙ (ap F l ∙ p₃) ∙ ap F l'
-          ≡⟨ ap (p₁ ∙_) (sym (assoc (ap F l) p₃ (ap F l'))) ∙ assoc p₁ (ap F l) (p₃ ∙ ap F l') ⟩
-        (p₁ ∙ ap F l) ∙ p₃ ∙ ap F l'
+        FinVec→SList≡ {w = λ x → w (α x i0)} (λ x → H x ∙ β x ∙ sym (ap w (α x)))
+          ∙ sym (permute (σ ++ σ') w)
+          ≡⟨ (λ i →
+              FinVec→SList≡ {w = λ x → w (α x i)} (λ x → H x ∙ β x ∙ λ j → w (α x (i ∨ ~ j)))
+                ∙ sym (permute-++ σ σ' w i)) ⟩
+        FinVec→SList≡ {w = w'} (λ x → H x ∙ β x ∙ refl) ∙ sym (p₃ ∙ p₂)
+          ≡⟨ ap₂ _∙_
+              (ap (FinVec→SList≡ {w = w'}) (funExt λ x → ap (H x ∙_) (sym (rUnit (β x))))
+                ∙ FinVec→SList≡-∙ {w = w'} H β)
+              (sym-∙ p₃ p₂) ⟩
+        (L H ∙ L β) ∙ sym p₂ ∙ sym p₃
+          ≡⟨ sym (assoc (L H) (L β) (sym p₂ ∙ sym p₃))
+            ∙ ap (L H ∙_)
+                (assoc (L β) (sym p₂) (sym p₃)
+                  ∙ ap (_∙ sym p₃) (permute-nat σ H')
+                  ∙ sym (assoc (sym p₁) (L H') (sym p₃)))
+            ∙ assoc (L H) (sym p₁) (L H' ∙ sym p₃) ⟩
+        (L H ∙ sym p₁) ∙ L H' ∙ sym p₃
           ∎
 
   Vec//𝔖→SList : Vec//𝔖 A → SList A
   Vec//𝔖→SList (m , v) =
-    GQ.rec (A^𝔖.isTransRel m)
+    GQ.rec (isTransWreathRel (𝔖Action m) A)
       is-groupoid
       FinVec→SList
       (FinVecRel→Path m)
       (FinVecRel→Path-comp m)
       v
 
-  consVec : {m : ℕ} → A → (FS.Fin m → A) → FS.Fin (suc m) → A
+  -- permutations as paths
+
+  perm// : {m : ℕ} (σ : ⟨ 𝔖 m ⟩) (w : FinVec A m)
+    → Path (A ≀ 𝔖Action m) [ (λ x → w (x ◂ σ)) ] [ w ]
+  perm// σ w = eq// (σ , λ _ → refl)
+
+  perm//-≡ : {m : ℕ} {σ ρ : ⟨ 𝔖 m ⟩} (p : σ ≡ ρ) (w : FinVec A m)
+    → Triangle₀₂₂₁ (λ i → [ (λ x → w (x ◂ p i)) ]) (perm// ρ w) (perm// σ w)
+  perm//-≡ p w i = perm// (p i) w
+
+  eq//-split : {m : ℕ} {v w : FinVec A m} (σ : ⟨ 𝔖 m ⟩) (H : (x : FS.Fin m) → v x ≡ w (x ◂ σ))
+    → Triangle₀₂₂₁ (λ i → [ (λ x → H x i) ]) (perm// σ w) (eq// (σ , H))
+  eq//-split σ H i = eq// (σ , λ x j → H x (i ∨ j))
+
+  perm//-nil : {n : ℕ} (w : FinVec A (suc n)) → perm// {suc n} Sym.nil w ≡ refl
+  perm//-nil w = sorry
+
+  perm//-· : {m : ℕ} (σ ρ : ⟨ 𝔖 m ⟩) (w : FinVec A m)
+    → Triangle₀₂₂₁ (λ i → [ (λ x → w (◂Assoc (𝔖Action m) x σ ρ i)) ])
+        (perm// σ (λ x → w (x ◂ ρ)) ∙ perm// ρ w) (perm// (𝔖._·_ m σ ρ) w)
+  perm//-· σ ρ w = sorry
+
+  -- cons
+
+  consVec : {m : ℕ} → A → FinVec A m → FinVec A (suc m)
   consVec x v = ⊎.rec (λ _ → x) v
+
+  consVec-η : {m : ℕ} (v : FinVec A (suc m)) → consVec (v 0) (v ∘ fsuc) ≡ v
+  consVec-η v = sorry
+
+  consVec-↑ : {m : ℕ} (x : A) (σ : ⟨ 𝔖 m ⟩) (w : FinVec A m) (y : FS.Fin (suc m))
+    → consVec x (λ z → w (z ◂ σ)) y ≡ consVec x w (y ◂ ↑𝔖 m σ)
+  consVec-↑ x σ w y = sorry
+
+  consRel : {m : ℕ} (x : A) (v w : FinVec A m)
+    → WreathRel (𝔖Action m) A v w → WreathRel (𝔖Action (suc m)) A (consVec x v) (consVec x w)
+  consRel {m} x v w (σ , H) .fst = ↑𝔖 m σ
+  consRel {m} x v w (σ , H) .snd y = sorry
+
+  consRel-∙ : {m : ℕ} (x : A) (u v w : FinVec A m)
+    (r : WreathRel (𝔖Action m) A u v) (s : WreathRel (𝔖Action m) A v w)
+    → consRel x u w (isTransWreathRel (𝔖Action m) A u v w r s)
+    ≡ isTransWreathRel (𝔖Action (suc m)) A (consVec x u) (consVec x v) (consVec x w)
+        (consRel x u v r) (consRel x v w s)
+  consRel-∙ x u v w r s = sorry
 
   consVec//𝔖 : (m : ℕ) → A → A ≀ 𝔖Action m → A ≀ 𝔖Action (suc m)
   consVec//𝔖 m x =
-    GQ.rec (A^𝔖.isTransRel m)
+    GQ.rec (isTransWreathRel (𝔖Action m) A)
       squash//
       (λ v → [ consVec x v ])
-      sorry
-      -- TODO: eq// case of consVec//𝔖
-      --  lifting relabellings along ↑
-      sorry
-      -- TODO: comp// case of consVec//𝔖
-      --  from ↑Hom preserving composition
+      (λ {v} {w} r → eq// (consRel x v w r))
+      (λ {u} {v} {w} r s →
+        comp// {a = consVec x u} {consVec x v} {consVec x w} (consRel x u v r) (consRel x v w s) ▷
+          ap eq// (sym (consRel-∙ x u v w r s)))
+
+  -- cells at a fixed length
+
+  swapRel : {m : ℕ} (x y : A) (v : FinVec A m)
+    → WreathRel (𝔖Action (suc (suc m))) A (consVec x (consVec y v)) (consVec y (consVec x v))
+  swapRel x y v .fst = Sn.[ 0 ]
+  swapRel x y v .snd fzero = refl
+  swapRel x y v .snd (fsuc fzero) = refl
+  swapRel x y v .snd (fsuc (fsuc z)) = refl
+
+  opaque
+    σ// : {m : ℕ} (x y : A) (q : A ≀ 𝔖Action m)
+      → consVec//𝔖 (suc m) x (consVec//𝔖 m y q) ≡ consVec//𝔖 (suc m) y (consVec//𝔖 m x q)
+    σ// {m} x y =
+      GQ.elimSet (isTransWreathRel (𝔖Action m) A)
+        (λ q → squash//
+          (consVec//𝔖 (suc m) x (consVec//𝔖 m y q))
+          (consVec//𝔖 (suc m) y (consVec//𝔖 m x q)))
+        (λ v → eq// (swapRel x y v))
+        (λ r → sorry)
+
+    σ²// : {m : ℕ} (x y : A) (q : A ≀ 𝔖Action m) → σ// y x q ≡ sym (σ// x y q)
+    σ²// {m} x y =
+      GQ.elimProp (isTransWreathRel (𝔖Action m) A)
+        (λ q → squash//
+          (consVec//𝔖 (suc m) y (consVec//𝔖 m x q))
+          (consVec//𝔖 (suc m) x (consVec//𝔖 m y q))
+          (σ// y x q) (sym (σ// x y q)))
+        (λ v → sorry)
+
+    yb// : {m : ℕ} (x y z : A) (q : A ≀ 𝔖Action m)
+      → Hexagon
+          (σ// x y (consVec//𝔖 m z q))
+          (ap (consVec//𝔖 (suc (suc m)) y) (σ// x z q))
+          (σ// y z (consVec//𝔖 m x q))
+          (ap (consVec//𝔖 (suc (suc m)) z) (σ// x y q))
+          (σ// x z (consVec//𝔖 m y q))
+          (ap (consVec//𝔖 (suc (suc m)) x) (σ// y z q))
+    yb// {m} x y z =
+      GQ.elimProp (isTransWreathRel (𝔖Action m) A)
+        (λ _ → isGroupoid→isPropHexagon squash//)
+        (λ v → sorry)
+
+  -- vectors up to the coxeter group are a yang–baxter action
+
+  Vec//𝔖YBAct : YBAct A (Vec//𝔖 A)
+  Vec//𝔖YBAct .YBAct._▸_ x (m , q) = suc m , consVec//𝔖 m x q
+  Vec//𝔖YBAct .YBAct.σ x y (m , q) = ap (suc (suc m) ,_) (σ// x y q)
+  Vec//𝔖YBAct .YBAct.σ² x y (m , q) = ap (ap (suc (suc m) ,_)) (σ²// x y q)
+  Vec//𝔖YBAct .YBAct.yb x y z (m , q) = ⬡-ap (suc (suc (suc m)) ,_) (yb// x y z q)
+  Vec//𝔖YBAct .YBAct.isGpd = isGroupoidΣ (isSet→isGroupoid isSetℕ) λ _ → squash//
+
+  nil// : Vec//𝔖 A
+  nil// = zero , [ (λ ()) ]
+
+  private
+    module V = Free Vec//𝔖YBAct
+    module SL = Free (SListYBAct {A = A})
 
   SList→Vec//𝔖 : SList A → Vec//𝔖 A
-  SList→Vec//𝔖 =
-    SListElim.elim (λ _ → Vec//𝔖 A)
-      (zero , [ (λ ()) ])
-      (λ x o → suc (o .fst) , consVec//𝔖 (o .fst) x (o .snd))
-      sorry
-      -- TODO: swap case of SList→Vec//𝔖
-      --  eq// of the first generator
-      sorry
-      -- TODO: swap² case of SList→Vec//𝔖
-      --  from comp// and cancel
-      sorry
-      -- TODO: ⬡₌ case of SList→Vec//𝔖
-      --  eq// of the reversal 0 1 0
-      sorry
-      -- TODO: ⬡₁ case of SList→Vec//𝔖
-      --  from comp// and braid
-      sorry
-      -- TODO: ⬡₂ case of SList→Vec//𝔖
-      --  from comp// and braid
-      (λ _ → isGroupoidΣ (isSet→isGroupoid isSetℕ) λ _ → squash//)
+  SList→Vec//𝔖 xs = YBAct▸*._▸*_ Vec//𝔖YBAct xs nil//
+
+  -- vectors to lists is a hom
+
+  permute-↑ : {n : ℕ} (x : A) (σ : Sym n) (w : FinVec A (suc n))
+    → Triangle₀₁₂₀
+        (ap (x ::_) (permute σ w))
+        (FinVec→SList≡ (consVec-↑ {suc n} x σ w))
+        (permute (↑𝔖 (suc n) σ) (consVec x w))
+  permute-↑ x σ w = sorry
+
+  Vec//𝔖→SListHom : YBActHom Vec//𝔖YBAct SListYBAct Vec//𝔖→SList
+  Vec//𝔖→SListHom .-▸ x (m , q) =
+    GQ.elimSet (isTransWreathRel (𝔖Action m) A)
+      {B = λ q → Vec//𝔖→SList (suc m , consVec//𝔖 m x q) ≡ x :: Vec//𝔖→SList (m , q)}
+      (λ q → is-groupoid (Vec//𝔖→SList (suc m , consVec//𝔖 m x q)) (x :: Vec//𝔖→SList (m , q)))
+      (λ v → refl)
+      (λ r → sorry)
+      q
+  Vec//𝔖→SListHom .-σ x y (m , q) = sorry
 
   SList→Vec//𝔖→SList : (xs : SList A) → Vec//𝔖→SList (SList→Vec//𝔖 xs) ≡ xs
-  SList→Vec//𝔖→SList = sorry
-    -- TODO: round trip SList→Vec//𝔖→SList
-    --  Vec//𝔖→SList ∘ SList→Vec//𝔖 is the identity; by SListElimSet
+  SList→Vec//𝔖→SList xs i =
+    SL.♭-path
+      {g = Vec//𝔖→SList ∘ SList→Vec//𝔖 , compYBActHom (V.▸*-hom nil//) Vec//𝔖→SListHom}
+      {h = idfun (SList A) , idYBActHom SListYBAct}
+      (λ _ _ → nil) i .fst xs
+
+  -- homs out of vectors are determined at nil
+
+  module _ {ℓ'} {C : Type ℓ'} {C* : YBAct A C} {f g : Vec//𝔖 A → C}
+    (f* : YBActHom Vec//𝔖YBAct C* f) (g* : YBActHom Vec//𝔖YBAct C* g) (fg : f nil// ≡ g nil//) where
+
+    private
+      module C = YBAct C*
+
+    agree : {m : ℕ} (v : FinVec A m) → f (m , [ v ]) ≡ g (m , [ v ])
+    agree {zero} v = sorry
+    agree {suc m} v = sorry
+
+    agree-τ : {n : ℕ} (k : Fin n) (u : FinVec A (suc n))
+      → Square (agree (u ∘ τ k)) (agree u)
+          (λ i → f (suc n , perm// {suc n} Sn.[ k ] u i))
+          (λ i → g (suc n , perm// {suc n} Sn.[ k ] u i))
+    agree-τ k u = sorry
+
+    agree-perm : {n : ℕ} (σ : Sym n) (u : FinVec A (suc n))
+      → Square (agree (u ∘ –> (Sym→Aut σ))) (agree u)
+          (λ i → f (suc n , perm// {suc n} σ u i))
+          (λ i → g (suc n , perm// {suc n} σ u i))
+    agree-perm σ u = sorry
+
+    agree-rel : (m : ℕ) {v w : FinVec A m} (r : WreathRel (𝔖Action m) A v w)
+      → Square (agree v) (agree w) (λ i → f (m , eq// r i)) (λ i → g (m , eq// r i))
+    agree-rel m r = sorry
+
+    Vec//𝔖-hom≡ : (x : Vec//𝔖 A) → f x ≡ g x
+    Vec//𝔖-hom≡ (m , q) =
+      GQ.elimSet (isTransWreathRel (𝔖Action m) A)
+        {B = λ q → f (m , q) ≡ g (m , q)}
+        (λ q → C.isGpd (f (m , q)) (g (m , q)))
+        agree
+        (agree-rel m)
+        q
 
   Vec//𝔖→SList→Vec//𝔖 : (x : Vec//𝔖 A) → SList→Vec//𝔖 (Vec//𝔖→SList x) ≡ x
-  Vec//𝔖→SList→Vec//𝔖 = sorry
-    -- TODO: round trip Vec//𝔖→SList→Vec//𝔖
-    --  SList→Vec//𝔖 ∘ Vec//𝔖→SList is the identity; by GQ.elimSet and SymElimProp
+  Vec//𝔖→SList→Vec//𝔖 =
+    Vec//𝔖-hom≡ (compYBActHom Vec//𝔖→SListHom (V.▸*-hom nil//)) (idYBActHom Vec//𝔖YBAct) refl
 
   SList≃Vec//𝔖 : SList A ≃ Vec//𝔖 A
-  SList≃Vec//𝔖 = isoToEquiv (iso SList→Vec//𝔖 Vec//𝔖→SList Vec//𝔖→SList→Vec//𝔖 SList→Vec//𝔖→SList)
+  SList≃Vec//𝔖 =
+    isoToEquiv (iso SList→Vec//𝔖 Vec//𝔖→SList Vec//𝔖→SList→Vec//𝔖 SList→Vec//𝔖→SList)
