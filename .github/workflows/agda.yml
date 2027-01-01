@@ -120,7 +120,7 @@ jobs:
       - name: Build library
         id: build
         continue-on-error: ${{ !matrix.required }}
-        run: ${{ matrix.prover }} --build-library
+        run: ${{ matrix.prover }} +RTS -A64m -RTS --build-library
 
       # keep cache even if typechecking fails
       - name: Save build
