@@ -15,6 +15,7 @@ open import Cubical.Algebra.Group.MorphismProperties using ( makeIsGroupHom )
 import En.Sn.Base as Sn
 open import En.Sn.Permutation
 open import En.Sn.Presentation using ( ↑ ; ↑Hom )
+open import En.Sn.Stairs using ( !-↑-fzero ; !-↑-fsuc )
 open import En.GroupAction.Base hiding ( ◂Assoc )
 open import En.GroupoidQuotients.Properties using ( eq//-idem )
 open import En.YB.Base
@@ -350,7 +351,15 @@ module _ {A : Type ℓ} where
 
     perm//-· : (σ ρ : ⟨ 𝔖 m ⟩) (w : FinVec A m)
       → Triangle₀₂₂₁ (ap [_] (funExt (▹-· σ ρ w))) (perm// σ (ρ ▹ w) ∙ perm// ρ w) (perm// (σ · ρ) w)
-    perm//-· σ ρ w = sorry
+    perm//-· σ ρ w = □-symᵢ (eq//-split (σ · ρ) (sym ∘ ▹-· σ ρ w)) □∙₂⬭ sym p≡
+      where
+        p≡ =
+          perm// σ (ρ ▹ w) ∙ perm// ρ w
+            ≡⟨ △₀₁₂₀→△∙ (comp// (permRel σ (ρ ▹ w)) (permRel ρ w)) ⟩
+          eq// (permRel σ (ρ ▹ w) ∙ᵛ[ w ] permRel ρ w)
+            ≡⟨ ap eq// (permRel-· σ ρ w) ⟩
+          eq// (σ · ρ , sym ∘ ▹-· σ ρ w)
+            ∎
 
   perm//-nil : {n : ℕ} (w : FinVec A (suc n)) → perm// {suc n} Sym.nil w ≡ refl
   perm//-nil {n} w = eq//-idem {Rt = isTransFinVecRel {suc n}} (permRel {suc n} Sn.nil w) idem
@@ -365,27 +374,29 @@ module _ {A : Type ℓ} where
 
   -- cons
 
-  -- infixr 30 _∷ᵛ_
+  infixr 30 _∷ᵛ_
 
-  -- _∷ᵛ_ : {m : ℕ} → A → FinVec A m → FinVec A (suc m)
-  -- x ∷ᵛ v = ⊎.rec (λ _ → x) v
+  _∷ᵛ_ : {m : ℕ} → A → FinVec A m → FinVec A (suc m)
+  x ∷ᵛ v = ⊎.rec (λ _ → x) v
 
-  -- consVec-η : {m : ℕ} (v : FinVec A (suc m)) → v 0 ∷ᵛ (v ∘ fsuc) ≡ v
-  -- consVec-η v = sorry
+  ∷ᵛ-η : {m : ℕ} (v : FinVec A (suc m)) → v 0 ∷ᵛ (v ∘ fsuc) ≡ v
+  ∷ᵛ-η v = ⊎-η refl refl
 
-  -- consVec-↑ : {m : ℕ} (x : A) (σ : ⟨ 𝔖 m ⟩) (w : FinVec A m) (y : FS.Fin (suc m))
-  --   → (x ∷ᵛ (σ ▹ w)) y ≡ (x ∷ᵛ w) (y ◂ ↑𝔖 m σ)
-  -- consVec-↑ x σ w y = sorry
+  ∷ᵛ-↑ : {m : ℕ} (x : A) (σ : ⟨ 𝔖 m ⟩) (w : FinVec A m) (y : FS.Fin (suc m))
+    → (x ∷ᵛ (σ ▹ w)) y ≡ (↑𝔖 m σ ▹ x ∷ᵛ w) y
+  ∷ᵛ-↑ {zero} x σ w fzero = refl
+  ∷ᵛ-↑ {suc n} x σ w fzero = ap (x ∷ᵛ w) (sym (!-↑-fzero σ))
+  ∷ᵛ-↑ {suc n} x σ w (fsuc y) = ap (x ∷ᵛ w) (sym (!-↑-fsuc σ y))
 
-  -- consRel : {m : ℕ} (x : A) (v w : FinVec A m)
-  --   → FinVecRel v w → FinVecRel {suc m} (x ∷ᵛ v) (x ∷ᵛ w)
-  -- consRel {m} x v w (σ , H) .fst = ↑𝔖 m σ
-  -- consRel {m} x v w (σ , H) .snd y = sorry
+  ∷ᵛ-rel : {m : ℕ} (x : A) (v w : FinVec A m)
+    → FinVecRel v w → FinVecRel {suc m} (x ∷ᵛ v) (x ∷ᵛ w)
+  ∷ᵛ-rel {m} x v w (σ , H) .fst = ↑𝔖 m σ
+  ∷ᵛ-rel {m} x v w (σ , H) .snd y = ap (λ u → (x ∷ᵛ u) y) (funExt H) ∙ ∷ᵛ-↑ x σ w y
 
-  -- consRel-∙ : {m : ℕ} (x : A) (u v w : FinVec A m)
-  --   (r : FinVecRel u v) (s : FinVecRel v w)
-  --   → consRel x u w (r ∙ᵛ[ w ] s) ≡ consRel x u v r ∙ᵛ[ x ∷ᵛ w ] consRel x v w s
-  -- consRel-∙ x u v w r s = sorry
+  ∷ᵛ-rel-∙ : {m : ℕ} (x : A) (u v w : FinVec A m)
+    (r : FinVecRel u v) (s : FinVecRel v w)
+    → ∷ᵛ-rel x u w (r ∙ᵛ[ w ] s) ≡ ∷ᵛ-rel x u v r ∙ᵛ[ x ∷ᵛ w ] ∷ᵛ-rel x v w s
+  ∷ᵛ-rel-∙ x u v w r s = {!!}
 
   -- infixr 30 _∷//_
 
@@ -394,10 +405,10 @@ module _ {A : Type ℓ} where
   --   GQ.rec (isTransFinVecRel {m})
   --     squash//
   --     (λ v → [ x ∷ᵛ v ])
-  --     (λ {v} {w} r → eq// (consRel x v w r))
+  --     (λ {v} {w} r → eq// (∷ᵛ-rel x v w r))
   --     (λ {u} {v} {w} r s →
-  --       comp// {a = x ∷ᵛ u} {x ∷ᵛ v} {x ∷ᵛ w} (consRel x u v r) (consRel x v w s) ▷
-  --         ap eq// (sym (consRel-∙ x u v w r s)))
+  --       comp// {a = x ∷ᵛ u} {x ∷ᵛ v} {x ∷ᵛ w} (∷ᵛ-rel x u v r) (∷ᵛ-rel x v w s) ▷
+  --         ap eq// (sym (∷ᵛ-rel-∙ x u v w r s)))
 
   -- -- cells at a fixed length
 
@@ -463,7 +474,7 @@ module _ {A : Type ℓ} where
   -- permute-↑ : {n : ℕ} (x : A) (σ : Sym n) (w : FinVec A (suc n))
   --   → Triangle₀₁₂₀
   --       (ap (x ::_) (permute σ w))
-  --       (FinVec→SList≡ (consVec-↑ {suc n} x σ w))
+  --       (FinVec→SList≡ (∷ᵛ-↑ {suc n} x σ w))
   --       (permute (↑𝔖 (suc n) σ) (x ∷ᵛ w))
   -- permute-↑ x σ w = sorry
 
