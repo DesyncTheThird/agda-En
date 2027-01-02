@@ -767,3 +767,65 @@ module _ {A : Type ℓ} where
       sxzyv = swapRel x z yv
       z∷sxyv = ∷ᵛ-rel z xyv yxv sxyv
 
+  opaque
+    σ// : {m : ℕ} (x y : A) (q : A ≀ 𝔖Action m)
+      → x ∷// y ∷// q ≡ y ∷// x ∷// q
+    σ// {m} x y =
+      GQ.elimSet (isTransFinVecRel {m})
+        (λ q → squash// (x ∷// y ∷// q) (y ∷// x ∷// q))
+        (λ v → eq// (swapRel x y v))
+        (λ {v} {w} r → eq//-□ (swapRel-nat x y v w r))
+
+    σ²// : {m : ℕ} (x y : A) (q : A ≀ 𝔖Action m) → σ// y x q ≡ sym (σ// x y q)
+    σ²// {m} x y =
+      GQ.elimProp (isTransFinVecRel {m})
+        (λ q → squash//
+          (y ∷// x ∷// q)
+          (x ∷// y ∷// q)
+          (σ// y x q) (sym (σ// x y q)))
+        (λ v → eq//-inv (swapRel² x y v) (permRel-nil² (y ∷ᵛ x ∷ᵛ v)))
+
+    yb// : {m : ℕ} (x y z : A) (q : A ≀ 𝔖Action m)
+      → Hexagon
+          (σ// x y (z ∷// q))
+          (ap (y ∷//_) (σ// x z q))
+          (σ// y z (x ∷// q))
+          (ap (z ∷//_) (σ// x y q))
+          (σ// x z (y ∷// q))
+          (ap (x ∷//_) (σ// y z q))
+    yb// {m} x y z =
+      GQ.elimProp (isTransFinVecRel {m})
+        (λ _ → isGroupoid→isPropHexagon squash//)
+        (λ v → eq//-⬡ (swapRel-yb x y z v))
+
+  -- vectors up to the coxeter group are a yang–baxter action
+
+  module _ where
+
+    open YBAct
+
+    Vec//𝔖YBAct : YBAct A (Vec//𝔖 A)
+    Vec//𝔖YBAct ._▸_ x (m , q) = suc m , x ∷// q
+    Vec//𝔖YBAct .σ x y (m , q) = ap (suc (suc m) ,_) (σ// x y q)
+    Vec//𝔖YBAct .σ² x y (m , q) = ap (ap (suc (suc m) ,_)) (σ²// x y q)
+    Vec//𝔖YBAct .yb x y z (m , q) = ⬡-ap (suc (suc (suc m)) ,_) (yb// x y z q)
+    Vec//𝔖YBAct .isGpd = isGroupoidΣ (isSet→isGroupoid isSetℕ) λ _ → squash//
+
+  nil// : Vec//𝔖 A
+  nil// = zero , [ (λ ()) ]
+
+  private
+    module V = Free Vec//𝔖YBAct
+    module SL = Free (SListYBAct {A = A})
+
+  SList→Vec//𝔖 : SList A → Vec//𝔖 A
+  SList→Vec//𝔖 xs = YBAct▸*._▸*_ Vec//𝔖YBAct xs nil//
+
+  private
+    module _ (a b : A) where
+      _ : SList→Vec//𝔖 (a :: b :: nil) ≡ (2 , [ a ∷ᵛ b ∷ᵛ (λ ()) ])
+      _ = refl
+
+      _ : Vec//𝔖→SList (SList→Vec//𝔖 (a :: b :: nil)) ≡ a :: b :: nil
+      _ = refl
+
