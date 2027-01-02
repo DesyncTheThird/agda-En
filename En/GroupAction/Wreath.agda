@@ -124,6 +124,38 @@ module Positions {G : Group ℓ} {X : Type ℓ'} (φ : X ↶ G) {A : Type ℓ''}
     (p ◃ (z ◂[ v ] r)) ◂ᵛ[ w ] s
       ∎
 
+  -- some notation: t walks along r to t'
+  record Walk {u : X → A} (w : X → A) {a : A} (t : u ∋ a) (r : Rel u w) (t' : w ∋ a) : Type (ℓ-max ℓ' ℓ'') where
+    constructor walk
+    field
+      path : t ◂ᵛ[ w ] r ≡ t'
+
+  open Walk public
+
+  infix 0 _⋈_
+  infix 1 walk[_]_
+  infixr 2 walk-step walk-end
+
+  walk[_]_ : {u : X → A} (w : X → A) {a : A} {t : u ∋ a} {r : Rel u w} {t' : w ∋ a}
+    → Walk w t r t' → Walk w t r t'
+  walk[ w ] W = W
+
+  walk-end : {u w : X → A} {a : A} (t : u ∋ a) (r : Rel u w) (t' : w ∋ a)
+    → t ◂ᵛ[ w ] r ≡ t' → Walk w t r t'
+  walk-end t r t' e = walk e
+
+  walk-step : {u v w : X → A} {a : A} (t : u ∋ a) (r : Rel u v) {s : Rel v w} {t' : v ∋ a} {t'' : w ∋ a}
+    → Walk w t' s t'' → t ◂ᵛ[ v ] r ≡ t' → Walk w t (r ∙ᵛ[ w ] s) t''
+  walk-step {u} {v} {w} t r {s} W e .path = ◂ᵛ[]-∙ u v w r s t ∙ ap (_◂ᵛ[ w ] s) e ∙ W .path
+
+  syntax walk-end t r t' e = t ◂⟨ r ∣ e ⟩∎ t'
+  syntax walk-step t r W e = t ◂⟨ r ∣ e ⟩ W
+
+  -- two walks to the same position
+  _⋈_ : {u w : X → A} {a : A} {t : u ∋ a} {r s : Rel u w} {t' : w ∋ a}
+    → Walk w t r t' → Walk w t s t' → t ◂ᵛ[ w ] r ≡ t ◂ᵛ[ w ] s
+  W ⋈ W' = W .path ∙ sym (W' .path)
+
   -- we need X to be a set
   ◂[]-ext : isSet X → {v : X → A} (w : X → A) (r s : Rel v w)
     → r .fst ≡ s .fst → ((y : X) → y ◂[ w ] r ≡ y ◂[ w ] s) → r ≡ s

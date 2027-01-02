@@ -404,6 +404,12 @@ module _ {A : Type ℓ} where
     → there x v t ◂ᵛ[ x ∷ᵛ w ] ∷ᵛ-rel x v w r ≡ there x w (t ◂ᵛ[ w ] r)
   ◂ᵛ[]-there {m} x v w r (z , p) = ap (_◃_ {suc m} {x ∷ᵛ w} p) (◂[]-there x v w r z)
 
+  -- a walk under a cons
+  under : {m : ℕ} (x : A) {v w : FinVec A m} {r : FinVecRel v w} {a : A} {t : v ∋ a} {t' : w ∋ a}
+    → Walk w t r t' → there x v t ◂ᵛ[ x ∷ᵛ w ] ∷ᵛ-rel x v w r ≡ there x w t'
+  under x {v} {w} {r} {t = t} W = ◂ᵛ[]-there x v w r t ∙ ap (there x w) (W .path)
+
+
   ∷ᵛ-rel-∙ : {m : ℕ} (x : A) (u v w : FinVec A m) (r : FinVecRel u v) (s : FinVecRel v w)
     → ∷ᵛ-rel x u w (r ∙ᵛ[ w ] s) ≡ ∷ᵛ-rel x u v r ∙ᵛ[ x ∷ᵛ w ] ∷ᵛ-rel x v w s
   ∷ᵛ-rel-∙ {m} x u v w r s =
@@ -463,4 +469,301 @@ module _ {A : Type ℓ} where
   ∷ᵛ²-rel : {m : ℕ} (x y : A) (v w : FinVec A m)
     → FinVecRel v w → FinVecRel {suc (suc m)} (x ∷ᵛ y ∷ᵛ v) (x ∷ᵛ y ∷ᵛ w)
   ∷ᵛ²-rel x y v w r = ∷ᵛ-rel x (y ∷ᵛ v) (y ∷ᵛ w) (∷ᵛ-rel y v w r)
+
+  swapRel : {m : ℕ} (x y : A) (v : FinVec A m)
+    → FinVecRel {suc (suc m)} (x ∷ᵛ y ∷ᵛ v) (y ∷ᵛ x ∷ᵛ v)
+  swapRel x y v .fst = Sn.[ 0 ]
+  swapRel x y v .snd =
+    funExt λ
+      { fzero → refl
+      ; (fsuc fzero) → refl
+      ; (fsuc (fsuc z)) → refl
+      }
+
+  private
+    module _ (a b : A) {m : ℕ} (v : FinVec A m) where
+      _ : swapRel a b v .fst ≡ Sn.[ 0 ]
+      _ = refl
+
+      _ : 0 ◂[ b ∷ᵛ a ∷ᵛ v ] swapRel a b v ≡ there b (a ∷ᵛ v) (here a v)
+      _ = refl
+
+      _ : 1 ◂[ b ∷ᵛ a ∷ᵛ v ] swapRel a b v ≡ here b (a ∷ᵛ v)
+      _ = refl
+
+  -- swapping on positions
+
+  -- exchange on first 2 positions
+  swap∋ : {m : ℕ} (x y : A) (v : FinVec A m) {a : A} → x ∷ᵛ y ∷ᵛ v ∋ a → y ∷ᵛ x ∷ᵛ v ∋ a
+  swap∋ x y v (fzero , p) = fsuc fzero , p
+  swap∋ x y v (fsuc fzero , p) = fzero , p
+  swap∋ x y v (fsuc (fsuc z) , p) = fsuc (fsuc z) , p
+
+  swapRel-◂ᵛ[] : {m : ℕ} (x y : A) (v : FinVec A m) {a : A} (t : x ∷ᵛ y ∷ᵛ v ∋ a)
+    → t ◂ᵛ[ y ∷ᵛ x ∷ᵛ v ] swapRel x y v ≡ swap∋ x y v t
+  swapRel-◂ᵛ[] x y v (fzero , p) = ΣPathP (refl , sym (rUnit p))
+  swapRel-◂ᵛ[] x y v (fsuc fzero , p) = ΣPathP (refl , sym (rUnit p))
+  swapRel-◂ᵛ[] x y v (fsuc (fsuc z) , p) = ΣPathP (refl , sym (rUnit p))
+
+  infixr 2 swap-step
+  infix 3 swap-end
+
+  swap-step : {m : ℕ} (x y : A) (v : FinVec A m) {w : FinVec A (suc (suc m))} {a : A} (t : x ∷ᵛ y ∷ᵛ v ∋ a)
+    → {s : FinVecRel (y ∷ᵛ x ∷ᵛ v) w} {t' : w ∋ a}
+    → Walk w (swap∋ x y v t) s t' → Walk w t (swapRel x y v ∙ᵛ[ w ] s) t'
+  swap-step x y v t W = walk-step t (swapRel x y v) W (swapRel-◂ᵛ[] x y v t)
+
+  swap-end : {m : ℕ} (x y : A) (v : FinVec A m) {a : A} (t : x ∷ᵛ y ∷ᵛ v ∋ a)
+    → Walk (y ∷ᵛ x ∷ᵛ v) t (swapRel x y v) (swap∋ x y v t)
+  swap-end x y v t = walk (swapRel-◂ᵛ[] x y v t)
+
+  syntax swap-step x y v t W = t ⇄⟨ x ∣ y ∣ v ⟩ W
+  syntax swap-end x y v t = t ⇄⟨ x ∣ y ∣ v ⟩∎
+
+  swapRel-nat : {m : ℕ} (x y : A) (v w : FinVec A m) (r : FinVecRel v w)
+    → swapRel x y v ∙ᵛ[ y ∷ᵛ x ∷ᵛ w ] ∷ᵛ²-rel y x v w r
+    ≡ ∷ᵛ²-rel x y v w r ∙ᵛ[ y ∷ᵛ x ∷ᵛ w ] swapRel x y w
+  swapRel-nat {m} x y v w r =
+    ◂ᵛ[]-ext FS.isSetFin yxw (sxyv ∙ᵛ[ yxw ] y∷x∷r) (x∷y∷r ∙ᵛ[ yxw ] sxyw) (↑𝔖²-comm m (r .fst)) λ
+      { fzero →
+          walk[ yxw ]
+            here x yv
+              ⇄⟨ x ∣ y ∣ v ⟩
+            there y xv (here x v)
+              ◂⟨ y∷x∷r ∣ under y (walk[ xw ]
+                    here x v
+                      ◂⟨ x∷r ∣ ◂ᵛ[]-here x v w r ⟩∎
+                    here x w) ⟩∎
+            there y xw (here x w)
+          ⋈
+          walk[ yxw ]
+            here x yv
+              ◂⟨ x∷y∷r ∣ ◂ᵛ[]-here x yv yw y∷r ⟩
+            here x yw
+              ⇄⟨ x ∣ y ∣ w ⟩∎
+      ; (fsuc fzero) →
+          walk[ yxw ]
+            there x yv (here y v)
+              ⇄⟨ x ∣ y ∣ v ⟩
+            here y xv
+              ◂⟨ y∷x∷r ∣ ◂ᵛ[]-here y xv xw x∷r ⟩∎
+            here y xw
+          ⋈
+          walk[ yxw ]
+            there x yv (here y v)
+              ◂⟨ x∷y∷r ∣ under x (walk[ yw ]
+                    here y v
+                      ◂⟨ y∷r ∣ ◂ᵛ[]-here y v w r ⟩∎
+                    here y w) ⟩
+            there x yw (here y w)
+              ⇄⟨ x ∣ y ∣ w ⟩∎
+      ; (fsuc (fsuc z)) →
+          walk[ yxw ]
+            there x yv (there y v (z , refl))
+              ⇄⟨ x ∣ y ∣ v ⟩
+            there y xv (there x v (z , refl))
+              ◂⟨ y∷x∷r ∣ under y (walk[ xw ]
+                    there x v (z , refl)
+                      ◂⟨ x∷r ∣ ◂ᵛ[]-there x v w r (z , refl) ⟩∎
+                    there x w ((z , refl) ◂ᵛ[ w ] r)) ⟩∎
+            there y xw (there x w ((z , refl) ◂ᵛ[ w ] r))
+          ⋈
+          walk[ yxw ]
+            there x yv (there y v (z , refl))
+              ◂⟨ x∷y∷r ∣ under x (walk[ yw ]
+                    there y v (z , refl)
+                      ◂⟨ y∷r ∣ ◂ᵛ[]-there y v w r (z , refl) ⟩∎
+                    there y w ((z , refl) ◂ᵛ[ w ] r)) ⟩
+            there x yw (there y w ((z , refl) ◂ᵛ[ w ] r))
+              ⇄⟨ x ∣ y ∣ w ⟩∎
+      }
+    where
+      xv = x ∷ᵛ v
+      xw = x ∷ᵛ w
+      yv = y ∷ᵛ v
+      yw = y ∷ᵛ w
+      xyv = x ∷ᵛ y ∷ᵛ v
+      xyw = x ∷ᵛ y ∷ᵛ w
+      yxv = y ∷ᵛ x ∷ᵛ v
+      yxw = y ∷ᵛ x ∷ᵛ w
+
+      sxyv = swapRel x y v
+      sxyw = swapRel x y w
+      x∷r = ∷ᵛ-rel x v w r
+      y∷r = ∷ᵛ-rel y v w r
+      x∷y∷r = ∷ᵛ-rel x yv yw y∷r
+      y∷x∷r = ∷ᵛ-rel y xv xw x∷r
+
+  swapRel² : {m : ℕ} (x y : A) (v : FinVec A m)
+    → swapRel y x v ∙ᵛ[ y ∷ᵛ x ∷ᵛ v ] swapRel x y v ≡ permRel {suc (suc m)} Sn.nil (y ∷ᵛ x ∷ᵛ v)
+  swapRel² {m} x y v =
+    ◂ᵛ[]-ext FS.isSetFin yxv (syxv ∙ᵛ[ yxv ] sxyv) idr (cancel 0 Sn.nil) λ
+      { fzero →
+          walk[ yxv ]
+            here y xv
+              ⇄⟨ y ∣ x ∣ v ⟩
+            there x yv (here y v)
+              ⇄⟨ x ∣ y ∣ v ⟩∎
+          ⋈
+          walk[ yxv ]
+            here y xv
+              ◂⟨ idr ∣ ◂ᵛ[]-pt yxv idr fzero ⟩∎
+            here y xv
+      ; (fsuc fzero) →
+          walk[ yxv ]
+            there y xv (here x v)
+              ⇄⟨ y ∣ x ∣ v ⟩
+            here x yv
+              ⇄⟨ x ∣ y ∣ v ⟩∎
+          ⋈
+          walk[ yxv ]
+            there y xv (here x v)
+              ◂⟨ idr ∣ ◂ᵛ[]-pt yxv idr (fsuc fzero) ⟩∎
+            there y xv (here x v)
+      ; (fsuc (fsuc z)) →
+          walk[ yxv ]
+            there y xv (there x v (z , refl))
+              ⇄⟨ y ∣ x ∣ v ⟩
+            there x yv (there y v (z , refl))
+              ⇄⟨ x ∣ y ∣ v ⟩∎
+          ⋈
+          walk[ yxv ]
+            there y xv (there x v (z , refl))
+              ◂⟨ idr ∣ ◂ᵛ[]-pt yxv idr (fsuc (fsuc z)) ⟩∎
+            there y xv (there x v (z , refl))
+      }
+    where
+      xv = x ∷ᵛ v
+      yv = y ∷ᵛ v
+      xyv = x ∷ᵛ y ∷ᵛ v
+      yxv = y ∷ᵛ x ∷ᵛ v
+
+      sxyv = swapRel x y v
+      syxv = swapRel y x v
+      idr = permRel {suc (suc m)} Sn.nil yxv
+
+  swapRel-yb : {m : ℕ} (x y z : A) (v : FinVec A m)
+    → swapRel x y (z ∷ᵛ v)
+        ∙ᵛ[ z ∷ᵛ y ∷ᵛ x ∷ᵛ v ] ∷ᵛ-rel y (x ∷ᵛ z ∷ᵛ v) (z ∷ᵛ x ∷ᵛ v) (swapRel x z v)
+        ∙ᵛ[ z ∷ᵛ y ∷ᵛ x ∷ᵛ v ] swapRel y z (x ∷ᵛ v)
+    ≡ ∷ᵛ-rel x (y ∷ᵛ z ∷ᵛ v) (z ∷ᵛ y ∷ᵛ v) (swapRel y z v)
+        ∙ᵛ[ z ∷ᵛ y ∷ᵛ x ∷ᵛ v ] swapRel x z (y ∷ᵛ v)
+        ∙ᵛ[ z ∷ᵛ y ∷ᵛ x ∷ᵛ v ] ∷ᵛ-rel z (x ∷ᵛ y ∷ᵛ v) (y ∷ᵛ x ∷ᵛ v) (swapRel x y v)
+  swapRel-yb {m} x y z v =
+    ◂ᵛ[]-ext FS.isSetFin zyxv (sxyzv ∙ᵛ[ zyxv ] y∷sxzv ∙ᵛ[ zyxv ] syzxv)
+      (x∷syzv ∙ᵛ[ zyxv ] sxzyv ∙ᵛ[ zyxv ] z∷sxyv)
+      (sym (braid 0 1 refl Sn.nil)) λ
+      { fzero →
+          walk[ zyxv ]
+            here x yzv
+              ⇄⟨ x ∣ y ∣ zv ⟩
+            there y xzv (here x zv)
+              ◂⟨ y∷sxzv ∣ under y (walk[ zxv ]
+                    here x zv
+                      ⇄⟨ x ∣ z ∣ v ⟩∎) ⟩
+            there y zxv (there z xv (here x v))
+              ⇄⟨ y ∣ z ∣ xv ⟩∎
+          ⋈
+          walk[ zyxv ]
+            here x yzv
+              ◂⟨ x∷syzv ∣ ◂ᵛ[]-here x yzv zyv syzv ⟩
+            here x zyv
+              ⇄⟨ x ∣ z ∣ yv ⟩
+            there z xyv (here x yv)
+              ◂⟨ z∷sxyv ∣ under z (walk[ yxv ]
+                    here x yv
+                      ⇄⟨ x ∣ y ∣ v ⟩∎) ⟩∎
+            there z yxv (there y xv (here x v))
+      ; (fsuc fzero) →
+          walk[ zyxv ]
+            there x yzv (here y zv)
+              ⇄⟨ x ∣ y ∣ zv ⟩
+            here y xzv
+              ◂⟨ y∷sxzv ∣ ◂ᵛ[]-here y xzv zxv sxzv ⟩
+            here y zxv
+              ⇄⟨ y ∣ z ∣ xv ⟩∎
+          ⋈
+          walk[ zyxv ]
+            there x yzv (here y zv)
+              ◂⟨ x∷syzv ∣ under x (walk[ zyv ]
+                    here y zv
+                      ⇄⟨ y ∣ z ∣ v ⟩∎) ⟩
+            there x zyv (there z yv (here y v))
+              ⇄⟨ x ∣ z ∣ yv ⟩
+            there z xyv (there x yv (here y v))
+              ◂⟨ z∷sxyv ∣ under z (walk[ yxv ]
+                    there x yv (here y v)
+                      ⇄⟨ x ∣ y ∣ v ⟩∎) ⟩∎
+            there z yxv (here y xv)
+      ; (fsuc (fsuc fzero)) →
+          walk[ zyxv ]
+            there x yzv (there y zv (here z v))
+              ⇄⟨ x ∣ y ∣ zv ⟩
+            there y xzv (there x zv (here z v))
+              ◂⟨ y∷sxzv ∣ under y (walk[ zxv ]
+                    there x zv (here z v)
+                      ⇄⟨ x ∣ z ∣ v ⟩∎) ⟩
+            there y zxv (here z xv)
+              ⇄⟨ y ∣ z ∣ xv ⟩∎
+          ⋈
+          walk[ zyxv ]
+            there x yzv (there y zv (here z v))
+              ◂⟨ x∷syzv ∣ under x (walk[ zyv ]
+                    there y zv (here z v)
+                      ⇄⟨ y ∣ z ∣ v ⟩∎) ⟩
+            there x zyv (here z yv)
+              ⇄⟨ x ∣ z ∣ yv ⟩
+            here z xyv
+              ◂⟨ z∷sxyv ∣ ◂ᵛ[]-here z xyv yxv sxyv ⟩∎
+            here z yxv
+      ; (fsuc (fsuc (fsuc o))) →
+          walk[ zyxv ]
+            there x yzv (there y zv (there z v (o , refl)))
+              ⇄⟨ x ∣ y ∣ zv ⟩
+            there y xzv (there x zv (there z v (o , refl)))
+              ◂⟨ y∷sxzv ∣ under y (walk[ zxv ]
+                    there x zv (there z v (o , refl))
+                      ⇄⟨ x ∣ z ∣ v ⟩∎) ⟩
+            there y zxv (there z xv (there x v (o , refl)))
+              ⇄⟨ y ∣ z ∣ xv ⟩∎
+          ⋈
+          walk[ zyxv ]
+            there x yzv (there y zv (there z v (o , refl)))
+              ◂⟨ x∷syzv ∣ under x (walk[ zyv ]
+                    there y zv (there z v (o , refl))
+                      ⇄⟨ y ∣ z ∣ v ⟩∎) ⟩
+            there x zyv (there z yv (there y v (o , refl)))
+              ⇄⟨ x ∣ z ∣ yv ⟩
+            there z xyv (there x yv (there y v (o , refl)))
+              ◂⟨ z∷sxyv ∣ under z (walk[ yxv ]
+                    there x yv (there y v (o , refl))
+                      ⇄⟨ x ∣ y ∣ v ⟩∎) ⟩∎
+            there z yxv (there y xv (there x v (o , refl)))
+      }
+    where
+      xv = x ∷ᵛ v
+      yv = y ∷ᵛ v
+      zv = z ∷ᵛ v
+      xyv = x ∷ᵛ y ∷ᵛ v
+      xzv = x ∷ᵛ z ∷ᵛ v
+      yxv = y ∷ᵛ x ∷ᵛ v
+      yzv = y ∷ᵛ z ∷ᵛ v
+      zxv = z ∷ᵛ x ∷ᵛ v
+      zyv = z ∷ᵛ y ∷ᵛ v
+      xyzv = x ∷ᵛ y ∷ᵛ z ∷ᵛ v
+      xzyv = x ∷ᵛ z ∷ᵛ y ∷ᵛ v
+      yxzv = y ∷ᵛ x ∷ᵛ z ∷ᵛ v
+      yzxv = y ∷ᵛ z ∷ᵛ x ∷ᵛ v
+      zxyv = z ∷ᵛ x ∷ᵛ y ∷ᵛ v
+      zyxv = z ∷ᵛ y ∷ᵛ x ∷ᵛ v
+
+      sxyv = swapRel x y v
+      sxzv = swapRel x z v
+      syzv = swapRel y z v
+      sxyzv = swapRel x y zv
+      y∷sxzv = ∷ᵛ-rel y xzv zxv sxzv
+      syzxv = swapRel y z xv
+      x∷syzv = ∷ᵛ-rel x yzv zyv syzv
+      sxzyv = swapRel x z yv
+      z∷sxyv = ∷ᵛ-rel z xyv yxv sxyv
 
