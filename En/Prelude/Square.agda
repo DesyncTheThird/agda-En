@@ -12,6 +12,24 @@ compPath≡refl→≡sym : {a b : A} {p : a ≡ b} {q : b ≡ a}
 compPath≡refl→≡sym {p = p} {q} B =
   rUnit p ∙ ap (p ∙_) (sym (rCancel q)) ∙ assoc p q (sym q) ∙ ap (_∙ sym q) B ∙ sym (lUnit (sym q))
 
+refl∙refl∙ : {a b : A} (p : a ≡ b) → refl ∙ refl ∙ p ≡ p
+refl∙refl∙ p =
+  refl ∙ refl ∙ p
+    ≡⟨ sym (lUnit (refl ∙ p)) ⟩
+  refl ∙ p
+    ≡⟨ sym (lUnit p) ⟩
+  p
+    ∎
+
+∙refl∙refl : {a b : A} (p : a ≡ b) → p ∙ refl ∙ refl ≡ p
+∙refl∙refl p =
+  p ∙ refl ∙ refl
+    ≡⟨ ap (p ∙_) (sym (rUnit refl)) ⟩
+  p ∙ refl
+    ≡⟨ sym (rUnit p) ⟩
+  p
+    ∎
+
 
 module _ {a b c d : A} {p : a ≡ b} {q : b ≡ c} {r : d ≡ c} {s : a ≡ d} where
 
@@ -119,6 +137,11 @@ module _ where
 □-ap : ∀ {ℓ'} {B : Type ℓ'} {a b c d : A} {p : a ≡ b} {q : b ≡ c} {r : d ≡ c} {s : a ≡ d}
   (f : A → B) → Square p r s q → Square (ap f p) (ap f r) (ap f s) (ap f q)
 □-ap f S i j = f (S i j)
+
+□-funExt : ∀ {ℓ'} {B : Type ℓ'} {a b c d : B → A}
+  {p : (x : B) → a x ≡ b x} {q : (x : B) → b x ≡ c x} {r : (x : B) → d x ≡ c x} {s : (x : B) → a x ≡ d x}
+  → ((x : B) → Square (p x) (r x) (s x) (q x)) → Square (funExt p) (funExt r) (funExt s) (funExt q)
+□-funExt S i j x = S x i j
 
 □-ap₂ : ∀ {ℓ' ℓ''} {B : Type ℓ'} {C : Type ℓ''}
   {a b c d : A} {p : a ≡ b} {q : b ≡ c} {r : d ≡ c} {s : a ≡ d}

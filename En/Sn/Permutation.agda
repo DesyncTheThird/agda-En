@@ -13,7 +13,7 @@ open import Cubical.Algebra.Group.Instances.Unit
 open import Cubical.Algebra.SymmetricGroup
 open import En.BAut.Base
 open import En.GroupPresentation
-open import En.GroupAction.Base
+open import En.GroupAction.Right.Base
 open import En.Sn.Base
 open import En.Sn.Properties
 open import En.Sn.Presentation
@@ -103,4 +103,4 @@ Sym→Aut = Sym→AutHom .fst
 -- permutation actions on points
 
 𝔖Action : (m : ℕ) → FS.Fin m ↶ 𝔖 m
-𝔖Action m = ↺Fin m ↾ 𝔖→AutHom m
+𝔖Action m = ↺Fin m ↾ʳ 𝔖→AutHom m

@@ -1,6 +1,8 @@
 module En.HigherGroup.Properties where
 
 open import En.Prelude
+open import Cubical.Functions.Embedding
+open import Cubical.Functions.Surjection
 open import Cubical.Homotopy.Loopspace
 open import Cubical.Algebra.Group
 open import Cubical.Algebra.Group.Morphisms
@@ -12,6 +14,7 @@ open import En.HigherGroup.Base
 open import Cubical.HITs.EilenbergMacLane1 as EM
 open import Cubical.Homotopy.EilenbergMacLane.Properties as EM
 open import Cubical.HITs.Truncation as T
+open import Cubical.HITs.PropositionalTruncation as PT
 
 -- change of group
 
@@ -22,6 +25,16 @@ ActionType≃ e X = Σ-cong-equiv-fst e
 ≀-cong : {A : Type ℓ'''} {B : Type ℓ} {B' : Type ℓ'} (e : B ≃ B') (X : B' → Type ℓ'')
   → A ≀ (X ∘ –> e) ≃ A ≀ X
 ≀-cong e X = Σ-cong-equiv-fst e
+
+isEquivAp→isEquiv : {X : Type ℓ} {Y : Type ℓ'} (x₀ : X) (f : X → Y)
+  → ((x : X) → ∥ x₀ ≡ x ∥₁) → ((y : Y) → ∥ f x₀ ≡ y ∥₁)
+  → isEquiv (ap {x = x₀} {y = x₀} f) → isEquiv f
+isEquivAp→isEquiv x₀ f conX conY isEquivAp =
+  isEmbedding×isSurjection→isEquiv (isEmbeddingf , λ y → PT.map (x₀ ,_) (conY y))
+  where
+    isEmbeddingf : isEmbedding f
+    isEmbeddingf x y =
+      PT.rec2 (isPropIsEquiv _) (λ p q → subst2 (λ x y → isEquiv (ap {x = x} {y = y} f)) p q isEquivAp) (conX x) (conX y)
 
 -- abstract groups from concrete
 

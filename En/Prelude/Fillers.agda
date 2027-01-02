@@ -62,15 +62,32 @@ module _ {a b c : A} where
                ; (j = i0) → q (i ∧ k) })
              (p (i ∨ ~ j))
 
-  -- c₂ ═════════════ c₂
-  -- ↑  ────────────  ↑
-  -- q                p (b₁) q
-  -- │       ┌──────  │
-  -- │       │        │
-  -- b₁ ────p⁻¹─────→ a₀
+  --       c₂ ══════ c₂
+  --       ↑         ↑
+  -- p ∙ q │  ₀₂₂₁   q
+  --       │         │
+  --       a₀ ──p──→ b₁
   --
-  ∙-fill₀₂₂₁ : (p : a ≡ b) (q : b ≡ c) → Triangle₀₂₂₁ (sym p) (p ∙ q) q
-  ∙-fill₀₂₂₁ = compPath-filler'
+  ∙-fill₀₂₂₁ : (p : a ≡ b) (q : b ≡ c) → Triangle₀₂₂₁ p q (p ∙ q)
+  ∙-fill₀₂₂₁ p q i j = compPath-filler' p q (~ i) j
+
+  -- c₂ ════════ c₂
+  -- ↑           ↑
+  -- q   ₁₂₂₀    │ p ∙ q
+  -- │           │
+  -- b₁ ──p⁻¹──→ a₀
+  --
+  ∙-fill₁₂₂₀ : (p : a ≡ b) (q : b ≡ c) → Triangle₁₂₂₀ p q (p ∙ q)
+  ∙-fill₁₂₂₀ = compPath-filler'
+
+  --           a₀ ──p───→ b₁
+  --           ↑          ↑
+  -- (p ∙ q)⁻¹ │   ₂₀₁₂   q⁻¹
+  --           │          │
+  --           c₂ ═══════ c₂
+  --
+  ∙-fill₂₀₁₂ : (p : a ≡ b) (q : b ≡ c) → Triangle₂₀₁₂ p q (p ∙ q)
+  ∙-fill₂₀₁₂ p q i j = compPath-filler' p q (~ i) (~ j)
 
   -- a₀ ──p──(b₁)──q──→ c₂
   -- ║    │        │    ↑
@@ -85,6 +102,24 @@ module _ {a b c : A} where
                ; (i = i1) → q (j ∧ k)
                ; (j = i0) → p i })
              (p i)
+
+  -- a₀ ─────p─────→ b₁
+  -- ║       │       ↑
+  -- ║    ┌──┘  ┌──  q⁻¹
+  -- ║    │     │    │
+  -- a₀ ──p──∙──q──→ c₂
+  --
+  ∙-fill₀₀₁₂ : (p : a ≡ b) (q : b ≡ c) → Triangle₀₀₁₂ p q (p ∙ q)
+  ∙-fill₀₀₁₂ p q i j = ∙-fill₀₀₂₁ p q i (~ j)
+
+  -- b₁ ──q──→ c₂
+  -- ↑         ↑
+  -- p  ₀₁₂₀   │ p ∙ q
+  -- │         │
+  -- a₀ ══════ a₀
+  --
+  ∙-fill₀₁₂₀ : (p : a ≡ b) (q : b ≡ c) → Triangle₀₁₂₀ p q (p ∙ q)
+  ∙-fill₀₁₂₀ = compPath-filler
 
   sym-fill₀₁₀₂ : (p : a ≡ b) (q : a ≡ c) → Square p (sym q) q (sym p)
   sym-fill₀₁₀₂ p q i j =

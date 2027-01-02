@@ -1,10 +1,29 @@
 module En.YB.Properties where
 
 open import En.Prelude
-open import En.MG using ( MG*Sq )
+open import En.MG using ( MG*Sq ; MG*Fun*Sq )
+open import En.SMG using ( SMG*Sq ; SMG*Fun*Sq ; SMG*Sq→MG*Sq )
 open import En.SList.Base
 open import En.YB.Base
 open import En.Free
+
+module _ {ℓ ℓ'} {A : Type ℓ} {A* : SMG*Sq A} {B : Type ℓ'} {B* : SMG*Sq B}
+         {f : A → B} (F : MG*Fun*Sq (SMG*Sq→MG*Sq A*) (SMG*Sq→MG*Sq B*) f) where
+  private
+    module A* = SMG*Sq A*
+    module B* = SMG*Sq B*
+    module F = MG*Fun*Sq F
+    open SMG*Fun*Sq
+
+  YBAct+MG→SMG : YBAct A B → SMG*Fun*Sq A* B* f
+  YBAct+MG→SMG α .-𝕀 = F.-𝕀
+  YBAct+MG→SMG α .-⊗ = F.-⊗
+  YBAct+MG→SMG α .-α₌ = F.-α₌
+  YBAct+MG→SMG α .-α₁ = F.-α₁
+  YBAct+MG→SMG α .-α₂ = F.-α₂
+  YBAct+MG→SMG α .-Λ = F.-Λ
+  YBAct+MG→SMG α .-ρ = F.-ρ
+  YBAct+MG→SMG α .-β X Y = sorry
 
 module _ {ℓ ℓ'} {El : Type ℓ} {M* : MG*Sq El} {A : Type ℓ'} (Op : YBOp M* A) where
 

@@ -1,4 +1,4 @@
-module En.GroupAction.Base where
+module En.GroupAction.Right.Base where
 
 open import En.Prelude hiding ( _·_ ; Rel )
 open import En.Prelude.Group
@@ -9,17 +9,23 @@ open import Cubical.Algebra.Group
 open import Cubical.Algebra.Group.Morphisms
 open import Cubical.Algebra.Group.Subgroup
 open import Cubical.Algebra.SymmetricGroup
+open import En.GroupoidQuotients.Properties using ( //-cong )
 
 -- right actions of a group on a type
 
-record Action (G : Group ℓ) (Y : Type ℓ') : Type (ℓ-max ℓ ℓ') where
-  constructor action
+record RightAction (G : Group ℓ) (Y : Type ℓ') : Type (ℓ-max ℓ ℓ') where
+  constructor rightAction
   open GroupNotation G
   infixl 20 _◂_
   field
     _◂_ : Y → ⟨ G ⟩ → Y
     ◂Assoc : (y : Y) (g h : ⟨ G ⟩) → y ◂ (g · h) ≡ (y ◂ g) ◂ h
     ◂Id : (y : Y) → y ◂ 1g ≡ y
+
+    -- triangle and pentagon coherences, but we don't need them
+    -- ◂Assoc y g (h · k) ∙ ◂Assoc (y ◂ g) h k ≡ ap (y ◂_) (·Assoc g h k) ∙ ◂Assoc y (g · h) k ∙ ap (_◂ k) (◂Assoc y g h)
+    -- ◂Assoc y 1g g ∙ ap (_◂ g) (◂Id y) ≡ ap (y ◂_) (·IdL g)
+    -- ◂Assoc y g 1g ∙ ◂Id (y ◂ g) ≡ ap (y ◂_) (·IdR g)
 
   ◂InvR : (y : Y) (g : ⟨ G ⟩) → (y ◂ g) ◂ g ⁻¹ᵍ ≡ y
   ◂InvR y g =
@@ -32,32 +38,43 @@ record Action (G : Group ℓ) (Y : Type ℓ') : Type (ℓ-max ℓ ℓ') where
     y
       ∎∙∙
 
+  ◂InvL : (y : Y) (g : ⟨ G ⟩) → (y ◂ g ⁻¹ᵍ) ◂ g ≡ y
+  ◂InvL y g =
+    (y ◂ g ⁻¹ᵍ) ◂ g
+      ≡⟨ sym (◂Assoc y (g ⁻¹ᵍ) g) ⟩∙∙
+    y ◂ (g ⁻¹ᵍ · g)
+      ≡⟨ ap (y ◂_) (·InvL g) ⟩∙∙
+    y ◂ 1g
+      ≡⟨ ◂Id y ⟩∙∙
+    y
+      ∎∙∙
+
   -- orbit relation
 
   Rel : Y → Y → Type (ℓ-max ℓ ℓ')
   Rel x y = Σ[ g ∈ ⟨ G ⟩ ] x ◂ g ≡ y
 
-  infixr 30 _∙ᵃ_
+  infixr 30 _∙ʳ_
 
-  _∙ᵃ_ : {x y z : Y} → Rel x y → Rel y z → Rel x z
-  _∙ᵃ_ {x} {y} {z} (g , p) (h , q) =
+  _∙ʳ_ : {x y z : Y} → Rel x y → Rel y z → Rel x z
+  _∙ʳ_ {x} {y} {z} (g , p) (h , q) =
     g · h , ◂Assoc x g h ∙ ap (_◂ h) p ∙ q
 
   isTransRel : BinaryRelation.isTrans Rel
-  isTransRel _ _ _ = _∙ᵃ_
+  isTransRel _ _ _ = _∙ʳ_
 
-open Action public using ( ◂Assoc ; ◂Id ; ◂InvR )
+open RightAction public using ( ◂Assoc ; ◂Id ; ◂InvR ; ◂InvL )
 
 infix 20 _↶_
 
 _↶_ : Type ℓ' → Group ℓ → Type (ℓ-max ℓ ℓ')
-Y ↶ G = Action G Y
+Y ↶ G = RightAction G Y
 
 -- canonical action of an automorphism group
 
 module _ (X : hSet ℓ) where
 
-  open Action using ( _◂_ )
+  open RightAction using ( _◂_ )
 
   infix 40 ↺_
 
@@ -73,45 +90,27 @@ module _ (X : hSet ℓ) where
 
 module _ {G : Group ℓ} {H : Group ℓ''} {Y : Type ℓ'} (φ : Y ↶ H) (f : GroupHom G H) where
 
-  open Action using ( _◂_ )
+  open RightAction using ( _◂_ )
   private
-    module φ = Action φ
+    module φ = RightAction φ
     module f = IsGroupHom (f .snd)
 
-  infixl 30 _↾_
+  infixl 30 _↾ʳ_
 
-  _↾_ : Y ↶ G
-  _↾_ ._◂_ y g = y φ.◂ f .fst g
-  _↾_ .◂Assoc y g h = ap (y φ.◂_) (f.pres· g h) ∙ φ.◂Assoc y (f .fst g) (f .fst h)
-  _↾_ .◂Id y = ap (y φ.◂_) f.pres1 ∙ φ.◂Id y
-
--- lift actions to functions
-
-module _ {G : Group ℓ} {X : Type ℓ'} (A : Type ℓ'') (φ : X ↶ G) where
-
-  open GroupNotation G
-  open Action using ( _◂_ )
-  private
-    module φ = Action φ
-
-  infix 30 _^_
-
-  _^_ : (X → A) ↶ G
-  _^_ ._◂_ v g x = v (x φ.◂ g ⁻¹ᵍ)
-  _^_ .◂Assoc v g h = funExt λ x →
-    ap v (ap (x φ.◂_) (invDistr g h) ∙ φ.◂Assoc x (inv h) (inv g))
-  _^_ .◂Id v = funExt λ x →
-    ap v (ap (x φ.◂_) inv1g ∙ φ.◂Id x)
+  _↾ʳ_ : Y ↶ G
+  _↾ʳ_ ._◂_ y g = y φ.◂ f .fst g
+  _↾ʳ_ .◂Assoc y g h = ap (y φ.◂_) (f.pres· g h) ∙ φ.◂Assoc y (f .fst g) (f .fst h)
+  _↾ʳ_ .◂Id y = ap (y φ.◂_) f.pres1 ∙ φ.◂Id y
 
 module _ {G : Group ℓ} {Y : Type ℓ'} (φ : Y ↶ G) where
 
   private
-    module φ = Action φ
+    module φ = RightAction φ
 
   -- action groupoid
 
-  ActionGroupoid : Type (ℓ-max ℓ ℓ')
-  ActionGroupoid = Y // φ.isTransRel
+  RightActionGroupoid : Type (ℓ-max ℓ ℓ')
+  RightActionGroupoid = Y // φ.isTransRel
 
   -- set of orbits
   OrbitSet : Type (ℓ-max ℓ ℓ')
@@ -121,21 +120,21 @@ module _ {G : Group ℓ} {Y : Type ℓ'} (φ : Y ↶ G) where
   isSetOrbitSet = SQ.squash/
 
   -- orbits are truncated action groupoid
-  ∥ActionGroupoid∥₂≃OrbitSet : ∥ ActionGroupoid ∥₂ ≃ OrbitSet
-  ∥ActionGroupoid∥₂≃OrbitSet = isoToEquiv (iso to from to-from from-to)
+  ∥RightActionGroupoid∥₂≃OrbitSet : ∥ RightActionGroupoid ∥₂ ≃ OrbitSet
+  ∥RightActionGroupoid∥₂≃OrbitSet = isoToEquiv (iso to from to-from from-to)
     where
-      to : ∥ ActionGroupoid ∥₂ → OrbitSet
+      to : ∥ RightActionGroupoid ∥₂ → OrbitSet
       to = ST.rec SQ.squash/
         (GQ.rec φ.isTransRel (isSet→isGroupoid SQ.squash/) [_] (SQ.eq/ _ _)
           λ _ _ → isSet→SquareP (λ _ _ → SQ.squash/) _ _ _ _)
 
-      from : OrbitSet → ∥ ActionGroupoid ∥₂
+      from : OrbitSet → ∥ RightActionGroupoid ∥₂
       from = SQ.rec squash₂ (λ y → ∣ GQ.[ y ] ∣₂) λ _ _ r → ap ∣_∣₂ (eq// r)
 
       to-from : (x : OrbitSet) → to (from x) ≡ x
       to-from = SQ.elimProp (λ _ → SQ.squash/ _ _) λ _ → refl
 
-      from-to : (x : ∥ ActionGroupoid ∥₂) → from (to x) ≡ x
+      from-to : (x : ∥ RightActionGroupoid ∥₂) → from (to x) ≡ x
       from-to = ST.elim (λ _ → isProp→isSet (squash₂ _ _))
         (GQ.elimProp φ.isTransRel (λ _ → squash₂ _ _) λ _ → refl)
 
@@ -147,10 +146,16 @@ module _ {G : Group ℓ} {Y : Type ℓ'} (φ : Y ↶ G) where
   Transversal : Y → Type (ℓ-max ℓ ℓ')
   Transversal x₀ = Σ[ c ∈ (Y → ⟨ G ⟩) ] ((y : Y) → x₀ φ.◂ c y ≡ y)
 
+-- semidirect product notation
+infix 25 _⋊_
+
+_⋊_ : (Y : Type ℓ') {G : Group ℓ} → Y ↶ G → Type (ℓ-max ℓ ℓ')
+Y ⋊ φ = RightActionGroupoid φ
+
 -- transversals compose with homomorphisms
 
 compTransversal : {G : Group ℓ} {H : Group ℓ''} {Y : Type ℓ'} (f : GroupHom G H) (φ : Y ↶ H) {x₀ : Y}
-  → Transversal (φ ↾ f) x₀ → Transversal φ x₀
+  → Transversal (φ ↾ʳ f) x₀ → Transversal φ x₀
 compTransversal f φ (c , c-path) = f .fst ∘ c , c-path
 
 -- stabilisers
@@ -158,10 +163,10 @@ compTransversal f φ (c , c-path) = f .fst ∘ c , c-path
 module _ {G : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (φ : X ↶ G) where
 
   open GroupNotation G
-  open Action φ using ( _◂_ )
+  open RightAction φ using ( _◂_ )
   open isSubgroup
   private
-    module φ = Action φ
+    module φ = RightAction φ
 
   Stabiliser : X → Subgroup G
   Stabiliser x .fst g = (x ◂ g ≡ x) , isSetX _ _
@@ -176,18 +181,3 @@ module _ {G : Group ℓ} {X : Type ℓ} (isSetX : isSet X) (φ : X ↶ G) where
     x
       ∎
   Stabiliser x .snd .inv-closed {g} p = sym (ap (_◂ g ⁻¹ᵍ) p) ∙ φ.◂InvR x g
-
--- wreath product groupoids
-
-module _ {G : Group ℓ} {X : Type ℓ'} (φ : X ↶ G) (A : Type ℓ'') where
-
-  WreathRel : (X → A) → (X → A) → Type (ℓ-max ℓ (ℓ-max ℓ' ℓ''))
-  WreathRel = Action.Rel (A ^ φ)
-
-  WreathGroupoid : Type (ℓ-max ℓ (ℓ-max ℓ' ℓ''))
-  WreathGroupoid = ActionGroupoid (A ^ φ)
-
-infix 25 _≀_
-
-_≀_ : {G : Group ℓ} {X : Type ℓ'} (A : Type ℓ'') → X ↶ G → Type (ℓ-max ℓ (ℓ-max ℓ' ℓ''))
-A ≀ φ = WreathGroupoid φ A

@@ -4,7 +4,7 @@ open import En.Prelude
 open import Cubical.Data.Sum using (inl ; inr)
 open import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Algebra.Group.Morphisms
-open import En.GroupAction.Base using ( ◂Assoc )
+open import En.GroupAction.Right.Base using ( ◂Assoc )
 open import En.Sn.Base
 open import En.Sn.Properties
 open import En.Sn.Presentation

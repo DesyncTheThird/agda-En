@@ -7,13 +7,24 @@ open import Cubical.HITs.PropositionalTruncation as PT using ()
 open import En.Bag.Base
 open import En.Bag.Properties
 open import En.PList.Base
+open import Cubical.Algebra.SymmetricGroup using ( FinSymGroup )
 open import En.GroupoidQuotients.Properties
-open import En.GroupAction.Base
+open import En.GroupAction.Right.Base
+open import En.GroupAction.Wreath
+open import En.GroupAction.Container
 
 -- vectors up to automorphisms of their positions
 
 Vec//Aut : Type ℓ → Type ℓ
 Vec//Aut A = Σ[ m ∈ ℕ ] A ≀ ↺Fin m
+
+-- as the extension of a container
+
+AutContainer : ActionContainer ℓ-zero ℓ-zero ℓ-zero
+AutContainer = actionContainer ℕ FS.Fin FinSymGroup ↺Fin
+
+_ : {A : Type ℓ} → Vec//Aut A ≡ ⟦ AutContainer ⟧ A
+_ = refl
 
 module _ {A : Type ℓ} where
 

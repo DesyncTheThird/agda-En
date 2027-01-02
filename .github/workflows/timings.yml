@@ -98,7 +98,7 @@ jobs:
             base=$(git rev-parse "${{ inputs.base }}")
             head=$(git rev-parse "${{ inputs.head }}")
           fi
-          pipx run .github/scripts/timings.py "$base" "$head" --rounds=5 \
+          pipx run .github/scripts/timings.py "$base" "$head" --rounds=5 --jobs=1 \
             --prover=agda="$HOME/toolchain/agda" --prover=mikan="$HOME/toolchain/mikan" \
             --isolate --json=timings.json \
             ${PR_NUMBER:+--pr="$PR_NUMBER"} --summary="$GITHUB_STEP_SUMMARY" \

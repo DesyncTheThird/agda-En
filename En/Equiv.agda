@@ -46,7 +46,7 @@ module Abstract {A : Type ℓ} where
   Vec//Aut→PList ϕ (m , G) =
     [ m ,
       GQ.rec
-        (Action.isTransRel (A ^ ↺Fin m))
+        (isTransWreathRel (↺Fin m) A)
         (isGroupoidΠ (λ _ → ϕ))
         (idfun _)
         (λ r → sorry)

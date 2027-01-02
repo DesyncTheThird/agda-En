@@ -143,6 +143,18 @@ module _ {a b c d : A} {p : a ≡ b} {q : b ≡ c} {r : d ≡ c} {s : a ≡ d} w
   -- _□∙₂□_ {q' = q'} {s' = s'} S T = □-slide (□worm (⬭refl₀₀₁₁ p) (∙-fill₀₀₂₁ q q') (flipSquare T) (∙-fill₀₀₂₁ s s')) S
 
 
+module _ {a b c : A} {p : a ≡ b} {q : b ≡ c} {r : a ≡ c} where
+
+  -- c₂ ══════ c₂       c₂ ════════ c₂
+  -- ↑         ↑        ↑           ↑
+  -- r  ₀₂₂₁   q    ↦   q   ₁₂₂₀    r
+  -- │         │        │           │
+  -- a₀ ──p──→ b₁       b₁ ──p⁻¹──→ a₀
+  --
+  △₀₂₂₁→△₁₂₂₀ : Triangle₀₂₂₁ p q r → Triangle₁₂₂₀ p q r
+  △₀₂₂₁→△₁₂₂₀ T = ∙-fill₁₂₂₀ p q □∙₂⬭ Triangle₀₂₂₁→compPath T
+
+
 module _ {a b c d e : A} {p : a ≡ b} {q : b ≡ c} {r : d ≡ c} {s : e ≡ d} {t : a ≡ e} where
 
   --       b₁ ──v──→ f₅
@@ -648,3 +660,29 @@ opaque
     ➁ = ap (λ - → (sym d ∙ -) ∙ (b ∙ f)) (sym (assoc _ _ _) ∙ ap (a ∙_) (rCancel e) ∙ sym (rUnit a))
     ➂ : (sym d ∙ a) ∙ b ∙ f ≡ sym d ∙ (a ∙ b) ∙ f
     ➂ = sym (assoc (sym d) a (b ∙ f)) ∙ ap (sym d ∙_) (assoc _ _ _)
+
+module _ {ℓ'} {B : Type ℓ'} (f : A → B) {a b c : A} (p : a ≡ b) (q : b ≡ c)
+  {p' : f a ≡ f b} {q' : f b ≡ f c} {r' : f a ≡ f c} where
+
+  --              b₁' ═══════════════════════ c₂'
+  --              ↑  ^                       /↑
+  --              │   ap f q                / │
+  --              │    \        □          /  │
+  --              │     \                 /   │
+  --              │      \               /    │
+  --              │       \             /     │
+  --              │        b₁ ──q'──→ c₂      │
+  --              │        ↑          ↑       │
+  -- ap f (p ∙ q) │   □    p'   □     r'  □   r'
+  --              │        │          │       │
+  --              │        a₀ ═══════ a₀      │
+  --              │       /             \     │
+  --              │      /               \    │
+  --              │     /       □         \   │
+  --              │    /                   \  │
+  --              │   /                     \ │
+  --              │  /                       \│
+  --              a₀' ═══════════════════════ a₀'
+  --
+  ap-∙-△₀₁₂₀ : Bigon (ap f p) p' → Bigon (ap f q) q' → Triangle₀₁₂₀ p' q' r' → Bigon (ap f (p ∙ q)) r'
+  ap-∙-△₀₁₂₀ P Q = □-slide (□worm (□-ap f (∙-fill₀₀₂₁ p q) □∙₃⬭ P) (⬭→⬭₀₁₁₁ Q) (⬭refl₀₀₁₁ r') (⬭refl₀₀₁₁ refl))
