@@ -9,6 +9,7 @@ import En.SMG as S hiding (SMG* ; SMG*Fun)
 import En.MG as M
 open import En.SMG.Free
 open import En.YB.SMG
+open import En.YB.Lift
 open import En.YB.Base hiding ( _▸*_ )
 open import En.YB.Braid using ( module Braid )
 open import En.YB.Properties
@@ -83,26 +84,46 @@ module Univ {ℓ₁ ℓ₂} (A : Type ℓ₁) (B : Type ℓ₂) (B* : S.SMG*Sq B
       ♯-Λ : (X : SList A) → ♯-⊗ nil X ≡ sym (B.Λ (X ♯))
       ♯-Λ X = sym (lUnit _) ∙ sym (rUnit _)
 
+
+    private
+      module Aᴹᴳ = M.MG*Sq (S.SMG*Sq→MG*Sq (SList* A))
+      module Bᴹᴳ = M.MG*Sq (S.SMG*Sq→MG*Sq B*)
+
+    _♯*ᴹᴳ : M.MG*Fun*Sq (S.SMG*Sq→MG*Sq (SList* A)) (S.SMG*Sq→MG*Sq B*) _♯
+    _♯*ᴹᴳ .M.-𝕀 = refl
+    _♯*ᴹᴳ .M.-⊗ = ♯-⊗
+    _♯*ᴹᴳ .M.-α₌ X Y Z = ((X ++ Y) ♯) Bᴹᴳ.⊗ (Z ♯) ≡⟨ sym (_♯*ᴹᴳ .M.-⊗ (X ++ Y) Z) ⟩∙∙
+      (((X ++ Y) ++ Z)) ♯ ≡⟨ ap _♯ (++-α X Y Z) ⟩∙∙
+      (X ++ (Y ++ Z)) ♯ ≡⟨ _♯*ᴹᴳ .M.-⊗ X (Y ++ Z) ⟩∙∙
+      (X ♯) Bᴹᴳ.⊗ ((Y ++ Z) ♯) ∎∙∙
+    _♯*ᴹᴳ .M.-α₁ X Y Z =  ∙∙-fill₅₀₃₄ (sym (_♯*ᴹᴳ .M.-⊗ (X ++ Y) Z)) (ap _♯ (++-α X Y Z)) (sym (_♯*ᴹᴳ .M.-⊗ X (Y ++ Z)))
+    _♯*ᴹᴳ .M.-α₂ X Y Z =
+        SListElimProp.elim
+        (λ X → Square
+               (ap (B._⊗ (Z ♯)) (♯-⊗ X Y))
+               (ap (B._⊗_ (X ♯)) (♯-⊗ Y Z))
+               ((λ i → ♯-⊗ (X ++ Y) Z (~ i)) ∙∙ (λ i → ++-α X Y Z i ♯) ∙∙ ♯-⊗ X (Y ++ Z))
+               (B.α (X ♯) (Y ♯) (Z ♯)))
+         sorry
+         (λ x {xs} P → sorry)
+         (λ _ → isGroupoid→isPropSquare B.is-groupoid)
+         X
+    _♯*ᴹᴳ .M.-Λ X = ♯-Λ X
+    _♯*ᴹᴳ .M.-ρ X =
+      SListElimProp.elim
+        (λ X → Square
+               (♯-⊗ X (SList* A .S.𝕀))
+               (sym (B.ρ (X ♯)))
+               (ap _♯ (SList* A .S.ρ X))
+               (ap (B._⊗_ (X ♯)) (λ _ → SList* A .S.𝕀 ♯)))
+        sorry
+        (λ x {xs} → sorry)
+        (λ _ → isGroupoid→isPropSquare B.is-groupoid)
+        X
+
+
     _♯* : S.SMG*Fun*Sq (SList* A) B* _♯
-    _♯* .S.-𝕀 = refl
-    _♯* .S.-⊗ = ♯-⊗
-    _♯* .S.-α₌ X Y Z =
-      ((X ++ Y) ♯) B.⊗ (Z ♯) ≡⟨ sym (_♯* .S.-⊗ (X ++ Y) Z) ⟩∙∙
-      ((X ++ Y) ++ Z) ♯ ≡⟨ ap _♯ (++-α X Y Z) ⟩∙∙
-      (X ++ (Y ++ Z)) ♯ ≡⟨ _♯* .S.-⊗ X (Y ++ Z) ⟩∙∙
-      (X ♯) B.⊗ ((Y ++ Z) ♯) ∎∙∙
-    _♯* .S.-α₁ X Y Z =
-      ∙∙-fill₅₀₃₄ (sym (_♯* .S.-⊗ (X ++ Y) Z)) (ap _♯ (++-α X Y Z)) (sym (_♯* .S.-⊗ X (Y ++ Z)))
-    _♯* .S.-α₂ = sorry
-      -- TODO: SList ♯ preserves α (-α₂)
-      --  SListElimProp on X, cons from -▸* on cons, ⊗-hom's -▸ = α and B.⬠
-    _♯* .S.-Λ X = ♯-Λ X
-    _♯* .S.-ρ = sorry
-      -- TODO: SList ♯ preserves ρ
-      --  SListElimProp on X, cons from ⊗-hom at 𝕀 and Kelly's Λ/α coherence in B
-    _♯* .S.-β = sorry
-      -- TODO: SList ♯ preserves β
-      --  SListElimProp on X, on generators β is τ (f x) (f y) B.𝕀
+    _♯* = YBAct+MG→SMG _♯*ᴹᴳ (SMGYBAct B* _♯)
 
   _♭ : Σ (SList A → B) (S.SMG*Fun*Sq (SList* A) B*) → (A → B)
   _♭ g = g .fst ∘ [_]
