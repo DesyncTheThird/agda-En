@@ -65,47 +65,84 @@ module Positions {G : Group ℓ} {X : Type ℓ'} (φ : X ↶ G) {A : Type ℓ''}
 
   infixr 30 _∙ᵛ[_]_
 
-  -- w can't be inferred so it's explicit
+  -- composition of relations, w can't be inferred so it's explicit
   _∙ᵛ[_]_ : {u v : X → A} → Rel u v → (w : X → A) → Rel v w → Rel u w
   _∙ᵛ[_]_ {u} {v} r w s = isTransRel u v w r s
 
   infix 4 _∋_
 
+  -- positions of w labelled a
   _∋_ : (X → A) → A → Type (ℓ-max ℓ' ℓ'')
   w ∋ a = Σ[ z ∈ X ] a ≡ w z
 
+  -- moving a position along a path
   move : (w : X → A) {a : A} {y z : X} (p : a ≡ w y) (e : y ≡ z)
     → Path (w ∋ a) (y , p) (z , p ∙ ap w e)
   move w p e = ΣPathP (e , ∙-fill₀₁₂₀ p (ap w e))
 
-  at : {v : X → A} (w : X → A) → Rel v w → (y : X) → w ∋ v y
-  at w (g , H) y = y ◂ g , funExt⁻ H y
+  infixl 20 _◂[_]_ _◂ᵛ[_]_
+
+  -- a relation into w acts on a position
+  _◂[_]_ : {v : X → A} (y : X) (w : X → A) → Rel v w → w ∋ v y
+  y ◂[ w ] (g , H) = y ◂ g , funExt⁻ H y
 
   infixr 25 _◃_
 
+  -- relabelling a position
   _◃_ : {w : X → A} {a b : A} → a ≡ b → w ∋ b → w ∋ a
   p ◃ (z , q) = z , p ∙ q
 
-  act : {v : X → A} (w : X → A) → Rel v w → {a : A} → v ∋ a → w ∋ a
-  act w r (z , p) = p ◃ at w r z
+  -- a relation into w acts on a labelled position
+  _◂ᵛ[_]_ : {v : X → A} {a : A} → v ∋ a → (w : X → A) → Rel v w → w ∋ a
+  (z , p) ◂ᵛ[ w ] r = p ◃ (z ◂[ w ] r)
 
-  at-∙ : (u v w : X → A) (r : Rel u v) (s : Rel v w) (y : X)
-    → at w (r ∙ᵛ[ w ] s) y ≡ act w s (at v r y)
-  at-∙ u v w (g , H) (h , H') y =
-    at w ((g , H) ∙ᵛ[ w ] (h , H')) y
+  ◂[]-∙ : (u v w : X → A) (r : Rel u v) (s : Rel v w) (y : X)
+    → y ◂[ w ] (r ∙ᵛ[ w ] s) ≡ (y ◂[ v ] r) ◂ᵛ[ w ] s
+  ◂[]-∙ u v w (g , H) (h , H') y =
+    y ◂[ w ] ((g , H) ∙ᵛ[ w ] (h , H'))
       ≡⟨ ΣPathP (refl , assoc (funExt⁻ H y) (funExt⁻ H' (y ◂ g)) (ap w (sym (φ.◂Assoc y g h)))) ⟩
     (y ◂ (g · h) , (funExt⁻ H y ∙ funExt⁻ H' (y ◂ g)) ∙ ap w (sym (φ.◂Assoc y g h)))
       ≡⟨ sym (move w (funExt⁻ H y ∙ funExt⁻ H' (y ◂ g)) (sym (φ.◂Assoc y g h))) ⟩
-    act w (h , H') (at v (g , H) y)
+    (y ◂[ v ] (g , H)) ◂ᵛ[ w ] (h , H')
+      ∎
+
+  ◃-◂ᵛ[] : {v : X → A} (w : X → A) (r : Rel v w) {a b : A} (p : a ≡ b) (t : v ∋ b)
+    → (p ◃ t) ◂ᵛ[ w ] r ≡ p ◃ (t ◂ᵛ[ w ] r)
+  ◃-◂ᵛ[] w r p (z , q) = ΣPathP (refl , sym (assoc p q (funExt⁻ (r .snd) z)))
+
+  ◂ᵛ[]-pt : {v : X → A} (w : X → A) (r : Rel v w) (y : X)
+    → (y , refl) ◂ᵛ[ w ] r ≡ y ◂[ w ] r
+  ◂ᵛ[]-pt w r y = ΣPathP (refl , sym (lUnit (funExt⁻ (r .snd) y)))
+
+  ◂ᵛ[]-∙ : (u v w : X → A) (r : Rel u v) (s : Rel v w) {a : A} (t : u ∋ a)
+    → t ◂ᵛ[ w ] (r ∙ᵛ[ w ] s) ≡ (t ◂ᵛ[ v ] r) ◂ᵛ[ w ] s
+  ◂ᵛ[]-∙ u v w r s (z , p) =
+    p ◃ (z ◂[ w ] (r ∙ᵛ[ w ] s))
+      ≡⟨ ap (p ◃_) (◂[]-∙ u v w r s z) ⟩
+    p ◃ ((z ◂[ v ] r) ◂ᵛ[ w ] s)
+      ≡⟨ sym (◃-◂ᵛ[] w s p (z ◂[ v ] r)) ⟩
+    (p ◃ (z ◂[ v ] r)) ◂ᵛ[ w ] s
       ∎
 
   -- we need X to be a set
-  at-ext : isSet X → {v : X → A} (w : X → A) (r s : Rel v w)
-    → r .fst ≡ s .fst → ((y : X) → at w r y ≡ at w s y) → r ≡ s
-  at-ext isSetX w r s ϕ h = ΣPathP (ϕ , □-funExt S)
+  ◂[]-ext : isSet X → {v : X → A} (w : X → A) (r s : Rel v w)
+    → r .fst ≡ s .fst → ((y : X) → y ◂[ w ] r ≡ y ◂[ w ] s) → r ≡ s
+  ◂[]-ext isSetX w r s ϕ h = ΣPathP (ϕ , □-funExt S)
     where
       S : (y : X) → Triangle₀₁₂₀ (funExt⁻ (r .snd) y) (ap w (ap (y ◂_) ϕ)) (funExt⁻ (s .snd) y)
       S y =
-        tpt (λ e → Triangle₀₁₂₀ (funExt⁻ (r .snd) y) (ap w e) (funExt⁻ (s .snd) y))
-          (isSetX (y ◂ r .fst) (y ◂ s .fst) (PathPΣ (h y) .fst) (ap (y ◂_) ϕ))
-          (PathPΣ (h y) .snd)
+        apd snd (h y) □∙₁⬭
+          ap (ap w) (isSetX (y ◂ r .fst) (y ◂ s .fst) (ap fst (h y)) (ap (y ◂_) ϕ))
+
+  ◂ᵛ[]-ext : isSet X → {v : X → A} (w : X → A) (r s : Rel v w)
+    → r .fst ≡ s .fst → ((y : X) → (y , refl) ◂ᵛ[ w ] r ≡ (y , refl) ◂ᵛ[ w ] s) → r ≡ s
+  ◂ᵛ[]-ext isSetX w r s ϕ h =
+    ◂[]-ext isSetX w r s ϕ λ y →
+      y ◂[ w ] r
+        ≡⟨ sym (◂ᵛ[]-pt w r y) ⟩
+      (y , refl) ◂ᵛ[ w ] r
+        ≡⟨ h y ⟩
+      (y , refl) ◂ᵛ[ w ] s
+        ≡⟨ ◂ᵛ[]-pt w s y ⟩
+      y ◂[ w ] s
+        ∎

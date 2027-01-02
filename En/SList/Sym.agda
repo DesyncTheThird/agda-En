@@ -356,8 +356,16 @@ module _ {A : Type ℓ} where
   _∷ᵛ_ : {m : ℕ} → A → FinVec A m → FinVec A (suc m)
   x ∷ᵛ v = ⊎.rec (λ _ → x) v
 
+  private
+    module _ (a b c : A) where
+      _ : FinVec→SList (a ∷ᵛ b ∷ᵛ c ∷ᵛ (λ ())) ≡ a :: b :: c :: nil
+      _ = refl
+
   ∷ᵛ-η : {m : ℕ} (v : FinVec A (suc m)) → v 0 ∷ᵛ (v ∘ fsuc) ≡ v
   ∷ᵛ-η v = ⊎-η refl refl
+
+  ∷ᵛ-η-∷ᵛ : {m : ℕ} (x : A) (w : FinVec A m) → ∷ᵛ-η (x ∷ᵛ w) ≡ refl
+  ∷ᵛ-η-∷ᵛ x w = ap funExt (⊎-ηP refl refl)
 
   ∷ᵛ-↑ : {m : ℕ} (x : A) (σ : ⟨ 𝔖 m ⟩) (w : FinVec A m) (y : FS.Fin (suc m))
     → (x ∷ᵛ (σ ▹ w)) y ≡ (↑𝔖 m σ ▹ x ∷ᵛ w) y
@@ -370,149 +378,89 @@ module _ {A : Type ℓ} where
   ∷ᵛ-rel {m} x v w (σ , H) .fst = ↑𝔖 m σ
   ∷ᵛ-rel {m} x v w (σ , H) .snd = ap (x ∷ᵛ_) H ∙ funExt (∷ᵛ-↑ x σ w)
 
-  ∷ᵛ-rel-∙ : {m : ℕ} (x : A) (u v w : FinVec A m)
-    (r : FinVecRel u v) (s : FinVecRel v w)
+  -- cons on positions
+
+  here : {m : ℕ} (x : A) (w : FinVec A m) → x ∷ᵛ w ∋ x
+  here x w = fzero , refl
+
+  there : {m : ℕ} (x : A) (w : FinVec A m) {a : A} → w ∋ a → x ∷ᵛ w ∋ a
+  there x w (z , p) = fsuc z , p
+
+  ◂[]-here : {m : ℕ} (x : A) (v w : FinVec A m) (r : FinVecRel v w)
+    → fzero ◂[ x ∷ᵛ w ] ∷ᵛ-rel x v w r ≡ here x w
+  ◂[]-here {zero} x v w r = sym (move (x ∷ᵛ w) refl refl)
+  ◂[]-here {suc n} x v w (σ , H) = sym (move (x ∷ᵛ w) refl (sym (!-↑-fzero σ)))
+
+  ◂[]-there : {m : ℕ} (x : A) (v w : FinVec A m) (r : FinVecRel v w) (y : FS.Fin m)
+    → fsuc y ◂[ x ∷ᵛ w ] ∷ᵛ-rel x v w r ≡ there x w (y ◂[ w ] r)
+  ◂[]-there {suc n} x v w (σ , H) y = sym (move (x ∷ᵛ w) (funExt⁻ H y) (sym (!-↑-fsuc σ y)))
+
+  ◂ᵛ[]-here : {m : ℕ} (x : A) (v w : FinVec A m) (r : FinVecRel v w)
+    → here x v ◂ᵛ[ x ∷ᵛ w ] ∷ᵛ-rel x v w r ≡ here x w
+  ◂ᵛ[]-here {m} x v w r =
+    ap (_◃_ {suc m} {x ∷ᵛ w} refl) (◂[]-here x v w r) ∙ sym (move (x ∷ᵛ w) refl refl)
+
+  ◂ᵛ[]-there : {m : ℕ} (x : A) (v w : FinVec A m) (r : FinVecRel v w) {a : A} (t : v ∋ a)
+    → there x v t ◂ᵛ[ x ∷ᵛ w ] ∷ᵛ-rel x v w r ≡ there x w (t ◂ᵛ[ w ] r)
+  ◂ᵛ[]-there {m} x v w r (z , p) = ap (_◃_ {suc m} {x ∷ᵛ w} p) (◂[]-there x v w r z)
+
+  ∷ᵛ-rel-∙ : {m : ℕ} (x : A) (u v w : FinVec A m) (r : FinVecRel u v) (s : FinVecRel v w)
     → ∷ᵛ-rel x u w (r ∙ᵛ[ w ] s) ≡ ∷ᵛ-rel x u v r ∙ᵛ[ x ∷ᵛ w ] ∷ᵛ-rel x v w s
-  ∷ᵛ-rel-∙ x u v w r s = {!!}
+  ∷ᵛ-rel-∙ {m} x u v w r s =
+    ◂[]-ext FS.isSetFin (x ∷ᵛ w) rs∷ (r∷ ∙ᵛ[ x ∷ᵛ w ] s∷) (↑𝔖-· m (r .fst) (s .fst)) λ
+      { fzero →
+          fzero ◂[ x ∷ᵛ w ] rs∷
+            ≡⟨ ◂[]-here x u w (r ∙ᵛ[ w ] s) ⟩
+          here x w
+            ≡⟨ sym (◂ᵛ[]-here x v w s) ⟩
+          here x v ◂ᵛ[ x ∷ᵛ w ] s∷
+            ≡⟨ ap (_◂ᵛ[ x ∷ᵛ w ] s∷) (sym (◂[]-here x u v r)) ⟩
+          (fzero ◂[ x ∷ᵛ v ] r∷) ◂ᵛ[ x ∷ᵛ w ] s∷
+            ≡⟨ sym (◂[]-∙ (x ∷ᵛ u) (x ∷ᵛ v) (x ∷ᵛ w) r∷ s∷ fzero) ⟩
+          fzero ◂[ x ∷ᵛ w ] (r∷ ∙ᵛ[ x ∷ᵛ w ] s∷)
+            ∎
+      ; (fsuc y) →
+          fsuc y ◂[ x ∷ᵛ w ] rs∷
+            ≡⟨ ◂[]-there x u w (r ∙ᵛ[ w ] s) y ⟩
+          there x w (y ◂[ w ] (r ∙ᵛ[ w ] s))
+            ≡⟨ ap (there x w) (◂[]-∙ u v w r s y) ⟩
+          there x w ((y ◂[ v ] r) ◂ᵛ[ w ] s)
+            ≡⟨ sym (◂ᵛ[]-there x v w s (y ◂[ v ] r)) ⟩
+          there x v (y ◂[ v ] r) ◂ᵛ[ x ∷ᵛ w ] s∷
+            ≡⟨ ap (_◂ᵛ[ x ∷ᵛ w ] s∷) (sym (◂[]-there x u v r y)) ⟩
+          (fsuc y ◂[ x ∷ᵛ v ] r∷) ◂ᵛ[ x ∷ᵛ w ] s∷
+            ≡⟨ sym (◂[]-∙ (x ∷ᵛ u) (x ∷ᵛ v) (x ∷ᵛ w) r∷ s∷ (fsuc y)) ⟩
+          fsuc y ◂[ x ∷ᵛ w ] (r∷ ∙ᵛ[ x ∷ᵛ w ] s∷)
+            ∎
+      }
+    where
+      r∷ = ∷ᵛ-rel x u v r
+      s∷ = ∷ᵛ-rel x v w s
+      rs∷ = ∷ᵛ-rel x u w (r ∙ᵛ[ w ] s)
 
-  -- infixr 30 _∷//_
+  eq∷// : {m : ℕ} (x : A) (v w : FinVec A m) → FinVecRel v w
+    → Path (A ≀ 𝔖Action (suc m)) [ x ∷ᵛ v ] [ x ∷ᵛ w ]
+  eq∷// x v w r = eq// (∷ᵛ-rel x v w r)
 
-  -- _∷//_ : {m : ℕ} → A → A ≀ 𝔖Action m → A ≀ 𝔖Action (suc m)
-  -- _∷//_ {m} x =
-  --   GQ.rec (isTransFinVecRel {m})
-  --     squash//
-  --     (λ v → [ x ∷ᵛ v ])
-  --     (λ {v} {w} r → eq// (∷ᵛ-rel x v w r))
-  --     (λ {u} {v} {w} r s →
-  --       comp// {a = x ∷ᵛ u} {x ∷ᵛ v} {x ∷ᵛ w} (∷ᵛ-rel x u v r) (∷ᵛ-rel x v w s) ▷
-  --         ap eq// (sym (∷ᵛ-rel-∙ x u v w r s)))
+  -- opaque for speed
+  opaque
+    comp∷// : {m : ℕ} (x : A) (u v w : FinVec A m) (r : FinVecRel u v) (s : FinVecRel v w)
+      → Triangle₀₁₂₀ (eq∷// x u v r) (eq∷// x v w s) (eq∷// x u w (r ∙ᵛ[ w ] s))
+    comp∷// x u v w r s =
+      comp// {a = x ∷ᵛ u} {x ∷ᵛ v} {x ∷ᵛ w} (∷ᵛ-rel x u v r) (∷ᵛ-rel x v w s) ▷
+        ap eq// (sym (∷ᵛ-rel-∙ x u v w r s))
 
-  -- -- cells at a fixed length
+  infixr 30 _∷//_
 
-  -- swapRel : {m : ℕ} (x y : A) (v : FinVec A m)
-  --   → FinVecRel {suc (suc m)} (x ∷ᵛ y ∷ᵛ v) (y ∷ᵛ x ∷ᵛ v)
-  -- swapRel x y v .fst = Sn.[ 0 ]
-  -- swapRel x y v .snd fzero = refl
-  -- swapRel x y v .snd (fsuc fzero) = refl
-  -- swapRel x y v .snd (fsuc (fsuc z)) = refl
+  _∷//_ : {m : ℕ} → A → A ≀ 𝔖Action m → A ≀ 𝔖Action (suc m)
+  _∷//_ {m} x =
+    GQ.rec (isTransFinVecRel {m})
+      squash//
+      (λ v → [ x ∷ᵛ v ])
+      (λ {v} {w} → eq∷// x v w)
+      (λ {u} {v} {w} → comp∷// x u v w)
 
-  -- opaque
-  --   σ// : {m : ℕ} (x y : A) (q : A ≀ 𝔖Action m)
-  --     → x ∷// y ∷// q ≡ y ∷// x ∷// q
-  --   σ// {m} x y =
-  --     GQ.elimSet (isTransFinVecRel {m})
-  --       (λ q → squash// (x ∷// y ∷// q) (y ∷// x ∷// q))
-  --       (λ v → eq// (swapRel x y v))
-  --       (λ r → sorry)
+  ∷ᵛ²-rel : {m : ℕ} (x y : A) (v w : FinVec A m)
+    → FinVecRel v w → FinVecRel {suc (suc m)} (x ∷ᵛ y ∷ᵛ v) (x ∷ᵛ y ∷ᵛ w)
+  ∷ᵛ²-rel x y v w r = ∷ᵛ-rel x (y ∷ᵛ v) (y ∷ᵛ w) (∷ᵛ-rel y v w r)
 
-  --   σ²// : {m : ℕ} (x y : A) (q : A ≀ 𝔖Action m) → σ// y x q ≡ sym (σ// x y q)
-  --   σ²// {m} x y =
-  --     GQ.elimProp (isTransFinVecRel {m})
-  --       (λ q → squash//
-  --         (y ∷// x ∷// q)
-  --         (x ∷// y ∷// q)
-  --         (σ// y x q) (sym (σ// x y q)))
-  --       (λ v → sorry)
-
-  --   yb// : {m : ℕ} (x y z : A) (q : A ≀ 𝔖Action m)
-  --     → Hexagon
-  --         (σ// x y (z ∷// q))
-  --         (ap (y ∷//_) (σ// x z q))
-  --         (σ// y z (x ∷// q))
-  --         (ap (z ∷//_) (σ// x y q))
-  --         (σ// x z (y ∷// q))
-  --         (ap (x ∷//_) (σ// y z q))
-  --   yb// {m} x y z =
-  --     GQ.elimProp (isTransFinVecRel {m})
-  --       (λ _ → isGroupoid→isPropHexagon squash//)
-  --       (λ v → sorry)
-
-  -- -- vectors up to the coxeter group are a yang–baxter action
-
-  -- Vec//𝔖YBAct : YBAct A (Vec//𝔖 A)
-  -- Vec//𝔖YBAct .YBAct._▸_ x (m , q) = suc m , x ∷// q
-  -- Vec//𝔖YBAct .YBAct.σ x y (m , q) = ap (suc (suc m) ,_) (σ// x y q)
-  -- Vec//𝔖YBAct .YBAct.σ² x y (m , q) = ap (ap (suc (suc m) ,_)) (σ²// x y q)
-  -- Vec//𝔖YBAct .YBAct.yb x y z (m , q) = ⬡-ap (suc (suc (suc m)) ,_) (yb// x y z q)
-  -- Vec//𝔖YBAct .YBAct.isGpd = isGroupoidΣ (isSet→isGroupoid isSetℕ) λ _ → squash//
-
-  -- nil// : Vec//𝔖 A
-  -- nil// = zero , [ (λ ()) ]
-
-  -- private
-  --   module V = Free Vec//𝔖YBAct
-  --   module SL = Free (SListYBAct {A = A})
-
-  -- SList→Vec//𝔖 : SList A → Vec//𝔖 A
-  -- SList→Vec//𝔖 xs = YBAct▸*._▸*_ Vec//𝔖YBAct xs nil//
-
-  -- -- vectors to lists is a hom
-
-  -- permute-↑ : {n : ℕ} (x : A) (σ : Sym n) (w : FinVec A (suc n))
-  --   → Triangle₀₁₂₀
-  --       (ap (x ::_) (permute σ w))
-  --       (FinVec→SList≡ (∷ᵛ-↑ {suc n} x σ w))
-  --       (permute (↑𝔖 (suc n) σ) (x ∷ᵛ w))
-  -- permute-↑ x σ w = sorry
-
-  -- Vec//𝔖→SListHom : YBActHom Vec//𝔖YBAct SListYBAct Vec//𝔖→SList
-  -- Vec//𝔖→SListHom .-▸ x (m , q) =
-  --   GQ.elimSet (isTransFinVecRel {m})
-  --     {B = λ q → Vec//𝔖→SList (suc m , x ∷// q) ≡ x :: Vec//𝔖→SList (m , q)}
-  --     (λ q → is-groupoid (Vec//𝔖→SList (suc m , x ∷// q)) (x :: Vec//𝔖→SList (m , q)))
-  --     (λ v → refl)
-  --     (λ r → sorry)
-  --     q
-  -- Vec//𝔖→SListHom .-σ x y (m , q) = sorry
-
-  -- SList→Vec//𝔖→SList : (xs : SList A) → Vec//𝔖→SList (SList→Vec//𝔖 xs) ≡ xs
-  -- SList→Vec//𝔖→SList xs i =
-  --   SL.♭-path
-  --     {g = Vec//𝔖→SList ∘ SList→Vec//𝔖 , compYBActHom (V.▸*-hom nil//) Vec//𝔖→SListHom}
-  --     {h = idfun (SList A) , idYBActHom SListYBAct}
-  --     (λ _ _ → nil) i .fst xs
-
-  -- -- homs out of vectors are determined at nil
-
-  -- module _ {ℓ'} {C : Type ℓ'} {C* : YBAct A C} {f g : Vec//𝔖 A → C}
-  --   (f* : YBActHom Vec//𝔖YBAct C* f) (g* : YBActHom Vec//𝔖YBAct C* g) (fg : f nil// ≡ g nil//) where
-
-  --   private
-  --     module C = YBAct C*
-
-  --   agree : {m : ℕ} (v : FinVec A m) → f (m , [ v ]) ≡ g (m , [ v ])
-  --   agree {zero} v = sorry
-  --   agree {suc m} v = sorry
-
-  --   agree-τ : {n : ℕ} (k : Fin n) (u : FinVec A (suc n))
-  --     → Square (agree (u ∘ τ k)) (agree u)
-  --         (λ i → f (suc n , perm// {suc n} Sn.[ k ] u i))
-  --         (λ i → g (suc n , perm// {suc n} Sn.[ k ] u i))
-  --   agree-τ k u = sorry
-
-  --   agree-perm : {n : ℕ} (σ : Sym n) (u : FinVec A (suc n))
-  --     → Square (agree (σ ▹ u)) (agree u)
-  --         (λ i → f (suc n , perm// {suc n} σ u i))
-  --         (λ i → g (suc n , perm// {suc n} σ u i))
-  --   agree-perm σ u = sorry
-
-  --   agree-rel : (m : ℕ) {v w : FinVec A m} (r : FinVecRel v w)
-  --     → Square (agree v) (agree w) (λ i → f (m , eq// r i)) (λ i → g (m , eq// r i))
-  --   agree-rel m r = sorry
-
-  --   Vec//𝔖-hom≡ : (x : Vec//𝔖 A) → f x ≡ g x
-  --   Vec//𝔖-hom≡ (m , q) =
-  --     GQ.elimSet (isTransFinVecRel {m})
-  --       {B = λ q → f (m , q) ≡ g (m , q)}
-  --       (λ q → C.isGpd (f (m , q)) (g (m , q)))
-  --       agree
-  --       (agree-rel m)
-  --       q
-
-  -- Vec//𝔖→SList→Vec//𝔖 : (x : Vec//𝔖 A) → SList→Vec//𝔖 (Vec//𝔖→SList x) ≡ x
-  -- Vec//𝔖→SList→Vec//𝔖 =
-  --   Vec//𝔖-hom≡ (compYBActHom Vec//𝔖→SListHom (V.▸*-hom nil//)) (idYBActHom Vec//𝔖YBAct) refl
-
-  -- SList≃Vec//𝔖 : SList A ≃ Vec//𝔖 A
-  -- SList≃Vec//𝔖 =
-  --   isoToEquiv (iso SList→Vec//𝔖 Vec//𝔖→SList Vec//𝔖→SList→Vec//𝔖 SList→Vec//𝔖→SList)
