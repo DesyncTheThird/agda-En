@@ -152,3 +152,19 @@ module LeftOrbit {G : Group ℓ} {Y : Type ℓ'} (φ : G ↷ Y) where
 
     hom≡ : (q : G ⋉ φ) → f q ≡ f' q
     hom≡ = GQ.elimSet isTransRel (λ q → isGroupoidC (f q) (f' q)) pt hom≡-rel
+
+  module _ {ℓC} {C : Type ℓC} {f f' : G ⋉ φ → C} (pt : (y : Y) → f [ y ] ≡ f' [ y ]) where
+
+    hom≡-perm : {x y : Y} (g : ⟨ G ⟩) (p : x ≡ g ▹ y)
+      → Square (pt x) (pt y) (ap f (eq// (g , p))) (ap f' (eq// (g , p)))
+      → Square (pt (g ▹ y)) (pt y) (ap f (perm// g y)) (ap f' (perm// g y))
+    hom≡-perm {y = y} g p S =
+      apd pt (sym p) □∙₂□ S □∙₃⬭
+        unsplit f □∙₁⬭
+        unsplit f'
+      where
+        unsplit : (k : G ⋉ φ → C)
+          → ap k (ap [_] (sym p)) ∙ ap k (eq// (g , p)) ≡ ap k (perm// g y)
+        unsplit k =
+          sym (ap-∙ k (ap [_] (sym p)) (eq// (g , p))) ∙
+            ap (ap k) (Triangle₀₂₂₁→compPath (△₀₂₂₁→△₁₂₂₀ (eq//-split g p)))

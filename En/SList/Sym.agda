@@ -458,13 +458,14 @@ module _ {A : Type ℓ} where
 
   infixr 30 _∷//_
 
+  -- defined by pattern matching because it's faster than GQ.rec
+
   _∷//_ : {m : ℕ} → A → A ≀ 𝔖Action m → A ≀ 𝔖Action (suc m)
-  _∷//_ {m} x =
-    GQ.rec (isTransFinVecRel {m})
-      squash//
-      (λ v → [ x ∷ᵛ v ])
-      (λ {v} {w} → eq∷// x v w)
-      (λ {u} {v} {w} → comp∷// x u v w)
+  x ∷// [ v ] = [ x ∷ᵛ v ]
+  x ∷// eq// {a = v} {w} r i = eq∷// x v w r i
+  x ∷// comp// {a = u} {v} {w} r s j i = comp∷// x u v w r s j i
+  x ∷// squash// q q' p p' S S' i j k =
+    squash// (x ∷// q) (x ∷// q') (ap (x ∷//_) p) (ap (x ∷//_) p') (ap (ap (x ∷//_)) S) (ap (ap (x ∷//_)) S') i j k
 
   ∷ᵛ²-rel : {m : ℕ} (x y : A) (v w : FinVec A m)
     → FinVecRel v w → FinVecRel {suc (suc m)} (x ∷ᵛ y ∷ᵛ v) (x ∷ᵛ y ∷ᵛ w)
@@ -829,3 +830,287 @@ module _ {A : Type ℓ} where
       _ : Vec//𝔖→SList (SList→Vec//𝔖 (a :: b :: nil)) ≡ a :: b :: nil
       _ = refl
 
+  -- vectors to lists is a YB hom
+
+  relabel∷ : {m : ℕ} (u : FinVec A (suc m)) {a b : FS.Fin (suc m)} (q : a ≡ b)
+    {g h : FS.Fin m → FS.Fin (suc m)} (H : (y : FS.Fin m) → g y ≡ h y)
+    → u a :: FinVec→SList (u ∘ g) ≡ u b :: FinVec→SList (u ∘ h)
+  relabel∷ u q H = ap₂ _::_ (ap u q) (FinVec→SList≡ (λ y → ap u (H y)))
+
+  relabel∷-unique : {m : ℕ} (u : FinVec A (suc m)) {a b : FS.Fin (suc m)} (q q' : a ≡ b)
+    {g h : FS.Fin m → FS.Fin (suc m)} (H H' : (y : FS.Fin m) → g y ≡ h y)
+    → relabel∷ u q H ≡ relabel∷ u q' H'
+  relabel∷-unique u {a} {b} q q' {g} {h} H H' =
+    ap₂ (λ q H → relabel∷ u q {g} {h} H)
+      (FS.isSetFin a b q q')
+      (funExt λ y → FS.isSetFin (g y) (h y) (H y) (H' y))
+
+  opaque
+    unfolding permute
+
+    permute-↑ᵘ : {n : ℕ} (σ : Sym n) (u : FinVec A (suc (suc n)))
+      → Triangle₀₂₂₁
+          (relabel∷ u (sym (!-↑-fzero σ)) (λ y → sym (!-↑-fsuc σ y)))
+          (permute (↑ σ) u)
+          (ap (u 0 ::_) (permute σ (u ∘ fsuc)))
+    permute-↑ᵘ {n} σ u =
+      SymElimProp.elim T
+        refl
+        (λ k {σ} ih →
+          apd (λ (a , v) → ap (a ::_) (swapAt k v))
+            (ΣPathP (ap u (sym (!-↑-fzero σ)) , funExt λ y → ap u (sym (!-↑-fsuc σ y)))) □∙₁□
+            ih □∙₀⬭
+            sym (ap-∙ (u 0 ::_) (swapAt k (σ ▹ (u ∘ fsuc))) (permute σ (u ∘ fsuc))) □∙₃⬭
+            relabel∷-unique u
+              (sym (!-↑-fzero σ)) (sym (!-↑-fzero (k Sn.:: σ)))
+              (λ y → sym (!-↑-fsuc σ (τ k y))) (λ y → sym (!-↑-fsuc (k Sn.:: σ) y)))
+        (λ σ → isGroupoid→isPropSquare is-groupoid)
+        σ
+      where
+        T : Sym n → Type ℓ
+        T σ =
+          Triangle₀₂₂₁
+            (relabel∷ u (sym (!-↑-fzero σ)) (λ y → sym (!-↑-fsuc σ y)))
+            (permute (↑ σ) u)
+            (ap (u 0 ::_) (permute σ (u ∘ fsuc)))
+
+  permute-↑ : {n : ℕ} (x : A) (σ : Sym n) (w : FinVec A (suc n))
+    → Triangle₀₂₂₁
+        (FinVec→SList≡ (∷ᵛ-↑ {suc n} x σ w))
+        (permute (↑ σ) (x ∷ᵛ w))
+        (ap (x ::_) (permute σ w))
+  permute-↑ x σ w = permute-↑ᵘ σ (x ∷ᵛ w)
+
+  permute𝔖-↑ : (m : ℕ) (x : A) (σ : ⟨ 𝔖 m ⟩) (w : FinVec A m)
+    → Triangle₀₂₂₁
+        (FinVec→SList≡ (∷ᵛ-↑ {m} x σ w))
+        (permute𝔖 (suc m) (↑𝔖 m σ) (x ∷ᵛ w))
+        (ap (x ::_) (permute𝔖 m σ w))
+  permute𝔖-↑ zero x σ w = sym (permute-nil (x ∷ᵛ w))
+  permute𝔖-↑ (suc n) = permute-↑
+
+  Vec//𝔖→SList-∷// : {m : ℕ} (x : A) (q : A ≀ 𝔖Action m)
+    → Vec//𝔖→SList (suc m , x ∷// q) ≡ x :: Vec//𝔖→SList (m , q)
+  Vec//𝔖→SList-∷// {m} x =
+    hom≡ {m} is-groupoid (λ _ → refl)
+      (λ σ w → ⬭→⬭₀₀₁₁ $
+        ap (x ::_) (refl ∙ permute𝔖 m σ w)
+          ≡⟨ ap (ap (x ::_)) (sym (lUnit (permute𝔖 m σ w))) ⟩
+        ap (x ::_) (permute𝔖 m σ w)
+          ≡⟨ sym (Triangle₀₂₂₁→compPath (permute𝔖-↑ m x σ w)) ⟩
+        FinVec→SList≡ (∷ᵛ-↑ x σ w) ∙ permute𝔖 (suc m) (↑𝔖 m σ) (x ∷ᵛ w)
+          ≡⟨ ap (λ e → ap FinVec→SList e ∙ permute𝔖 (suc m) (↑𝔖 m σ) (x ∷ᵛ w)) (lUnit (funExt (∷ᵛ-↑ x σ w))) ⟩
+        ap FinVec→SList (ap (x ∷ᵛ_) refl ∙ funExt (∷ᵛ-↑ x σ w)) ∙ permute𝔖 (suc m) (↑𝔖 m σ) (x ∷ᵛ w)
+          ∎)
+
+  opaque
+    unfolding σ// permute
+
+    swapRelPath : {m : ℕ} (x y : A) (v : FinVec A m)
+      → ap Vec//𝔖→SList (ap (suc (suc m) ,_) (σ// x y [ v ])) ≡ swap x y (FinVec→SList v)
+    swapRelPath x y v =
+      refl ∙ swap x y (FinVec→SList v) ∙ refl
+        ≡⟨ sym (lUnit (swap x y (FinVec→SList v) ∙ refl)) ⟩
+      swap x y (FinVec→SList v) ∙ refl
+        ≡⟨ sym (rUnit (swap x y (FinVec→SList v))) ⟩
+      swap x y (FinVec→SList v)
+        ∎
+
+    Vec//𝔖→SList-σ// : {m : ℕ} (x y : A) (q : A ≀ 𝔖Action m)
+      → Hexagon
+          (Vec//𝔖→SList-∷// x (y ∷// q))
+          (ap (x ::_) (Vec//𝔖→SList-∷// y q))
+          (swap x y (Vec//𝔖→SList (m , q)))
+          (ap (y ::_) (Vec//𝔖→SList-∷// x q))
+          (Vec//𝔖→SList-∷// y (x ∷// q))
+          (ap Vec//𝔖→SList (ap (suc (suc m) ,_) (σ// x y q)))
+    Vec//𝔖→SList-σ// {m} x y =
+      GQ.elimProp (isTransFinVecRel {m})
+        (λ q → isGroupoid→isPropHexagon is-groupoid)
+        (λ v →
+          ⬡≡ refl refl refl refl refl (sym (swapRelPath x y v))
+            (⬡refl (swap x y (FinVec→SList v))))
+
+  -- split for faster typechecking
+  Vec//𝔖→SList-▸ : (x : A) (w : Vec//𝔖 A)
+    → Vec//𝔖→SList (YBAct._▸_ Vec//𝔖YBAct x w) ≡ x :: Vec//𝔖→SList w
+  Vec//𝔖→SList-▸ x (m , q) = Vec//𝔖→SList-∷// x q
+
+  Vec//𝔖→SListHom : YBActHom Vec//𝔖YBAct SListYBAct Vec//𝔖→SList
+  Vec//𝔖→SListHom .-▸ = Vec//𝔖→SList-▸
+  Vec//𝔖→SListHom .-σ x y (m , q) = Vec//𝔖→SList-σ// {m} x y q
+
+  SList→Vec//𝔖→SList : (xs : SList A) → Vec//𝔖→SList (SList→Vec//𝔖 xs) ≡ xs
+  SList→Vec//𝔖→SList =
+    funExt⁻ $ ap fst $
+      SL.♭-path
+        {g = Vec//𝔖→SList ∘ SList→Vec//𝔖 , compYBActHom (V.▸*-hom nil//) Vec//𝔖→SListHom}
+        {h = idfun (SList A) , idYBActHom SListYBAct}
+        (funExt λ _ → refl)
+
+  -- vectors to lists to vectors
+
+  private
+    module 𝕍 = YBAct Vec//𝔖YBAct
+
+  -- roundtrip map for every m
+  -- show it fixes points, cons, swap so it's the identity
+
+  round : (m : ℕ) → A ≀ 𝔖Action m → Vec//𝔖 A
+  round m q = SList→Vec//𝔖 (Vec//𝔖→SList (m , q))
+
+  private
+    module _ (a b c : A) where
+      _ : round 0 [ (λ ()) ] ≡ nil//
+      _ = refl
+
+      _ : round 2 [ a ∷ᵛ b ∷ᵛ (λ ()) ] ≡ (2 , [ a ∷ᵛ b ∷ᵛ (λ ()) ])
+      _ = refl
+
+      _ : round 3 [ a ∷ᵛ b ∷ᵛ c ∷ᵛ (λ ()) ] ≡ (3 , [ a ∷ᵛ b ∷ᵛ c ∷ᵛ (λ ()) ])
+      _ = refl
+
+      _ : round 3 [ vec3 a b c ] ≡ (3 , [ a ∷ᵛ b ∷ᵛ c ∷ᵛ (λ ()) ])
+      _ = refl
+
+  round-pt : {m : ℕ} (v : FinVec A m) → round m [ v ] ≡ (m , [ v ])
+  round-pt {zero} v = ap (λ u → zero , [ u ]) (funExt λ ())
+  round-pt {suc m} v = ap (v 0 𝕍.▸_) (round-pt (v ∘ fsuc)) ∙ ap (λ u → suc m , [ u ]) (∷ᵛ-η v)
+
+  round-pt-∷ᵛ : {m : ℕ} (x : A) (w : FinVec A m) → round-pt (x ∷ᵛ w) ≡ ap (x 𝕍.▸_) (round-pt w)
+  round-pt-∷ᵛ {m} x w =
+    ap (x 𝕍.▸_) (round-pt w) ∙ ap (λ u → suc m , [ u ]) (∷ᵛ-η (x ∷ᵛ w))
+      ≡⟨ ap (λ e → ap (x 𝕍.▸_) (round-pt w) ∙ ap (λ u → suc m , [ u ]) e) (∷ᵛ-η-∷ᵛ x w) ⟩
+    ap (x 𝕍.▸_) (round-pt w) ∙ refl
+      ≡⟨ sym (rUnit (ap (x 𝕍.▸_) (round-pt w))) ⟩
+    ap (x 𝕍.▸_) (round-pt w)
+      ∎
+
+  round-∷// : {m : ℕ} (x : A) {v w : FinVec A m} (p : Path (A ≀ 𝔖Action m) [ v ] [ w ])
+    → ap (round (suc m)) (ap (x ∷//_) p) ≡ ap (x 𝕍.▸_) (ap (round m) p)
+  round-∷// x p = homotopyNaturalSq (λ q → ap SList→Vec//𝔖 (Vec//𝔖→SList-∷// x q)) p
+
+  ∷//-eq// : {m : ℕ} (x : A) (v w : FinVec A m) (r : FinVecRel v w)
+    → ap (x ∷//_) (eq// r) ≡ eq// (∷ᵛ-rel x v w r)
+  ∷//-eq// x v w r = refl
+
+  opaque
+    unfolding σ//
+
+    σ//-[] : {m : ℕ} (x y : A) (v : FinVec A m) → σ// x y [ v ] ≡ eq// (swapRel x y v)
+    σ//-[] x y v = refl
+
+  -- f fixes the point
+  module _ (f : (m : ℕ) → A ≀ 𝔖Action m → Vec//𝔖 A)
+    (pt : {m : ℕ} (v : FinVec A m) → f m [ v ] ≡ (m , [ v ])) where
+
+    Fixes : {m : ℕ} (v w : FinVec A m) → FinVecRel v w → Type ℓ
+    Fixes {m} v w r = Square (pt v) (pt w) (ap (f m) (eq// r)) (ap (m ,_) (eq// r))
+
+  round-swap : {m : ℕ} (x y : A) (v : FinVec A m)
+    → Fixes round round-pt (x ∷ᵛ y ∷ᵛ v) (y ∷ᵛ x ∷ᵛ v) (swapRel x y v)
+  round-swap {m} x y v =
+    homotopyNaturalSq (𝕍.σ x y) (round-pt v) □∙₀⬭
+      sym (round-pt-∷ᵛ x (y ∷ᵛ v) ∙ ap (ap (x 𝕍.▸_)) (round-pt-∷ᵛ y v)) □∙₂⬭
+      sym (round-pt-∷ᵛ y (x ∷ᵛ v) ∙ ap (ap (y 𝕍.▸_)) (round-pt-∷ᵛ x v)) □∙₃⬭
+      (ap (ap SList→Vec//𝔖) (sym (swapRelPath x y v)) ∙ ap (ap (round (suc (suc m)))) (σ//-[] x y v)) □∙₁⬭
+      ap (ap (suc (suc m) ,_)) (σ//-[] x y v)
+
+  round-cons : {m : ℕ} (x : A) (v w : FinVec A m) (r : FinVecRel v w)
+    → Fixes round round-pt v w r → Fixes round round-pt (x ∷ᵛ v) (x ∷ᵛ w) (∷ᵛ-rel x v w r)
+  round-cons {m} x v w r S =
+    □-ap (x 𝕍.▸_) S □∙₀⬭
+      sym (round-pt-∷ᵛ x v) □∙₂⬭
+      sym (round-pt-∷ᵛ x w) □∙₃⬭
+      (sym (round-∷// x (eq// {a = v} {w} r)) ∙ ap (ap (round (suc m))) (∷//-eq// x v w r)) □∙₁⬭
+      ap (ap (suc m ,_)) (∷//-eq// x v w r)
+
+  perm//-:: : {n : ℕ} (k : Fin n) (σ : Sym n) (u : FinVec A (suc n))
+    → perm// {suc n} Sn.[ k ] (σ ▹ u) ∙ perm// {suc n} σ u ≡ perm// {suc n} (k Sn.:: σ) u
+  perm//-:: {n} k σ u =
+    ⬭₀₁₁₀→⬭ $ △₀₂₂₁→△₁₂₂₀ $
+      perm//-· {suc n} Sn.[ k ] σ u □∙₃⬭
+        ap (λ e → ap [_] (funExt λ x → ap u (e x)))
+          (funExt λ x → FS.isSetFin (x ◂ (k Sn.:: σ)) (x ◂ (k Sn.:: σ)) (𝔖.◂Assoc {suc n} x Sn.[ k ] σ) refl)
+
+  -- f fixes points, swaps and conses
+  module _ (f : (m : ℕ) → A ≀ 𝔖Action m → Vec//𝔖 A)
+    (pt : {m : ℕ} (v : FinVec A m) → f m [ v ] ≡ (m , [ v ]))
+    (fixes-swap : {m : ℕ} (x y : A) (v : FinVec A m)
+      → Fixes f pt (x ∷ᵛ y ∷ᵛ v) (y ∷ᵛ x ∷ᵛ v) (swapRel x y v))
+    (fixes-∷ : {m : ℕ} (x : A) (v w : FinVec A m) (r : FinVecRel v w)
+      → Fixes f pt v w r → Fixes f pt (x ∷ᵛ v) (x ∷ᵛ w) (∷ᵛ-rel x v w r))
+    where
+
+    fixes-≡ : (m : ℕ) (σ : ⟨ 𝔖 m ⟩) {u u' : FinVec A m} (e : u ≡ u')
+      → Fixes f pt (σ ▹ u) u (permRel {m} σ u) → Fixes f pt (σ ▹ u') u' (permRel {m} σ u')
+    fixes-≡ m σ e =
+      □-slide $ □worm
+        (homotopyNaturalSq pt (ap (σ ▹_) e))
+        (□-ap (m ,_) (homotopyNaturalSq (perm// {m} σ) e))
+        (homotopyNaturalSq pt e)
+        (□-ap (f m) (homotopyNaturalSq (perm// {m} σ) e))
+
+    fixes-τ : {n : ℕ} (k : Fin n) (u : FinVec A (suc n)) → Fixes f pt (Sn.[ k ] ▹ u) u (permRel {suc n} Sn.[ k ] u)
+    fixes-τ {zero} (_ , ())
+    fixes-τ {suc n} (zero , ϕ) u =
+      fixes-≡ (suc (suc n)) Sn.[ 0 ]
+        (ap (u 0 ∷ᵛ_) (∷ᵛ-η (u ∘ fsuc)) ∙ ∷ᵛ-η u)
+        (hom≡-perm {suc (suc n)} {f = f (suc (suc n))} {f' = suc (suc n) ,_} pt
+          {x = u 1 ∷ᵛ u 0 ∷ᵛ (u ∘S fsuc ∘S fsuc)}
+          {y = u 0 ∷ᵛ u 1 ∷ᵛ (u ∘S fsuc ∘S fsuc)}
+          Sn.[ 0 ]
+          (swapRel (u 1) (u 0) (u ∘S fsuc ∘S fsuc) .snd)
+          (fixes-swap (u 1) (u 0) (u ∘S fsuc ∘S fsuc)))
+    fixes-τ {suc n} (suc k , ϕ) u =
+      fixes-≡ (suc (suc n)) Sn.[ suc k , ϕ ]
+        (∷ᵛ-η u)
+        (hom≡-perm {suc (suc n)} {f = f (suc (suc n))} {f' = suc (suc n) ,_} pt
+          {x = u 0 ∷ᵛ (Sn.[ k , ϕ ] ▹ (u ∘ fsuc))}
+          {y = u 0 ∷ᵛ (u ∘ fsuc)}
+          Sn.[ suc k , ϕ ]
+          (∷ᵛ-rel (u 0) (Sn.[ k , ϕ ] ▹ (u ∘ fsuc)) (u ∘ fsuc) (permRel {suc n} Sn.[ k , ϕ ] (u ∘ fsuc)) .snd)
+          (fixes-∷ (u 0) (Sn.[ k , ϕ ] ▹ (u ∘ fsuc)) (u ∘ fsuc)
+            (permRel {suc n} Sn.[ k , ϕ ] (u ∘ fsuc))
+            (fixes-τ (k , ϕ) (u ∘ fsuc))))
+
+    fixes-perm : {n : ℕ} (σ : Sym n) (u : FinVec A (suc n)) → Fixes f pt (σ ▹ u) u (permRel {suc n} σ u)
+    fixes-perm {n} =
+      SymElimProp.elim (λ σ → (u : FinVec A (suc n)) → Fixes f pt (σ ▹ u) u (permRel {suc n} σ u))
+        (λ u →
+          ⬭refl₀₁₁₀ (pt u) □∙₃⬭
+            ap (ap (f (suc n))) (sym (perm//-nil u)) □∙₁⬭
+            ap (ap (suc n ,_)) (sym (perm//-nil u)))
+        (λ k {σ} ih u →
+          fixes-τ k (σ ▹ u) □∙₂□
+            ih u □∙₃⬭
+            split (f (suc n)) k σ u □∙₁⬭
+            split (suc n ,_) k σ u)
+        (λ σ → isPropΠ λ u → isGroupoid→isPropSquare 𝕍.isGpd)
+      where
+        split : (h : A ≀ 𝔖Action (suc n) → Vec//𝔖 A) (k : Fin n) (σ : Sym n) (u : FinVec A (suc n))
+          → ap h (perm// {suc n} Sn.[ k ] (σ ▹ u)) ∙ ap h (perm// {suc n} σ u) ≡ ap h (perm// {suc n} (k Sn.:: σ) u)
+        split h k σ u =
+          sym (ap-∙ h (perm// {suc n} Sn.[ k ] (σ ▹ u)) (perm// {suc n} σ u)) ∙ ap (ap h) (perm//-:: k σ u)
+
+    fixes-perm𝔖 : (m : ℕ) (σ : ⟨ 𝔖 m ⟩) (w : FinVec A m) → Fixes f pt (σ ▹ w) w (permRel {m} σ w)
+    fixes-perm𝔖 zero σ w =
+      ⬭refl₀₁₁₀ (pt w) □∙₃⬭
+        ap (ap (f zero)) (sym (perm//-tt w)) □∙₁⬭
+        ap (ap (zero ,_)) (sym (perm//-tt w))
+    fixes-perm𝔖 (suc n) = fixes-perm
+
+    fixes : (m : ℕ) (q : A ≀ 𝔖Action m) → f m q ≡ (m , q)
+    fixes m = hom≡ {m} 𝕍.isGpd {f = f m} {f' = m ,_} pt (fixes-perm𝔖 m)
+
+  Vec//𝔖→SList→Vec//𝔖 : (x : Vec//𝔖 A) → SList→Vec//𝔖 (Vec//𝔖→SList x) ≡ x
+  Vec//𝔖→SList→Vec//𝔖 (m , q) = fixes round round-pt round-swap round-cons m q
+
+  private
+    module _ (a b : A) where
+      _ : Vec//𝔖→SList→Vec//𝔖 (2 , [ a ∷ᵛ b ∷ᵛ (λ ()) ]) ≡ round-pt (a ∷ᵛ b ∷ᵛ (λ ()))
+      _ = refl
+
+  SList≃Vec//𝔖 : SList A ≃ Vec//𝔖 A
+  SList≃Vec//𝔖 =
+    isoToEquiv (iso SList→Vec//𝔖 Vec//𝔖→SList Vec//𝔖→SList→Vec//𝔖 SList→Vec//𝔖→SList)
